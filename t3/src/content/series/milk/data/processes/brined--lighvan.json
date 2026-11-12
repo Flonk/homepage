@@ -31,14 +31,13 @@
 				"note": "The curd is packed into triangular cloth bags."
 			},
 			{
-				"type": "salt",
+				"type": "add",
+				"what": "salt",
 				"note": "The blocks, about 20 cm thick, are covered with salt in earthenware pots.",
-				"how": "dry",
 				"minor": true
 			},
 			{
-				"type": "salt",
-				"how": "brine",
+				"type": "brine",
 				"strength": {
 					"min": 10,
 					"max": 12

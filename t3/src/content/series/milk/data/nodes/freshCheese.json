@@ -41,7 +41,8 @@
 		"kesongPuti",
 		"renost",
 		"imeruli",
-		"jibnehArabieh"
+		"jibnehArabieh",
+		"turmada"
 	],
 	"table": {
 		"across": "days",
@@ -68,5 +69,24 @@
 				"why": "The Gulf region's staple white fresh cheese, widely eaten at breakfast across Saudi Arabia, Kuwait, the UAE and Qatar."
 			}
 		]
-	}
+	},
+	"production": [
+		{
+			"tonnes": 1500000,
+			"year": 2024,
+			"sources": {
+				"links": [
+					{
+						"name": "USDA NASS, Dairy Products 2024 Summary (April 2025)",
+						"url": "https://esmis.nal.usda.gov/sites/default/release-files/jm214p131/r781zd41r/4b29d481c/daryan25.pdf"
+					},
+					{
+						"name": "CNIEL, Les chiffres clés par grande catégorie de produits laitiers (2024 edition, 2021 survey)",
+						"url": "https://presse.filiere-laitiere.fr/assets/les-chiffres-cles-par-grande-categorie-de-produits-laitiers-2024-pdf-152c-ef05e.html?dl=1"
+					}
+				],
+				"text": "US 0.20 Mt measured (Hispanic cheese, NASS 2024); estimated: Mexico (queso fresco, panela) 0.2, Brazil (minas frescal) 0.15, the rest of Latin America 0.2, France 0.2 (of its 0.6 Mt fresh cheese, most of which is acid-set fromage blanc, CNIEL 2021), Germany 0.15, Spain 0.15, the rest of the world 0.25. Every figure from outside the US and France here is my own reasoned estimate (Claude), meant to get each type's share of the world's cheese right to within about half either way, not more; the world makes about 26 Mt of natural cheese a year."
+			}
+		}
+	]
 }

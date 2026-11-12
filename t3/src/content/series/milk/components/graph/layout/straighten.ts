@@ -54,25 +54,69 @@ export const strandStraightener = ({ tree, sizes, labels, gaps, strands, content
 		}
 		return boxes;
 	};
+	/* Each footprint, with its trunk and without, kept till it changes: as it
+	   moves up or down, or its children do (its trunk runs down to them), or
+	   its ruler does (its arrow drops from it). Squaring up only moves
+	   things up and down, so nothing else changes it. */
+	const keptWith = new Map<Node, Footprint[]>();
+	const keptWithout = new Map<Node, Footprint[]>();
+	const footprintKept = (n: Node, withTrunk: boolean) => {
+		const kept = withTrunk ? keptWith : keptWithout;
+		let f = kept.get(n);
+		if (!f) kept.set(n, (f = footprint(n, withTrunk)));
+		return f;
+	};
+	const forget = (n: Node) => {
+		for (const m of [n, parent.get(n), ...(hungUnderRuler.get(n) ?? [])])
+			if (m) {
+				keptWith.delete(m);
+				keptWithout.delete(m);
+			}
+	};
+	const moveBy = (moving: Node[], by: number) => {
+		for (const n of moving) {
+			n.y += by;
+			forget(n);
+		}
+	};
 	const clash = (a: Box, b: Box) =>
 		a.x0 < b.x1 + gap(a, b, 0) && b.x0 < a.x1 + gap(a, b, 0) && a.y0 < b.y1 + gap(a, b, ROW_GAP) && b.y0 < a.y1 + gap(a, b, ROW_GAP);
 	const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+	/* Of `boxes`, those that could reach any of `near`: within, all round,
+	   the most room a pair of them could ask (see gap), as reckoned by
+	   `room`. Only these need be looked at one by one; the rest cannot
+	   clash with any of them, so leaving them out changes nothing. */
+	const within = (boxes: Box[], near: Box[], room: (b: Box) => number) => {
+		const x0 = Math.min(...near.map((b) => b.x0));
+		const x1 = Math.max(...near.map((b) => b.x1));
+		const y0 = Math.min(...near.map((b) => b.y0));
+		const y1 = Math.max(...near.map((b) => b.y1));
+		return boxes.filter((b) => {
+			const m = room(b);
+			return b.x0 < x1 + m && x0 < b.x1 + m && b.y0 < y1 + m && y0 < b.y1 + m;
+		});
+	};
 	/* Moves them by `by`, if that brings them near nothing they were not
 	   near already and puts no pill on another; else leaves them. */
 	const tryMove = (moving: Node[], by: number) => {
 		const p = parent.get(moving[0]);
-		// Not the arrows into what they make, which they are meant to meet.
-		const rest = nodes
-			.filter((n) => !moving.includes(n))
-			.flatMap((n) => footprint(n, n !== p).filter((b) => !(b.arrowIn && moving.includes(parent.get(n)!))));
+		const isMoving = new Set(moving);
+		// All else as it is before they move; not the arrows into what they make, which they are meant to meet.
+		const all = nodes.filter((n) => !isMoving.has(n)).flatMap((n) => footprintKept(n, n !== p).filter((b) => !(b.arrowIn && isMoving.has(parent.get(n)!))));
 		const before = moving.flatMap((n) => footprint(n));
-		for (const n of moving) n.y += by;
+		moveBy(moving, by);
 		const after = moving.flatMap((n) => footprint(n));
 		const pills = moving.map((n) => moved(pillBox(n), n.y));
-		const others = nodes.filter((n) => !moving.includes(n)).map((n) => moved(pillBox(n), n.y));
+		const widest = Math.max(ROW_GAP, ...after.map((b) => b.margin ?? 0));
+		const rest = within(all, after, (b) => Math.max(widest, b.margin ?? 0));
+		const others = within(
+			nodes.filter((n) => !isMoving.has(n)).map((n) => moved(pillBox(n), n.y)),
+			pills,
+			() => 0,
+		);
 		const ontoPill = pills.some((a) => others.some((b) => overlaps(a, b)));
 		if (!ontoPill && !after.some((a, i) => rest.some((b) => clash(a, b) && !clash(before[i], b)))) return true;
-		for (const n of moving) n.y -= by;
+		moveBy(moving, -by);
 		return false;
 	};
 	/* Of a parent's children met by a jog too short, the thickest: the
@@ -114,6 +158,7 @@ export const strandStraightener = ({ tree, sizes, labels, gaps, strands, content
 					if (tryMove(withAllUnder(k), y - k.y)) squared.add(k);
 					else if (k.hub && jogNegligible(k, k.y - y)) {
 						k.y = y;
+						forget(k);
 						squared.add(k);
 					}
 				}
@@ -131,6 +176,8 @@ export const strandStraightener = ({ tree, sizes, labels, gaps, strands, content
 		footprint,
 		squareAll: () => {
 			squared.clear();
+			keptWith.clear();
+			keptWithout.clear();
 			squareUnder(root);
 		},
 	};

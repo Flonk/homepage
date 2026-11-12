@@ -7,7 +7,7 @@
 	],
 	"variant": true,
 	"step": "cook the curd, crumble, ferment, salt",
-	"text": "After the skim-milk curd is cooked and drained, it is crumbled and left to heat itself with yeasts before salt and caraway go in. No culture species is named in any source.",
+	"text": "After the skim-milk curd is cooked and drained, it is crumbled and left to heat itself with yeasts before salt and caraway go in.",
 	"sources": {
 		"links": [
 			{
@@ -19,7 +19,7 @@
 				"url": "https://en.wikipedia.org/wiki/Pultost"
 			}
 		],
-		"text": "The table, the facts and the words on how it is made, from these."
+		"text": "The table, the facts and the words on how it is made, from these. No culture species is named in any source."
 	},
 	"processing": {
 		"steps": [
@@ -66,7 +66,8 @@
 				"note": "The crumbled curd is piled in a wooden trough and smells of yeast (acetone, banana) as it warms itself to about 34 °C in a 15 °C room."
 			},
 			{
-				"type": "salt",
+				"type": "add",
+				"what": "salt",
 				"note": "Caraway is added with the salt."
 			},
 			{

@@ -48,8 +48,18 @@ export const Picture = z.object({
 	sources: Sourcing,
 });
 
-// What a node is, said on its card.
+// What a node is, said in its bubble.
 export const About = z.object({ text: z.string(), sources: Sourcing });
+/* Its article on Wikipedia, told in its Wikipedia bubble as it is there:
+   the first paragraph of its lead, in English; translated, where there is
+   no article in English, from the one in `lang`. */
+export const Wikipedia = z.strictObject({
+	lang: z.string().min(2),
+	title: z.string().min(1),
+	url: z.url(),
+	lead: z.string().min(1),
+	translated: z.literal(true).optional(),
+});
 
 /* The animals whose milk a thing is made from, the biggest share first,
    each once: marked on its pill where other than a cow's alone; only where
@@ -63,8 +73,16 @@ export const Beasts = z
 // The families the products are in, in order: a slice of the circle each (GROUPS).
 export const Group = z.strictObject({ name: z.string().min(1), ids: z.array(ProductId).min(1), ...Own });
 
-// How much of it is made, as its mass in million tonnes a year.
-export const Share = z.object({ mt: z.number().nonnegative(), sources: Sourcing });
+/* How much of it the world makes, as one source says it: its mass in
+   tonnes a year, as much a hundred-odd million tonnes of milk as half a
+   tonne of a mountain cheese; in the year given, where that is known; and
+   where that is from. */
+export const Figure = z.object({ tonnes: z.number().nonnegative(), year: z.number().int().optional(), sources: Sourcing });
+/* Every figure there is for it, as each source has it. They need not agree,
+   with each other or with what it is made from or into: sources count
+   differently, and in different years, and none is dropped to make them
+   fit. The one it is drawn by is the first given: the one trusted most. */
+export const Production = z.array(Figure).min(1);
 
 // The world's outline (map.json): its height against a width of 1, and each country's name, label point and rings as flat x, y pairs.
 export const WorldMap = z.object({
@@ -84,7 +102,10 @@ export type Beasts = z.infer<typeof Beasts>;
 export type Firm = z.infer<typeof Firm>;
 export type Picture = z.infer<typeof Picture>;
 export type About = z.infer<typeof About>;
-export type Share = z.infer<typeof Share>;
+export type Figure = z.infer<typeof Figure>;
+export type Production = z.infer<typeof Production>;
+// The figure it is drawn by: the first given.
+export const drawnFigure = (production: Production) => production[0];
 export type Protected = z.infer<typeof Protected>;
 export type Setting = z.infer<typeof Setting>;
 export type Group = z.infer<typeof Group>;

@@ -17,6 +17,12 @@
 			"text": "The first paragraph of its article, shortened."
 		}
 	},
+	"wikipedia": {
+		"lang": "en",
+		"title": "Oaxaca cheese",
+		"url": "https://en.wikipedia.org/wiki/Oaxaca_cheese",
+		"lead": "Oaxaca cheese (Spanish: queso Oaxaca) ( wə-HAH-kə), also known as quesillo and queso de hebra, is a white, semihard, low-fat cheese that originated in Mexico. It is similar to unaged Monterey Jack, but with a texture similar to mozzarella or string cheese."
+	},
 	"picture": {
 		"file": "01 Queso Mexicano Oaxaca.jpg",
 		"author": "Javier Lastras",
@@ -79,5 +85,28 @@
 			"min": 5,
 			"max": 5.5
 		}
-	}
+	},
+	"production": [
+		{
+			"tonnes": 29000,
+			"year": 2020,
+			"sources": {
+				"links": [
+					{
+						"name": "Statista, production volume of Gouda and Edam in the Netherlands (citing ZuivelNL)",
+						"url": "https://www.statista.com/statistics/1097857/production-volume-of-gouda-cheese-in-the-netherlands/"
+					},
+					{
+						"name": "Oaxaca cheese (Wikipedia, citing CANILEC / Statista)",
+						"url": "https://en.wikipedia.org/wiki/Oaxaca_cheese"
+					},
+					{
+						"name": "TasteAtlas 100 Best Rated Cheeses (as reported by The Local and Connexion France, Feb 2023)",
+						"url": "https://www.thelocal.it/20230217/are-these-italian-cheeses-really-the-best-in-the-world"
+					}
+				],
+				"text": "Mexico about 28,800 to 30,000 t in 2020 (Statista citing CANILEC; Wikipedia); TasteAtlas rank 5."
+			}
+		}
+	]
 }

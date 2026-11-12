@@ -1,21 +1,17 @@
 import type { Box } from '../layout';
 import { spacing, type Node } from '../client/base';
-import { decidedAt, type Pen } from '../render/canvas';
+import type { Pen } from '../render/canvas';
 import type { Drawing, Painter, Sprite, SpriteCache } from './types';
+import { toolbarOf } from '../toolbar';
+import { BUBBLE } from '../settings';
 
-// The longest side, in device pixels, a sprite is kept at; anything bigger is drawn as it is.
-const MAX_SPRITE_PX = 2048;
-
-/* Each sprite drawn once into a little canvas of its own at each zoom it
-   is seen at, a zoom to every doubling, and stamped from there: drawing
-   words, photographs and shadows afresh at every step of a zoom takes
-   longer than a frame. */
+/* What the picture is drawn from, past its arrows: each thing with the
+   box it takes, shadows and all, and how to draw it, in the order drawn;
+   drawn into tiles of the picture (see tiles.ts), and the selected pill's
+   over them. */
 export const makeSpriteCache = (G: Drawing): SpriteCache => {
 	const { layout, highlight, pillPainter, markPainter, panelPainter } = G;
-	const bitmaps = new Map<string, { bitmap: ImageBitmap; from: number; to: number }>();
-	const pixelRatio = () => G.viewport.pixelRatio;
 	const zoomLevelOf = (s: number) => 2 ** Math.round(Math.log2(s));
-	const tooBigToKeep = (box: Box, level: number) => Math.max(box.x1 - box.x0, box.y1 - box.y0) * level * pixelRatio() > MAX_SPRITE_PX;
 	const offscreenCanvas = (w: number, h: number, k: number, x0: number, y0: number) => {
 		const canvas = new OffscreenCanvas(Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(h)));
 		const g = canvas.getContext('2d')!;
@@ -23,52 +19,32 @@ export const makeSpriteCache = (G: Drawing): SpriteCache => {
 		g.letterSpacing = `${spacing}px`;
 		return { canvas, g };
 	};
-	/* Those kept at zooms more than a doubling from this one let go, so they
-	   do not pile up: the zoom each was kept at read off its key; those
-	   `spared` kept whatever the zoom. */
-	const evictFarZooms = <T,>(from: Map<string, T>, level: number, levelOfKey: (key: string) => number, close: (t: T) => void, spared = (_: number) => false) => {
-		for (const [key, t] of from) {
-			const at = levelOfKey(key);
-			if (!spared(at) && Math.abs(Math.log2(at / level)) > 1) {
-				close(t);
-				from.delete(key);
-			}
-		}
-	};
-	/* Kept as an image the screen holds on to, not one handed over at every
-	   stamp; and only if drawn whole. Drawn at its doubling's zoom, but what
-	   shows in it decided at `s`, the zoom it is seen at, and kept with the
-	   zooms that holds for (see shownAt): outside them it is drawn again. */
-	const drawAndKeep = ({ key, box, draw }: Sprite, level: number, s: number) => {
-		const k = level * pixelRatio();
-		const { canvas, g } = offscreenCanvas((box.x1 - box.x0) * k, (box.y1 - box.y0) * k, k, box.x0, box.y0);
-		const { drawn, from, to } = decidedAt(s, () => draw(g, level));
-		if (drawn === false) return canvas;
-		const bitmap = canvas.transferToImageBitmap();
-		bitmaps.get(`${key}@${level}`)?.bitmap.close();
-		bitmaps.set(`${key}@${level}`, { bitmap, from, to });
-		return bitmap;
-	};
-	// A sprite kept at a zoom, if what shows in it is still what shows at `s`.
-	const keptFor = (key: string, level: number, s: number) => {
-		const kept = bitmaps.get(`${key}@${level}`);
-		return kept && s >= kept.from && s < kept.to ? kept.bitmap : undefined;
-	};
 
-	/* A pill's sprites, each with whether it has one and its box; a selected
-	   pill's kept apart from an unselected one's. Stamped kind by kind in
-	   this order, every pill's before the next kind: a seal's ribbons under
-	   the flags of the pill below, its rosette over its own. */
+	/* A pill's sprites, each with whether it has one and its box. Drawn
+	   kind by kind in this order, every pill's before the next kind: a
+	   seal's ribbons under the flags of the pill below, its rosette over its
+	   own. */
 	const PILL_SPRITES: [string, (n: Node) => unknown, (n: Node) => Box, Painter][] = [
 		['p', (n) => n !== layout.root, layout.pillShadowBox, pillPainter.drawPill],
 		['tails', (n) => n.protected, (n) => markPainter.markRowBox([markPainter.sealSpot(n)], 2.4), markPainter.drawSealTails],
-		['f', (n) => n.regions?.length, (n) => markPainter.markRowBox(markPainter.flagSpots(n), 1.65), markPainter.drawFlags],
+		// Its flags in its toolbar, with their words.
+		['f', (n) => n.regions?.length, (n) => around(markPainter.flagSpots(n)), markPainter.drawFlags],
 		['seal', (n) => n.protected, (n) => markPainter.markRowBox([markPainter.sealSpot(n)], 1.6), markPainter.drawSeal],
-		// A story's bubble only while on the ground: off it, drawn afresh (see rise in pointer.ts).
-		['t3', (n) => n.story && !G.pointer?.raised.has(n), (n) => { const b = markPainter.storyBox(n); const m = (b.y1 - b.y0) * 0.5; return { x0: b.x0 - m, x1: b.x1 + m, y0: b.y0 - m, y1: b.y1 + m * 1.5 }; }, markPainter.drawStory],
 		['i', (n) => n.unsure, (n) => markPainter.markRowBox(markPainter.remarksOf(n), 1.6), markPainter.drawRemarks],
-		['b', (n) => n.beasts?.length, (n) => markPainter.markRowBox(markPainter.animalSpots(n), 1.8), markPainter.drawAnimals],
+		// Its animals in its toolbar, and its toolbar's headers over all of it.
+		['b', (n) => n.beasts?.length, (n) => around(markPainter.animalSpots(n)), markPainter.drawAnimals],
+		['tb', (n) => n !== layout.root && toolbarOf(n).sections.length, (n) => headersBox(n), markPainter.drawToolbar],
 	];
+	// A pill's toolbar, with the room its headers take over it and its captions under it, and some to spare to the sides.
+	const headersBox = (n: Node): Box => {
+		const { r, y0, y1, sections } = toolbarOf(n);
+		return { x0: Math.min(...sections.map((x) => x.x0)) - 2 * r, x1: Math.max(...sections.map((x) => x.x1)) + 2 * r, y0: y0 - r * (BUBBLE.header + 0.3), y1: y1 + r * (BUBBLE.tail + BUBBLE.clear + BUBBLE.names) };
+	};
+	// The box round these, with room for the words over and under them, half their height, and out to the side, as long as they are high.
+	const around = (boxes: Box[]): Box => {
+		const h = boxes[0].y1 - boxes[0].y0;
+		return { x0: Math.min(...boxes.map((b) => b.x0)) - h, x1: Math.max(...boxes.map((b) => b.x1)) + h, y0: Math.min(...boxes.map((b) => b.y0)) - h * 0.5, y1: Math.max(...boxes.map((b) => b.y1)) + h * 0.5 };
+	};
 	const pillSpritesOf = (nodes: Node[]): Sprite[] =>
 		PILL_SPRITES.flatMap(([kind, has, box, draw]) =>
 			nodes.filter(has).map((n) => ({
@@ -95,7 +71,16 @@ export const makeSpriteCache = (G: Drawing): SpriteCache => {
 			draw: (g: Pen, at: number) => pillPainter.drawCardChain(g, n, at),
 		})),
 		...pillSpritesOf(layout.nodesWithPills),
+		// Each bubble on the ground, over the pills; off it, drawn again over that (see rise in pointer.ts). Room round it for its shadow, and its tail under it.
+		...G.bubbles.map((b) => {
+			const m = (b.box.y1 - b.box.y0) * 0.5;
+			return {
+				key: `bub:${b.kind}:${b.node.id}`,
+				box: { x0: b.box.x0 - m, x1: b.box.x1 + m, y0: b.box.y0 - m, y1: b.box.y1 + m * 1.5 },
+				draw: (g: Pen, at: number) => markPainter.drawBubble(g, b, at),
+			};
+		}),
 	];
 
-	return { bitmaps, keptFor, zoomLevelOf, tooBigToKeep, drawAndKeep, offscreenCanvas, evictFarZooms, allSprites, pillSpritesOf };
+	return { zoomLevelOf, offscreenCanvas, allSprites, pillSpritesOf };
 };

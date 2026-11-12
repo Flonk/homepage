@@ -6,6 +6,9 @@
 		"kishk"
 	],
 	"step": "mix with bulgur, ferment, dry",
+	"groups": [
+		"dried"
+	],
 	"text": "Bulgur soaks up the yoghurt and ferments with it for several days, so the acidity keeps rising while the grain softens. Drying and milling turn the mixture into a powder that keeps and is cooked into soup.",
 	"sources": {
 		"links": [
@@ -38,7 +41,8 @@
 				"note": "The dough is kneaded daily, in the lab for 36 h and then 4 d."
 			},
 			{
-				"type": "salt",
+				"type": "add",
+				"what": "salt",
 				"minor": true
 			},
 			{

@@ -41,6 +41,12 @@
 			"text": "The first paragraph of its article, shortened."
 		}
 	},
+	"wikipedia": {
+		"lang": "en",
+		"title": "Cream",
+		"url": "https://en.wikipedia.org/wiki/Cream",
+		"lead": "Cream is a dairy product composed of the higher-fat layer skimmed from the top of milk before homogenization. The butterfat, which is less dense, rises to the top and is skimmed off, resulting in gravity cream. The industrial production of cream instead uses centrifugal separators to make separator cream. Cream is often sold in grades defined by their butterfat content. It contains high levels of saturated fat, in ascending proportion from light cream to heavy cream."
+	},
 	"picture": {
 		"file": "Lyzka smietany.JPG",
 		"author": "Dobromila",
@@ -55,22 +61,37 @@
 			"text": "The photograph, its author and its licence, from its page."
 		}
 	},
-	"share": {
-		"mt": 24,
-		"sources": {
-			"links": [
-				{
-					"name": "IDF, The World Dairy Situation 2024",
-					"url": "https://www.milksa.co.za/sites/default/files/2024-12/2024%20World%20Dairy%20Situation%20Report.pdf"
-				},
-				{
-					"name": "Eurostat apro_mk_cola, cream for direct consumption (via allthatstats)",
-					"url": "https://www.allthatstats.com/en/statistics/apro_mk_cola/cows-milk-collection-and-products-obtained-annual-data/?page=2"
-				}
-			],
-			"text": "All the raw cream, pasteurised: about 5.5 Mt sold as cream (about 2.5 Mt in the EU: Germany 0.52, France 0.47, Belgium 0.27, Poland 0.26; 0.3 Mt in the UK; as much again elsewhere), the rest churned into butter and ghee and made into ice cream, cream cheese and the rest."
+	"production": [
+		{
+			"tonnes": 24000000,
+			"sources": {
+				"links": [
+					{
+						"name": "IDF, The World Dairy Situation 2024",
+						"url": "https://www.milksa.co.za/sites/default/files/2024-12/2024%20World%20Dairy%20Situation%20Report.pdf"
+					},
+					{
+						"name": "Eurostat apro_mk_cola, cream for direct consumption (via allthatstats)",
+						"url": "https://www.allthatstats.com/en/statistics/apro_mk_cola/cows-milk-collection-and-products-obtained-annual-data/?page=2"
+					}
+				],
+				"text": "All the raw cream, pasteurised: about 5.5 Mt sold as cream (about 2.5 Mt in the EU: Germany 0.52, France 0.47, Belgium 0.27, Poland 0.26; 0.3 Mt in the UK; as much again elsewhere), the rest churned into butter and ghee and made into ice cream, cream cheese and the rest."
+			}
+		},
+		{
+			"tonnes": 3720000,
+			"year": 2023,
+			"sources": {
+				"links": [
+					{
+						"name": "FAOSTAT, Crops and livestock products (QCL)",
+						"url": "https://www.fao.org/faostat/en/#data/QCL"
+					}
+				],
+				"text": "World production in 2023: FAO's \"Cream, fresh\", as reported to FAO: only cream sold as cream, in the countries that report it, so far under the cream the world separates."
+			}
 		}
-	},
+	],
 	"facts": [
 		{
 			"k": "Germany",

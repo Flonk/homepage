@@ -75,6 +75,7 @@ export function layout(data: Graph, opts: LayoutOptions = {}): GraphLayout {
 		thickness: sizes.thickness,
 		pillCornerRadius: sizes.pillCornerRadius,
 		pillRimWidth: sizes.pillRimWidth,
+		inner: sizes.inner,
 		pillShadowBox,
 
 		nodesWithStepLabel: labels.nodesWithStepLabel,

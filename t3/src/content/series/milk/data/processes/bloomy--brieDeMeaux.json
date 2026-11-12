@@ -24,8 +24,8 @@
 				"note": "The curd is laid by hand, in thin layers, into moulds 36–37 cm across, for cheeses of 2.6–3.3 kg."
 			},
 			{
-				"type": "salt",
-				"how": "dry"
+				"type": "add",
+				"what": "salt"
 			},
 			{
 				"type": "ferment",
@@ -39,23 +39,14 @@
 					]
 				},
 				"temperature": {
-					"min": 8,
+					"min": 4,
 					"max": 16
 				},
-				"note": "The cheese is ripened in the hâloir, a drying room, for at least 4 weeks in all."
-			},
-			{
-				"type": "ferment",
-				"does": "ripen",
-				"temperature": {
-					"min": 4,
-					"max": 14
-				},
+				"note": "The cheese is ripened in the hâloir, a drying room, then kept in a cellar and turned weekly, for at least 4 weeks in all.",
 				"humidity": {
 					"min": 80,
 					"max": 98
-				},
-				"note": "The cheese is then kept in a cellar and turned weekly."
+				}
 			}
 		],
 		"sources": {

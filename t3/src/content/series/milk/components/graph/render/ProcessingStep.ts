@@ -18,6 +18,7 @@ import { el } from './dom';
 
 const TITLE: Record<HeatTreatment['does'] | Ferment['does'] | 'dry', [string, string]> = {
 	heat: ['🔥 HEAT', 'heated'],
+	melt: ['🫕 MELT', 'melted'],
 	cook: ['🔥 COOK', 'cooked'],
 	cool: ['❄️ COOL', 'cooled'],
 	incubate: ['🦠 FERMENT', 'soured'],
@@ -30,18 +31,18 @@ const TITLE: Record<HeatTreatment['does'] | Ferment['does'] | 'dry', [string, st
 type Own = Exclude<Step['type'], 'custom' | 'heat' | 'ferment' | 'dry'>;
 const OWN: Record<Own, [string, string]> = {
 	pasteurise: ['🔥 PASTEURISE', 'pasteurised'],
-	homogenise: ['🌀 HOMOGENISE', 'homogenised'],
+	homogenise: ['🫧 HOMOGENISE', 'homogenised'],
 	coagulate: ['🧀 COAGULATE', 'set'],
 	churn: ['🧈 CHURN BUTTER', 'churned'],
 	stretch: ['🧵 STRETCH', 'stretched'],
 	smoke: ['💨 SMOKE', 'smoked'],
-	salt: ['🧂 SALT', 'salted'],
+	brine: ['🧂 BRINE', 'brined'],
 	drain: ['💧 DRAIN', 'drained'],
 	cut: ['🔪 CUT', 'cut'],
 	press: ['🗜️ PRESS', 'pressed'],
 	mould: ['🫙 MOULD', 'moulded'],
 	separate: ['🫗 SEPARATE', 'separated'],
-	evaporate: ['♨️ BOIL DOWN', 'boiled down'],
+	evaporate: ['🔥 BOIL DOWN', 'boiled down'],
 	filter: ['🧪 FILTER', 'filtered'],
 	microfilter: ['🧪 MICROFILTER', 'microfiltered'],
 	ultrafilter: ['🧪 ULTRAFILTER', 'ultrafiltered'],
@@ -50,19 +51,13 @@ const OWN: Record<Own, [string, string]> = {
 	add: ['➕ ADD', 'added to'],
 	acidify: ['🍋 ACIDIFY', 'acidified'],
 	washCurd: ['🚿 WASH CURD', 'washed'],
-	standardise: ['⚖️ SET THE FAT', 'standardised'],
+	standardise: ['⚖️ STANDARDIZE', 'standardised'],
 	wash: ['🚿 WASH', 'washed'],
 };
 // What a step of its own says before how long and how warm: in a brine so strong, by hanging, to grains so big, what is added.
 const HOW: Partial<Record<string, string>> = { hang: 'hung', cloth: 'in cloth', mould: 'in moulds', sieve: 'through a sieve', gravity: 'by gravity', centrifuge: 'by centrifuge', open: 'in the open', vacuum: 'under vacuum' };
-/* Salted or cut some way, named for that way, so the name is a thing done:
-   "BRINE", not "SALT · in brine"; "GRIND", not "CUT · ground". */
-const SALTED: Record<NonNullable<z.infer<typeof S.Salt>['how']>, [string, string]> = {
-	dry: ['🧂 SALT', 'salted'],
-	brine: ['🧂 BRINE', 'brined'],
-	milk: ['🧂 SALT THE MILK', 'salted'],
-};
-/* Curdled, the same everywhere: by what kind of thing, said after its name
+/* Cut some way, named for that way, so the name is a thing done: "GRIND",
+   not "CUT · ground". Curdled, the same everywhere: by what kind of thing, said after its name
    ("CURDLE with rennet"), and the one sentence each kind has, of what is
    curdled (milk, where not said). */
 const CURDLED: Record<S.Setting, [string, (of: string) => string]> = {
@@ -84,7 +79,7 @@ const CUT: Record<NonNullable<z.infer<typeof S.Cut>['how']>, [string, string]> =
 const ownSaid = (h: Step): (string | undefined)[] => {
 	const pc = (r?: S.Range) => r && span(r, inUnit('%'));
 	switch (h.type) {
-		case 'salt':
+		case 'brine':
 			return [h.strength && `${pc(h.strength)} salt`];
 		case 'drain':
 			return [h.by && HOW[h.by]];
@@ -107,7 +102,8 @@ const ownSaid = (h: Step): (string | undefined)[] => {
 		case 'wash':
 			return [h.what, h.in];
 		case 'add':
-			return [h.what, pc(h.share)];
+			// Salt named in its title (see titleOf).
+			return [h.what === 'salt' ? undefined : h.what, pc(h.share)];
 		default:
 			return [];
 	}
@@ -129,7 +125,7 @@ const titleOf = (h: Step): [string, string] => {
 	if (h.type === 'coagulate') return [['🧀 CURDLE', h.with ? `with ${h.with}` : h.by && CURDLED[h.by][0]].filter(Boolean).join(' '), 'curdled'];
 	if (h.type === 'stretch' && h.into) return [`🧵 STRETCH into ${h.into}`, 'stretched'];
 	if (h.type === 'smoke' && h.over) return [`💨 SMOKE over ${h.over}`, 'smoked'];
-	if (h.type === 'salt' && h.how) return SALTED[h.how];
+	if (h.type === 'add' && h.what === 'salt') return ['🧂 ADD SALT', 'salted'];
 	if (h.type === 'cut' && h.how) return CUT[h.how];
 	if (h.type in OWN) return OWN[h.type as keyof typeof OWN];
 	const plain = h as HeatTreatment | Ferment | Drying;
@@ -148,7 +144,7 @@ const RISES: Partial<Record<NonNullable<S.Separate['off']>, string>> = {
 	skin: 'The skin that forms on top is lifted off.',
 };
 const SAID_ALIKE: Partial<Record<Step['type'], (h: Step, of: string) => string | undefined>> = {
-	homogenise: (_, of) => `The ${of} is forced through a tiny gap, which breaks its fat into drops too small to rise.`,
+	homogenise: (_, of) => `The ${of} is forced through a tiny micrometer nozzle, which breaks fat globules into smaller ones. These stay suspended in the liquid without rising to the top.`,
 	churn: (_, of) => `The ${of} is churned until its fat clumps into butter.`,
 	separate: (h, of) =>
 		h.type !== 'separate'
@@ -162,7 +158,7 @@ const SAID_ALIKE: Partial<Record<Step['type'], (h: Step, of: string) => string |
 	ultrafilter: (_, of) => `The ${of} is pressed through a fine membrane, which holds back its protein and fat and lets water, sugar and salts through.`,
 	nanofilter: (_, of) => `The ${of} is pressed through a very tight membrane, which lets only water and some salts through.`,
 	diafilter: (_, of) => `Water is added to the ${of} and filtered out again, which washes out more of its sugar and salts.`,
-	standardise: (_, of) => `Cream or skimmed milk is added to the ${of} or taken from it, so its fat is just right.`,
+	standardise: () => 'Cream or skimmed milk is added, so the mixture hits a target fat percentage.',
 	/* Boiled down, in a vacuum, until so much of it is water: its solids
 	   said as what is left of its water, "until only 48–50 % of it is water". */
 	evaporate: (h, of) => {
@@ -197,28 +193,39 @@ export const chip = (h: Step): Chip => {
 
 /* ---- On the canvas ---- */
 
-/* A card: its name and what it says on one line, broken where longer than
-   so many letters; under that, the microbes it adds in letters so small
-   they run about as wide, there being zoom enough to read them; under
-   those its sentence. As wide as its widest line. In its table's letters:
-   each line's size, the room round them, the room for the arrow between
-   two cards, the least a card's words run, and the most letters on a line. */
-export const CARD = { title: 0.55, said: 1, tiny: 0.36, note: 0.5, pad: 0.5, gap: 1.4, least: 5, letters: 48 };
+/* A card: its emoji big at its left, to be seen from far off; beside it
+   its name, big too, and what it says under that, each broken where longer
+   than so many letters; under those, the microbes it adds in letters so
+   small they run about as wide, there being zoom enough to read them; and
+   its sentence. As wide as its emoji and its widest line. In its table's
+   letters: each line's size, the emoji's and the column it is in, the room
+   round them and between it and its words, the room for the arrow between two cards, the least a
+   card's words run, and the most letters on a line of what it says. */
+export const CARD = { title: 1.1, parts: 0.42, said: 1, tiny: 0.28, note: 0.38, emoji: 2.2, column: 2.4, pad: 0.8, gap: 1.4, least: 5, letters: 48 };
 type Line = { said: string; y: number; size: number; face: string; mono: boolean; dim: boolean };
-export type Card = { x: number; y: number; w: number; h: number; lines: Line[] };
+export type Card = { x: number; y: number; w: number; h: number; lines: Line[]; emoji: string; indent: number };
 
 // Laid out at its table's letter size, from its own top left.
 export const card = (c: Chip, f: number): Card => {
 	const lines: Line[] = [];
+	// Every title starts with its emoji (see titleOf): drawn apart, at its left.
+	const [emoji, ...named] = c.title.split(' ');
+	const indent = (CARD.column + CARD.pad) * f;
 	let y = CARD.pad * f;
+	// The room the last line leaves under it, to be left off its words' height.
+	let after = 0;
 	const put = (said: string, size: number, face: string, mono: boolean, dim: boolean, leading = 1.25) => {
 		y += size * f * leading;
+		after = size * f * (leading - 1);
 		lines.push({ said, y: y - size * f * (leading - 1) - size * f * 0.18, size: size * f, face, mono, dim });
 	};
-	const size = CARD.title * f;
-	const heads = wrap(c.said ? `${c.title} · ${c.said}` : c.title, measure('0'.repeat(CARD.letters), size, '700', MONO()), size, '700', MONO());
-	const wide = Math.max(CARD.least * f, ...heads.map((l) => measure(l, size, '700', MONO())));
-	for (const l of heads) put(l, CARD.title, '700', true, true, 1.35);
+	const across = measure('0'.repeat(CARD.letters), CARD.parts * f, '700', MONO());
+	// All in capitals, what it is done with too: "CURDLE WITH ACID".
+	const heads = wrap(named.join(' ').toUpperCase(), across, CARD.title * f, '700', MONO());
+	const parts = c.said ? wrap(c.said, across, CARD.parts * f, '700', MONO()) : [];
+	const wide = Math.max(CARD.least * f, ...heads.map((l) => measure(l, CARD.title * f, '700', MONO())), ...parts.map((l) => measure(l, CARD.parts * f, '700', MONO())));
+	for (const l of heads) put(l, CARD.title, '700', true, true, 1.25);
+	for (const l of parts) put(l, CARD.parts, '700', true, true, 1.35);
 	if (c.microbes) {
 		y += 0.15 * f;
 		for (const l of wrap(c.microbes, wide, CARD.tiny * f, '400')) put(l, CARD.tiny, '400', false, true, 1.25);
@@ -227,20 +234,37 @@ export const card = (c: Chip, f: number): Card => {
 		y += 0.2 * f;
 		for (const l of wrap(c.note, wide, CARD.note * f, '400')) put(l, CARD.note, '400', false, false, 1.3);
 	}
-	return { x: 0, y: 0, w: wide + 2 * CARD.pad * f, h: y + CARD.pad * f, lines };
+	/* At least as tall as its emoji; its words in the middle of its height
+	   where they are not as tall, as its emoji is. */
+	const words = y - after - CARD.pad * f;
+	const inner = Math.max(words, CARD.emoji * 1.05 * f);
+	for (const l of lines) l.y += (inner - words) / 2;
+	return { x: 0, y: 0, w: indent + wide + 2 * CARD.pad * f, h: inner + 2 * CARD.pad * f, lines, emoji, indent };
 };
 
-/* Drawn as a product's pill is (see pillBody); its words each drawn once
-   big enough to read, the microbes' only zoomed well in. */
+/* Drawn as a product's pill is (see pillBody); its emoji in the middle of
+   its column and of the card's height, by what it covers, not its letter's
+   box, which sits it low and to one side; and its words each drawn once big enough to read, the
+   microbes' only zoomed well in. */
 export const drawCard = (g: Pen, c: Card, x: number, y: number, f: number, { ink, s, px, on }: Paint) => {
 	pillBody(g, x, y, c.w, c.h, f * 0.25, ink, px);
+	if (shownAt(CARD.emoji * f, s)) {
+		g.font = font(CARD.emoji * f, '400', SANS());
+		g.textAlign = 'left';
+		g.textBaseline = 'alphabetic';
+		g.fillStyle = ink.text;
+		const m = g.measureText(c.emoji);
+		const cx = x + (CARD.pad + CARD.column / 2) * f;
+		const cy = y + c.h / 2;
+		g.fillText(c.emoji, cx - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+	}
 	g.textAlign = 'left';
 	g.textBaseline = 'alphabetic';
 	for (const l of c.lines) {
 		if (!shownAt(l.size, s)) continue;
 		g.font = font(l.size, l.face, l.mono ? MONO() : SANS());
 		g.fillStyle = on ? ink.lit : l.dim ? ink.dim : ink.text;
-		g.fillText(l.said, x + CARD.pad * f, y + l.y);
+		g.fillText(l.said, x + CARD.pad * f + c.indent, y + l.y);
 	}
 };
 

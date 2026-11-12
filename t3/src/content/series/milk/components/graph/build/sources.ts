@@ -16,7 +16,7 @@ export const tellUnsourced = (nodes: Record<string, S.Node>, processes: Record<s
 			n.sources,
 			n.about?.sources,
 			n.picture?.sources,
-			n.share?.sources,
+			...(n.production ?? []).map((f) => f.sources),
 			// Sources of their own, inside it: a row's.
 			...(n.facts ?? []).map((r) => r.sources),
 			n.composition?.sources,

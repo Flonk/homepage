@@ -17,6 +17,7 @@ export interface Drawing {
 	// Only some animals' milks are shown: framed whole, not focused on the card's product.
 	filtered: boolean;
 	layout: GraphLayout;
+	bubbles: Bubble[];
 	viewport: Viewport;
 	appearance: Appearance;
 	highlight: Highlight;
@@ -28,8 +29,25 @@ export interface Drawing {
 	pointer: Pointer;
 	camera: Camera;
 	search: Search;
-	infoCard: InfoCard;
-	story: Story;
+	selector: Selector;
+	overlay: Overlay;
+	cheeseList: CheeseList;
+}
+
+/* A cheese type's table switched to the list of all its cheeses (see
+   cheeseList.ts): drawn over the picture, its switch flipped by a tap,
+   what is under it not to be pointed at, and scrolled by the wheel. */
+export interface CheeseList {
+	paint(g: Pen, s: number, view: Box): void;
+	toggleAt(x: number, y: number): boolean;
+	covers(x: number, y: number): boolean;
+	// Whether it would move, scrolled so many screen pixels down there; and scrolled.
+	canScroll(x: number, y: number, dy: number): boolean;
+	scrollAt(x: number, y: number, dy: number): boolean;
+	bubbleAt(x: number, y: number): Bubble | null;
+	isOpen(type: Node): boolean;
+	// Its list opened, scrolled so the cheese is in the middle of it, and it marked: the cheese as drawn there.
+	reveal(type: Node, id: string): Node | null;
 }
 
 /* ---- Seeing it ---- */
@@ -125,7 +143,7 @@ export interface PillPainter {
 	drawCardChain: Painter;
 	drawLine(g: Pen, x0: number, y0: number, x1: number, y1: number, width: number, colour: string): void;
 	// Words in spaced small capitals, as a heading in a margin is.
-	drawCaption(g: Pen, text: string, x: number, y: number): void;
+	drawCaption(g: Pen, text: string, x: number, y: number, k?: number): void;
 }
 
 /* A round mark on a pill's corner that says something when pointed at:
@@ -136,21 +154,24 @@ export type Spot = { r: number; x: number; y: number };
 
 // The marks on a pill's corners: flags, animals, remarks, a protected name's seal.
 export interface MarkPainter {
-	flagSpots(n: Node): (Spot & { country: string })[];
-	animalSpots(n: Node): (Spot & { emoji: string })[];
+	// A regional product's flags, in its toolbar.
+	flagSpots(n: Node): (Box & { country: string })[];
+	// The animals whose milk it is, in its toolbar.
+	animalSpots(n: Node): (Box & { emoji: string })[];
 	remarksOf(n: Node): Remark[];
 	sealSpot(n: Node): Spot;
-	// A story's speech bubble, without its tail.
-	storyBox(n: Node): Box;
 	sameRemark(a: Remark | null, b: Remark | null): boolean;
 	// The box round a row of marks with their shadows, `below` of their size under them.
 	markRowBox(spots: Spot[], below: number): Box;
 	drawFlags: Painter;
+	// A pill's toolbar's headers, over its sections.
+	drawToolbar: Painter;
 	drawAnimals: Painter;
 	drawRemarks: Painter;
 	drawSeal: Painter;
 	drawSealTails: Painter;
-	drawStory: Painter;
+	// A speech bubble, raised as far as it is (see Pointer's raised).
+	drawBubble(g: Pen, b: Bubble, s: number): boolean;
 	drawDisc(g: Pen, x: number, y: number, r: number, fill: string, s: number): void;
 	drawDiscRim(g: Pen, n: Node, x: number, y: number, r: number): void;
 }
@@ -168,18 +189,11 @@ export type Sprite = { key: string; box: Box; draw: (g: Pen, s: number) => boole
 
 /* Sprites kept per zoom, a zoom to every doubling. */
 export interface SpriteCache {
-	// Each kept at a zoom, with the zooms what shows in it holds for (see shownAt).
-	bitmaps: Map<string, { bitmap: ImageBitmap; from: number; to: number }>;
-	keptFor(key: string, level: number, s: number): ImageBitmap | undefined;
-	// The zoom to a doubling that `s` is kept at.
+	// The zoom to a doubling that `s` is drawn at.
 	zoomLevelOf(s: number): number;
-	// Too big to keep at that zoom, close in: drawn as it is.
-	tooBigToKeep(box: Box, level: number): boolean;
-	drawAndKeep(sprite: Sprite, level: number, s: number): ImageBitmap | OffscreenCanvas;
 	// A canvas of its own, w × h pixels, drawing the picture from (x0, y0) at k pixels to a unit.
 	offscreenCanvas(w: number, h: number, k: number, x0: number, y0: number): { canvas: OffscreenCanvas; g: OffscreenCanvasRenderingContext2D };
-	evictFarZooms<T>(from: Map<string, T>, level: number, levelOfKey: (key: string) => number, close: (t: T) => void, spared?: (level: number) => boolean): void;
-	// Every sprite, in the order drawn: panels, step labels, card chains, pills and their marks.
+	// Every sprite, in the order drawn: panels, step labels, card chains, pills and their marks, bubbles.
 	allSprites(): Sprite[];
 	// A pill's sprites: the pill, its flags, its remarks, its animals and its seal.
 	pillSpritesOf(nodes: Node[]): Sprite[];
@@ -192,22 +206,24 @@ export interface FramePainter {
 	requestPaint(): void;
 	sizeToPane(): void;
 	resizeObserver: ResizeObserver;
-	// While the picture moves, nothing new is kept: keeping takes longer than a frame has.
+	// While the picture moves, no tile is drawn: drawing one takes longer than a frame has.
 	moving: boolean;
-	// Some sprite in sight was not kept at this zoom yet.
-	keepingBehind: boolean;
-	// Until when, in this frame, there is time to keep more.
-	keepUntil: number;
-	// The sprites, worked out again when one looks different: lit, or selected.
-	sprites: Sprite[] | null;
 	// Draws the whole picture into one image, for zoomed far out, when there is time.
 	buildOverview(): void;
+}
+
+// The picture cut into tiles at each zoom, drawn once and stamped (see tiles.ts).
+export interface Tiles {
+	// What is in `view` at zoom `s`, from its tiles or what stands in for them; those missing drawn when there is time.
+	paint(g: Pen, s: number, view: Box): void;
+	// Every tile let go, as when the screen's pixels change.
+	forget(): void;
 }
 
 /* ---- Looking round ---- */
 
 // What is under the pointer.
-export type Hit = { pill: Node | null; step: Node | null; hint: string; remark: Remark | null; story: Node | null };
+export type Hit = { pill: Node | null; step: Node | null; hint: string; remark: Remark | null; bubble: Bubble | null };
 
 export interface Pointer {
 	hitTest(e: MouseEvent): Hit;
@@ -215,9 +231,9 @@ export interface Pointer {
 	showRemark(r: Remark | null, pin?: boolean): void;
 	shownRemark: Remark | null;
 	remarkPinned: boolean;
-	hovered: { pill: Node | null; step: Node | null; story: Node | null };
-	// Stories' bubbles off the ground, each how far up, 0 to 1.
-	raised: Map<Node, number>;
+	hovered: { pill: Node | null; step: Node | null; bubble: Bubble | null };
+	// Bubbles off the ground, each how far up, 0 to 1.
+	raised: Map<Bubble, number>;
 }
 
 export interface Camera {
@@ -231,23 +247,30 @@ export interface Search {
 	field: HTMLInputElement;
 	// Its label on one line.
 	displayName(n: Node): string;
-	// Glides to it and selects it; and opens its card unless `quiet`.
-	goTo(n: Node, quiet?: boolean): void;
-	// The zoom that shows it big enough to read, beside the card.
+	// Glides to it and selects it.
+	goTo(n: Node): void;
+	// The zoom that shows it big enough to read.
 	zoomToRead(n: Node): ZoomTransform;
 }
 
-// A story told in a popover out of a pill's T3 bubble: open, of the node it is told of.
-export interface Story {
-	shown: Node | null;
-	open(n: Node): void;
+/* A speech bubble over a pill or a step (see bubbles.ts): what it opens,
+   what it is on, the radius of a corner's mark it is drawn in, and its
+   box, without its tail. */
+import type { BubbleKind } from '../toolbar';
+export type { BubbleKind };
+export type Bubble = { kind: BubbleKind; node: Node; r: number; box: Box };
+
+// What a bubble says, in a popover grown out of it: open, of the bubble it is from.
+export interface Overlay {
+	shown: Bubble | null;
+	open(b: Bubble): void;
 	close(): void;
 }
 
-// The card over the picture telling of a product, an example, or a step.
-export interface InfoCard {
-	showNode(n: Node | null): void;
-	showStep(n: Node): void;
+// A product or a step picked out, its arrows lit; let go of with null.
+export interface Selector {
+	select(n: Node | null): void;
+	selectStep(n: Node): void;
 	close(): void;
 	// Frames a product and everything made from it; or the whole, for null.
 	focusOn(id: string | null, glide: boolean): void;

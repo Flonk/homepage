@@ -20,9 +20,9 @@
 	"processing": {
 		"steps": [
 			{
-				"type": "salt",
-				"how": "milk",
-				"strength": {
+				"type": "add",
+				"what": "salt",
+				"share": {
 					"min": 5,
 					"max": 14
 				},

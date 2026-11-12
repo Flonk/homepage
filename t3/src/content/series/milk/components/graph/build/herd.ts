@@ -66,14 +66,14 @@ export const herdOf = (animals: Record<string, S.Animal>) => {
 		const of = kids(id).filter((k) => animals[k].kind !== 'breed').map(mtOf);
 		return of.length && of.every((m) => m !== undefined) ? of.reduce((t, m) => t! + m!, 0) : undefined;
 	};
-	const shareOf = (id: string): S.PageNode['share'] => {
+	const shareOf = (id: string): S.PageNode['production'] => {
 		const mt = mtOf(id);
 		if (mt === undefined) return undefined;
 		const a = animals[id];
 		const sources: S.Sourcing = a.milk
 			? a.milk.sources
 			: { unsourced: true, text: 'The milk of the animals under it together, each sourced on its own card.' };
-		return { mt, percent: Math.min(100, (mt / WORLD_MILK) * 100), sources };
+		return { tonnes: mt * 1e6, percent: (mt / WORLD_MILK) * 100, sources };
 	};
 	const nodes: S.PageNode[] = kept.map(([id, a]) => ({
 		id: idOf(id),
@@ -84,7 +84,7 @@ export const herdOf = (animals: Record<string, S.Animal>) => {
 		facts: rowsOf(a),
 		group: -1,
 		niche: a.kind === 'breed' ? 2 : a.kind === 'type' ? 1 : 0,
-		...(a.kind === 'breed' ? { example: true as const } : { share: shareOf(id) }),
+		...(a.kind === 'breed' ? { example: true as const } : { production: shareOf(id) }),
 	}));
 	const links = kept.map(([id, a]) => ({ source: idOf(a.parent), target: idOf(id), weight: 1 }));
 	return { nodes, links };

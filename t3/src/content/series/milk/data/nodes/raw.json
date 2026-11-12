@@ -24,6 +24,12 @@
 			"text": "The first paragraph of its article, shortened."
 		}
 	},
+	"wikipedia": {
+		"lang": "en",
+		"title": "Milk",
+		"url": "https://en.wikipedia.org/wiki/Milk",
+		"lead": "Milk is usually a white liquid food (but can be shades of yellow, cream, pink, or brown) produced by the mammary glands of lactating mammals. It is the primary source of nutrition for young mammals before they are able to digest solid food. Milk contains many nutrients, including calcium and protein, as well as lactose and saturated fat; the enzyme lactase is needed to break down lactose. Immune factors and immune-modulating components in milk contribute to milk immunity. The first milk, which is called colostrum, contains antibodies and immune-modulating components that strengthen the immune system against many diseases."
+	},
 	"picture": {
 		"file": "Raw Milk in glass containers - 11.jpg",
 		"author": "NIAID",
@@ -39,7 +45,6 @@
 		}
 	},
 	"examples": [
-		"milchAbHof",
 		"heumilch",
 		"laitDeBrousse",
 		"latteFieno",
@@ -53,6 +58,34 @@
 		{
 			"k": "Boiling",
 			"v": "Often boiled at home before drinking, as in India"
+		}
+	],
+	"production": [
+		{
+			"tonnes": 964000000,
+			"year": 2023,
+			"sources": {
+				"links": [
+					{
+						"name": "IDF, The World Dairy Situation 2024",
+						"url": "https://www.milksa.co.za/sites/default/files/2024-12/2024%20World%20Dairy%20Situation%20Report.pdf"
+					}
+				],
+				"text": "All the world’s milk in 2023, from all animals: the total each product’s production is a share of (see data/world.ts)."
+			}
+		},
+		{
+			"tonnes": 984762941,
+			"year": 2024,
+			"sources": {
+				"links": [
+					{
+						"name": "FAOSTAT, Crops and livestock products (QCL)",
+						"url": "https://www.fao.org/faostat/en/#data/QCL"
+					}
+				],
+				"text": "World production in 2024: FAO's \"Milk, Total\", as reported to FAO; a year later and counted differently from the total above."
+			}
 		}
 	],
 	"sources": {

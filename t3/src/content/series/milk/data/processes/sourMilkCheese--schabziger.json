@@ -7,7 +7,6 @@
 	],
 	"variant": true,
 	"step": "ripen the Ziger, add blue fenugreek, press into cones",
-	"text": "The sources disagree on the order and timing (Wikipedia: press, dry; Swiss press: long ripening of the Ziger before grinding).",
 	"sources": {
 		"links": [
 			{
@@ -19,7 +18,7 @@
 				"url": "https://www.beobachter.ch/lebensmittel-ernahrung/spezialitat-was-fur-ein-kase"
 			}
 		],
-		"text": "The table, the facts and the words on how it is made, from these."
+		"text": "The table, the facts and the words on how it is made, from these. The sources disagree on the order and timing (Wikipedia: press, dry; Swiss press: long ripening of the Ziger before grinding)."
 	},
 	"processing": {
 		"steps": [
@@ -38,7 +37,8 @@
 				"note": "Blue fenugreek (Trigonella caerulea), a plant, is added to it."
 			},
 			{
-				"type": "salt"
+				"type": "add",
+				"what": "salt"
 			},
 			{
 				"type": "press",

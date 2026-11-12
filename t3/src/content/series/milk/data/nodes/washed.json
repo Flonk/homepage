@@ -17,6 +17,12 @@
 			"text": "The first paragraph of its article, shortened."
 		}
 	},
+	"wikipedia": {
+		"lang": "en",
+		"title": "Washed-rind cheese",
+		"url": "https://en.wikipedia.org/wiki/Washed-rind_cheese",
+		"lead": "Washed-rind or smear-ripened cheeses are cheeses which are periodically treated with brine or mold-bearing agents. This encourages the growth of certain bacteria on their surfaces which give them distinctive flavors. There are hard and soft washed-rind cheeses. The softer ones are sometimes distinguished as \"smear-ripened\". Conversely, the term \"washed-rind\" is sometimes reserved only for the hard ones."
+	},
 	"picture": {
 		"file": "Epoisses Germain.jpg",
 		"author": "Klaas van Buiten",
@@ -72,5 +78,28 @@
 				"why": "The notorious archetype of smelly cheese, originating in the Limburg region and long made in Belgium, Germany and the US."
 			}
 		]
-	}
+	},
+	"production": [
+		{
+			"tonnes": 300000,
+			"year": 2024,
+			"sources": {
+				"links": [
+					{
+						"name": "USDA NASS, Dairy Products 2024 Summary (April 2025)",
+						"url": "https://esmis.nal.usda.gov/sites/default/release-files/jm214p131/r781zd41r/4b29d481c/daryan25.pdf"
+					},
+					{
+						"name": "CNIEL, Les chiffres clés par grande catégorie de produits laitiers (2024 edition, 2021 survey)",
+						"url": "https://presse.filiere-laitiere.fr/assets/les-chiffres-cles-par-grande-categorie-de-produits-laitiers-2024-pdf-152c-ef05e.html?dl=1"
+					},
+					{
+						"name": "INAO / CNAOL, Chiffres cles produits laitiers AOP 2024",
+						"url": "https://www.inao.gouv.fr/sites/default/files/2025-09/CNAOL_CHIFFRESCLES2024_VF.pdf"
+					}
+				],
+				"text": "US 0.10 Mt measured (Muenster, NASS 2024); France about 0.11 Mt (Munster, Reblochon, Maroilles, Époisses and other washed rinds within its soft and pressed uncooked cheese, CNIEL 2021, INAO); estimated: Germany 0.05, Belgium and the rest 0.05. Every figure from outside the US and France here is my own reasoned estimate (Claude), meant to get each type's share of the world's cheese right to within about half either way, not more; the world makes about 26 Mt of natural cheese a year."
+			}
+		}
+	]
 }

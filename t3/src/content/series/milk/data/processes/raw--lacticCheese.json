@@ -6,6 +6,9 @@
 		"lacticCheese"
 	],
 	"step": "set slowly with acid, ladle unpressed",
+	"groups": [
+		"cheeses"
+	],
 	"text": "The milk is soured for a day or more at cool room temperature with only a few drops of rennet, so the gel is fragile and is ladled into moulds, where it drains under its own weight. Moulds and yeasts then grow on the salted, ash-coated surface.",
 	"sources": {
 		"links": [
@@ -67,8 +70,8 @@
 				"note": "The gel is left to drain under its own weight."
 			},
 			{
-				"type": "salt",
-				"how": "dry",
+				"type": "add",
+				"what": "salt",
 				"note": "The surface is coated with charcoal ash."
 			},
 			{

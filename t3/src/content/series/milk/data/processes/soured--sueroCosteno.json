@@ -30,7 +30,8 @@
 	"processing": {
 		"steps": [
 			{
-				"type": "salt"
+				"type": "add",
+				"what": "salt"
 			}
 		],
 		"text": "Salt is added to the soured milk.",

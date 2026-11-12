@@ -31,6 +31,18 @@ export const ARROW_LEAST = 2.7;
 
 /* At what zoom things show (see shownAt in render/canvas.ts): once they
    are this many pixels on the screen. Words once their letters are this
-   tall; a photograph once it is this wide; a flag once it is this wide
-   across its circle. */
-export const SHOWN = { text: 2.5, photo: 6, flag: 4 };
+   tall; a photograph once it is this wide; a speech bubble, and a flag
+   in the toolbar with it, once it is this tall, big enough to see and
+   press. */
+export const SHOWN = { text: 2.5, photo: 6, bubble: 8 };
+
+/* A pill's toolbar (see toolbar.ts), a row over it that the layout keeps
+   clear: its items, a speech bubble so wide and so high, its tail so
+   long, in a little more than a fifteenth of the pill's height; so far
+   apart; their tails' tips so far off the pill's top; its sections so far
+   apart; each section's header over it in letters so high, with so much
+   room kept for it over the row; and a caption, as a flag's country's
+   name, under its item, on two lines at most, in letters so high at most,
+   in the room the bubbles' tails take and so much more, kept under a row
+   with captions. */
+export const BUBBLE = { r: 1.3 / 15, w: 3, h: 2.1, tail: 0.6, between: 0.35, clear: 0.4, sectionGap: 2.4, header: 1, headerFont: 0.6, captionFont: 0.38, names: 0.4 };

@@ -25,10 +25,7 @@
 		"steps": [
 			{
 				"type": "drain",
-				"note": "The soured skimmed milk sits on a reed mat, and is squeezed from time to time."
-			},
-			{
-				"type": "drain",
+				"note": "The soured skimmed milk sits on a reed mat, and is squeezed from time to time.",
 				"by": "hang",
 				"seconds": {
 					"min": 172800,
@@ -36,8 +33,8 @@
 				}
 			},
 			{
-				"type": "salt",
-				"how": "dry"
+				"type": "add",
+				"what": "salt"
 			},
 			{
 				"type": "drain",

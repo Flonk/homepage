@@ -1,4 +1,5 @@
 import { MARK_OVERHANG, NODE_H, ROW_GAP, SIDE_GAP, PANEL_PADDING, type Node } from '../client/base';
+import { toolbarHeight } from '../toolbar';
 import type { Panel } from './types';
 
 // How wide the grid's time is across, from the quickest ripened of its cheeses to the longest.
@@ -24,8 +25,17 @@ const ripeningDays = (k: Node) => (k.axes!.days[0] + k.axes!.days[1]) / 2;
    meet stacked one under another, so each stays at its own time. Hung
    straight under its family, whose pill is widened to the grid: the
    column under the family's photograph holds the rows' names. */
-export const layRipeningGrid = (family: Node, cheeses: Node[], firmnesses: string[], photoSize: number): Panel => {
+export const layRipeningGrid = (family: Node, cheeses: Node[], firmnesses: string[], photoSize: number, scale = 1): Panel => {
+	/* A smaller family's grid smaller, as its cheeses are (see inner in
+	   sizes.ts): its time across, its least column and row, its gaps. */
+	const COLUMN = COLUMN_LEAST * scale;
+	const PADDING = PANEL_PADDING * scale;
+	const ROW = ROW_GAP * scale;
+	const SIDE = SIDE_GAP * scale;
 	const columns = family.table?.columns;
+	const rowNames = family.table?.rows ?? firmnesses;
+	const firmness = (k: Node) => rowNames.indexOf(family.table ? k.axes!.row! : k.axes!.firm);
+	const TIME = TIME_WIDTH * scale;
 	// By the middles of their ripening, where they are put: a span begun at nothing does not pull the scale back to it.
 	const least = Math.min(...cheeses.map(ripeningDays));
 	const most = Math.max(least + 1, ...cheeses.map((k) => k.axes!.days[1]));
@@ -37,12 +47,12 @@ export const layRipeningGrid = (family: Node, cheeses: Node[], firmnesses: strin
 	const first = Math.ceil(start / step) * step;
 	const times: Panel['times'] = columns ? columns.map((c, i) => [i, c]) : Array.from({ length: (end - first) / step + 1 }, (_, i) => [first + i * step, said(first + i * step, step)]);
 	// Room at the left for the widest cheese to sit at the very start.
-	const lead = photoSize + PANEL_PADDING + Math.max(...cheeses.map((k) => k.w)) / 2;
+	const lead = photoSize + PADDING + Math.max(...cheeses.map((k) => k.w)) / 2;
 	/* Each column as wide as its widest cheese, so one big cheese widens
 	   only its own; each from the end of the one before. */
-	const columnWidths = (columns ?? []).map((c) => Math.max(COLUMN_LEAST, ...cheeses.filter((k) => k.axes!.column === c).map((k) => k.w + SIDE_GAP)));
-	const columnX = (i: number) => photoSize + PANEL_PADDING + columnWidths.slice(0, i).reduce((t, v) => t + v, 0) + columnWidths[i] / 2;
-	const xOf = (days: number) => (columns ? columnX(days) : lead + ((Math.min(Math.max(days, start), end) - start) / (end - start)) * TIME_WIDTH);
+	const columnWidths = (columns ?? []).map((c) => Math.max(COLUMN, ...cheeses.filter((k) => k.axes!.column === c).map((k) => k.w + SIDE)));
+	const columnX = (i: number) => photoSize + PADDING + columnWidths.slice(0, i).reduce((t, v) => t + v, 0) + columnWidths[i] / 2;
+	const xOf = (days: number) => (columns ? columnX(days) : lead + ((Math.min(Math.max(days, start), end) - start) / (end - start)) * TIME);
 	/* A cheese whose time is a guess is not stacked on the one point its
 	   family's usual time is, but spread evenly with the others like it
 	   across that span, from its usual least to its usual most: somewhere
@@ -58,12 +68,10 @@ export const layRipeningGrid = (family: Node, cheeses: Node[], firmnesses: strin
 		const i = guessed.indexOf(k);
 		return lo + ((hi - lo) * (i + 0.5)) / guessed.length;
 	};
-	const rowNames = family.table?.rows ?? firmnesses;
-	const firmness = (k: Node) => rowNames.indexOf(family.table ? k.axes!.row! : k.axes!.firm);
 	const classes = cheeses.map(firmness);
 	const at = new Map<Node, { x: number; y: number }>();
 	const rows: Panel['rows'] = [];
-	let y = PANEL_PADDING;
+	let y = PADDING;
 	for (let c = Math.min(...classes); c <= Math.max(...classes); c++) {
 		/* What each takes up along its lane: its pill, and the line of its
 		   ripening behind it, so no line runs through another's pill. */
@@ -78,26 +86,30 @@ export const layRipeningGrid = (family: Node, cheeses: Node[], firmnesses: strin
 		const laneOf = new Map<Node, number>();
 		for (const k of inRow) {
 			const { left, right } = extent(k);
-			let lane = lanes.findIndex((taken) => taken + SIDE_GAP <= left);
+			let lane = lanes.findIndex((taken) => taken + SIDE <= left);
 			if (lane < 0) lane = lanes.push(-Infinity) - 1;
 			lanes[lane] = right;
 			laneOf.set(k, lane);
 		}
 		/* Each lane the height of the tallest pill in it, and room besides for
 		   the marks on its corners (see corner), which stand out past its
-		   edges: a seal below one pill, a flag above the next, do not meet. */
-		const laneHeights = lanes.map((_, i) => Math.max(...inRow.filter((k) => laneOf.get(k) === i).map((k) => k.h)) * (1 + MARK_OVERHANG) + ROW_GAP);
+		   edges, so a seal below one pill does not meet the next; and over it
+		   the tallest toolbar in it (see toolbar.ts), each pill in the middle
+		   of what is left under that. */
+		const inLane = (i: number) => inRow.filter((k) => laneOf.get(k) === i);
+		const toolbars = lanes.map((_, i) => Math.max(...inLane(i).map(toolbarHeight)));
+		const laneHeights = lanes.map((_, i) => toolbars[i] + Math.max(...inLane(i).map((k) => k.h)) * (1 + MARK_OVERHANG) + ROW);
 		const laneTop = (i: number) => laneHeights.slice(0, i).reduce((t, v) => t + v, 0);
 		for (const k of inRow) {
 			const lane = laneOf.get(k)!;
-			at.set(k, { x: extent(k).x, y: y + laneTop(lane) + laneHeights[lane] / 2 });
+			at.set(k, { x: extent(k).x, y: y + laneTop(lane) + toolbars[lane] + (laneHeights[lane] - toolbars[lane]) / 2 });
 		}
-		const h = Math.max(laneTop(lanes.length), NODE_H + ROW_GAP);
+		const h = Math.max(laneTop(lanes.length), (NODE_H + ROW_GAP) * scale);
 		rows.push({ firm: rowNames[c], y, h });
-		y += h + PANEL_PADDING;
+		y += h + PADDING;
 	}
-	const w = Math.max(columns ? photoSize + PANEL_PADDING + columnWidths.reduce((t, v) => t + v, 0) : xOf(end), ...[...at].map(([k, { x }]) => x + k.w / 2)) + PANEL_PADDING;
+	const w = Math.max(columns ? photoSize + PADDING + columnWidths.reduce((t, v) => t + v, 0) : xOf(end), ...[...at].map(([k, { x }]) => x + k.w / 2)) + PADDING;
 	family.w = Math.max(family.w, w);
 	const named = columns ? 'set with' : 'age';
-	return { kind: 'grid', w: family.w, h: y, rows, times, xOf, at, columns: !!columns, named };
+	return { kind: 'grid', scale, w: family.w, h: y, rows, times, xOf, at, columns: !!columns, named };
 };

@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
 import { Sourcing } from './sourcing';
-import { Country, ProductId, Firm, Protected, Days, About, Beasts } from './terms';
+import { Country, ProductId, Firm, Protected, Days, About, Wikipedia, Beasts, Figure } from './terms';
 import { Composition, Node } from './node';
 
 /* ---- The page: what the graph is given (see build.ts, and render/ for how each is made) ---- */
@@ -9,6 +9,23 @@ import { Composition, Node } from './node';
 export const Chip = z.strictObject({ title: z.string(), said: z.string(), done: z.string(), microbes: z.string().optional(), note: z.string().optional() });
 // A photograph where it is, and its credit.
 export const PicturePage = z.strictObject({ src: z.string(), credit: z.string(), author: z.string(), license: z.string(), source: z.string() });
+/* A cheese of a type's table in the list of all of them (see cheeseList.ts):
+   its name, photograph, rank among the world's best known and standing on
+   the table, which say how big it is drawn; and what its toolbar shows
+   and its bubbles open: its article, what is said of it, where it is
+   local to, whose milk it is made from. */
+export const ListedCheese = z.strictObject({
+	id: ProductId,
+	label: z.string(),
+	aka: z.array(z.string()).optional(),
+	image: PicturePage.optional(),
+	fame: z.number().int().optional(),
+	standing: z.enum(['famous', 'pick', 'outlier']).optional(),
+	wikipedia: Wikipedia.optional(),
+	about: About.optional(),
+	regions: z.array(Country).min(1).optional(),
+	beasts: Beasts.optional(),
+});
 export const RowPage = z.strictObject({ k: z.string(), v: z.string() });
 // How it is made: its processing as chips, whether any of it ferments, its paragraph and its sources.
 export const HowPage = z.strictObject({
@@ -19,7 +36,12 @@ export const HowPage = z.strictObject({
 	fermented: z.literal(true).optional(),
 });
 // How much of the world's milk goes its way: in Mt a year, in percent, and how that was worked out.
-export const SharePage = z.strictObject({ mt: z.number().nonnegative(), percent: z.number().min(0).max(100), sources: Sourcing });
+/* What it is drawn by: the figure chosen of its own (see Production), as
+   a share of all the world's milk, which may be more than all of it where
+   its source counts more than the one that total is from; every figure
+   there is; and, for a sum of only some of what it is made of (see
+   productionOf in build.ts), that it is partial, which then sizes nothing. */
+export const ProductionPage = z.strictObject({ tonnes: z.number().nonnegative(), year: z.number().int().optional(), percent: z.number().min(0), sources: Sourcing, figures: z.array(Figure).optional(), partial: z.literal(true).optional() });
 /* A product or an example as the page is given it. A product's place in
    the tree and how it is drawn (see Node); an example's or a map
    cheese's own: its rank among its kind's, its axes in a panel, where on
@@ -30,11 +52,16 @@ export const PageNode = z.strictObject({
 	aka: z.array(z.string()).optional(),
 	// A cheese type's cheeses too many to show on its table, by their names: found by the search, under it.
 	offTable: z.array(z.string()).optional(),
+	// A cheese type's every cheese, those on its table and those off it, for its list.
+	everyone: z.array(ListedCheese).optional(),
 	image: PicturePage.optional(),
 	about: About.optional(),
+	wikipedia: Wikipedia.optional(),
 	named: z.array(z.string()).optional(),
 	regions: z.array(Country).min(1).optional(),
 	how: HowPage.optional(),
+	// The groups the way into it is in, never drawn (see groups in Process).
+	groups: z.array(z.string()).optional(),
 	step: z.string().optional(),
 	scale: Node.shape.scale,
 	at: z.number().optional(),
@@ -48,7 +75,7 @@ export const PageNode = z.strictObject({
 	group: z.number().int(),
 	// 0 a staple, 1 well known, 2 niche (see niche in Node).
 	niche: z.union([z.literal(0), z.literal(1), z.literal(2)]),
-	share: SharePage.optional(),
+	production: ProductionPage.optional(),
 	// What it is as it comes out, its own facts, and whether it is made from raw milk: told on its card.
 	composition: Composition.optional(),
 	facts: z.array(RowPage).optional(),
@@ -92,5 +119,5 @@ export type PicturePage = z.infer<typeof PicturePage>;
 export type RowPage = z.infer<typeof RowPage>;
 export type HowPage = z.infer<typeof HowPage>;
 export type PageNode = z.infer<typeof PageNode>;
-export type SharePage = z.infer<typeof SharePage>;
+export type ProductionPage = z.infer<typeof ProductionPage>;
 export type Payload = z.infer<typeof Payload>;

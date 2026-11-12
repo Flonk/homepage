@@ -3,7 +3,7 @@ import type { StepLabelSizes } from './types';
 
 /* A parent with this many tables (cheese types with their panels) or
    more sets them out below all else made from it, the quickest ripened
-   first, in rows each one shorter than the one above, and feeds them by
+   first, in rows, the first the longest, and feeds them by
    a bus: one arrow out of
    its pill's right side below its trunk, down before the trunk and on
    down beside the rows. At each row its strands turn off along over it,
@@ -12,6 +12,12 @@ import type { StepLabelSizes } from './types';
    off on the inside of those going on down; and within a row the
    leftmost table's lowest, so it drops off first and crosses none. */
 export const BUS_LEAST = 3;
+/* How much further down a table is set than its drop alone needs, so
+   what is made from it and reaches up past its pill (processed cheese's
+   fan, off cheddared cheese) stays under its row's bus, not crossed by
+   it: found where the rows are placed (see busBoxes in packing.ts), and
+   read where the bus is drawn. */
+export const clearBelowBus = new WeakMap<Node, number>();
 const BUS_ROWS = 3;
 /* How long ripened, by its cheeses: the mean of the middles of their
    ripening, the quickest and slowest tenth left out, so one aged far
@@ -30,9 +36,18 @@ export const ripening = (cheeses: Node[]) => {
    left the more) and in its row's bus (lower the more), and each row's
    room between its bus and its tables for the drop, its head, its label. */
 export const busGeometry = (p: Node, tables: Node[], lineWidth: (n: Node) => number, labelHeight: (n: Node) => number, straightRun: number) => {
-	// Each row one shorter than the one above it (6, 5, 4 for fifteen), the first as short as that lets it be.
+	/* The first row the longest (as long as it would be were each row one
+	   shorter than the one above); the rest shared evenly among the others,
+	   the shorter ones first: 6, 4, 5 for fifteen. */
 	const rows: Node[][] = [];
-	for (let at = 0, n = Math.ceil(tables.length / BUS_ROWS + (BUS_ROWS - 1) / 2); at < tables.length; at += n, n = Math.max(1, n - 1)) rows.push(tables.slice(at, at + n));
+	const first = Math.min(tables.length, Math.ceil(tables.length / BUS_ROWS + (BUS_ROWS - 1) / 2));
+	rows.push(tables.slice(0, first));
+	const rest = tables.length - first;
+	const others = Math.min(BUS_ROWS - 1, rest);
+	for (let i = 0, at = first; i < others; i++) {
+		const n = Math.floor(rest / others) + (i >= others - (rest % others) ? 1 : 0);
+		rows.push(tables.slice(at, (at += n)));
+	}
 	const widthOf = (ks: Node[]) => ks.reduce((t, k) => t + lineWidth(k), 0);
 	const width = widthOf(tables);
 	// Down once clear of the pill by as much as any line runs straight out of it, round as tight as all its strands together let it.
@@ -56,7 +71,7 @@ export const busGeometry = (p: Node, tables: Node[], lineWidth: (n: Node) => num
 	const rowOf = (k: Node) => rows.find((row) => row.includes(k))!;
 	const drop = (row: Node[]) => Math.max(...row.map((k) => Math.max(headLength(lineWidth(k)) + lineWidth(k) + 2 * CORNER, labelHeight(k))));
 	// A row's top, its tables set level; and its bus's middle, above it by the drop.
-	const middleY = (row: Node[]) => Math.min(...row.map((k) => k.y - k.h / 2)) - drop(row) - widthOf(row) / 2;
+	const middleY = (row: Node[]) => Math.min(...row.map((k) => k.y - k.h / 2)) - drop(row) - Math.max(0, ...row.map((k) => clearBelowBus.get(k) ?? 0)) - widthOf(row) / 2;
 	return { width, x, rows, widthOf, offset, rowOffset, rowOf, drop, middleY };
 };
 

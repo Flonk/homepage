@@ -14,6 +14,12 @@
 			"text": "The first paragraph of its article, shortened."
 		}
 	},
+	"wikipedia": {
+		"lang": "en",
+		"title": "Comté cheese",
+		"url": "https://en.wikipedia.org/wiki/Comt%C3%A9_cheese",
+		"lead": "Comté (French pronunciation: [kɔ̃te] ), also known as Gruyère de Comté, is a hard cheese made from unpasteurised cow's milk in eastern France. The production of Comté is the largest of the Protected designation of origin (PDO) cheeses made in France."
+	},
 	"picture": {
 		"file": "Comte AOP.jpg",
 		"author": "Myrabella",
@@ -70,5 +76,24 @@
 			"v": "Smeared, ochre yellow"
 		}
 	],
-	"raw": true
+	"raw": true,
+	"production": [
+		{
+			"tonnes": 65000,
+			"year": 2024,
+			"sources": {
+				"links": [
+					{
+						"name": "INAO / CNAOL, Chiffres cles produits laitiers AOP 2024",
+						"url": "https://www.inao.gouv.fr/sites/default/files/2025-09/CNAOL_CHIFFRESCLES2024_VF.pdf"
+					},
+					{
+						"name": "TasteAtlas 100 Best Rated Cheeses (as reported by The Local and Connexion France, Feb 2023)",
+						"url": "https://www.thelocal.it/20230217/are-these-italian-cheeses-really-the-best-in-the-world"
+					}
+				],
+				"text": "65,251 t marketed in 2024 (INAO/CNAOL Chiffres cles 2024); TasteAtlas rank 14."
+			}
+		}
+	]
 }

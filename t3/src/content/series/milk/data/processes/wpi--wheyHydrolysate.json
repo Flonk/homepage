@@ -28,23 +28,10 @@
 					"max": 55
 				},
 				"seconds": {
-					"min": 10800,
-					"max": 10800
+					"min": 21600,
+					"max": 21600
 				},
-				"note": "The protein is first cut by Alcalase, an enzyme made by bacteria."
-			},
-			{
-				"type": "custom",
-				"name": "break down",
-				"temperature": {
-					"min": 55,
-					"max": 55
-				},
-				"seconds": {
-					"min": 10800,
-					"max": 10800
-				},
-				"note": "The whey protein is broken down by trypsin, another enzyme, for a further 3 hours, so the cutting takes 6 hours in all."
+				"note": "The protein is cut first by Alcalase, an enzyme made by bacteria, then by trypsin, another enzyme, for 3 hours each, 6 hours in all."
 			},
 			{
 				"type": "separate",

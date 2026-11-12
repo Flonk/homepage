@@ -56,6 +56,17 @@ mustAll(Object.keys(rankings), (id) => id in nodes, 'a ranking of what is no nod
 for (const id of Object.keys(rankings)) if (ways.unranked(id).length) console.warn(`MilkGraph: ${id} has ways not in its ranking yet, ranked last: ${ways.unranked(id).join(', ')}`);
 const drawnWay = new Map<string, S.Process>();
 for (const id of ways.into.keys()) drawnWay.set(id, processes[ways.drawn(id)!]);
+/* A group (see groups in Process) is for siblings: one that no other way
+   drawn from the same parent is in groups nothing, as a name mistyped
+   does not. Each drawn way counted once, however many it makes. */
+const grouped = new Map<string, Set<S.Process>>();
+for (const p of new Set(drawnWay.values()))
+	for (const name of p.groups ?? []) {
+		const key = `${p.from[0]}: ${name}`;
+		grouped.set(key, (grouped.get(key) ?? new Set()).add(p));
+	}
+const alone = [...grouped].filter(([, ps]) => ps.size < 2).map(([key]) => key);
+if (alone.length) console.warn(`MilkGraph: groups nothing else drawn from the same parent is in: ${alone.join(', ')}`);
 const waysInto = ways.into;
 // What a product is drawn made from: one parent, a product.
 const fromOf = (id: string) => {
@@ -152,7 +163,7 @@ const splits: S.SplitPage[] = Object.entries(processes).flatMap(([id, p]) => {
 const map = S.WorldMap.parse(MAP);
 // Every country named, one on the map, with its flag.
 mustAll(all.flatMap(([, n]) => n.regions ?? []), (c) => c in map.countries, 'not a country on the map:');
-// And with its flag drawn: public/assets/flags/<code>.webp, round (see markPainter).
+// And with its flag drawn: public/assets/flags/<code>.webp, 4:3, from flag-icons (see drawFlags in markPainter).
 const FLAGS = path.resolve(DIR, '../../../../../public/assets/flags');
 mustAll(new Set(all.flatMap(([, n]) => n.regions ?? [])), (c) => fs.existsSync(path.join(FLAGS, `${c.toLowerCase()}.webp`)), 'no flag in public/assets/flags for');
 
@@ -168,7 +179,37 @@ const { world, ownerOf, uncrowded, unlisted } = cheesesOf(nodes, ofProduct, chee
 const fame = new Map(S.FamousCheeses.parse(FAMOUS_CHEESES).cheeses.flatMap((c) => (c.id ? [[c.id, c.rank] as const] : [])));
 const famous = new Set(fame.keys());
 mustAll(famous, (id) => id in nodes, 'famous-cheeses.json names what is no node:');
-const tables = tablesOf(nodes, (type) => world.map(([id]) => id).filter((id) => ownerOf(id) === type), famous);
+// A cheese type's cheeses, on its table or off it.
+const membersOf = (type: string) => world.map(([id]) => id).filter((id) => ownerOf(id) === type);
+const tables = tablesOf(nodes, membersOf, famous);
+/* How much of it the world makes: every figure said of it; or, for a
+   cheese type with a table, the sum of what its cheeses make by the
+   figures they are drawn by, as many as that is known of, the sum saying
+   how many of how many it is of. */
+const partialSum = new Set<string>();
+const productionOf = (id: string): S.Production | undefined => {
+	if (nodes[id].production || !nodes[id].table) return nodes[id].production;
+	const members = membersOf(id);
+	const known = members.filter((x) => nodes[x].production).map((x) => ({ x, f: S.drawnFigure(nodes[x].production!) }));
+	if (!known.length) return undefined;
+	if (known.length < members.length) partialSum.add(id);
+	const links = [...new Map(known.flatMap(({ f }) => ('links' in f.sources ? f.sources.links : [])).map((l) => [l.url, l])).values()];
+	const text = `The sum of what ${known.length === members.length ? `all ${members.length}` : `${known.length} of its ${members.length}`} cheeses make: ${known.map(({ x }) => flat(nodes[x].label)).join(', ')}.`;
+	return [
+		{
+			tonnes: known.reduce((t, { f }) => t + f.tonnes, 0),
+			year: Math.max(...known.map(({ f }) => f.year ?? 0)) || undefined,
+			sources: links.length ? { links, text } : { unsourced: true, text },
+		},
+	];
+};
+// As the page has it: the figure it is drawn by, as a share of all milk, and every figure.
+const productionPage = (id: string): S.ProductionPage | undefined => {
+	const all = productionOf(id);
+	if (!all) return undefined;
+	const f = S.drawnFigure(all);
+	return { tonnes: f.tonnes, year: f.year, percent: (f.tonnes / (WORLD_MILK * 1e6)) * 100, sources: f.sources, figures: all.length > 1 ? all : undefined, partial: partialSum.has(id) || undefined };
+};
 
 const { panelled, unsure, axesOf, UNSURE_SAID } = panelsOf(nodes);
 
@@ -197,6 +238,7 @@ const exampleOf = (id: string) => {
 		label: n.label,
 		image: n.picture && picturePage(exampleFile(n.label), n.picture),
 		about: n.about ?? (cheese ? cheeseAbout(n) : undefined),
+		wikipedia: n.wikipedia,
 		regions: n.regions?.slice(0, S.MOST_COUNTRIES),
 		aka: n.aka,
 		beasts: marked(n),
@@ -247,9 +289,17 @@ export const graph = S.Payload.parse({
 				aka,
 				offTable: [...(tables.hidden.get(id) ?? unlisted(id)), ...(nodes[id].examples ?? []).filter((x) => nodes[x].hidden)].flatMap((x) => [flat(nodes[x].label), ...(nodes[x].aka ?? [])]),
 				image: own.picture && picturePage(link ?? id, own.picture),
+				everyone: tables.shown.has(id)
+					? [...tables.shown.get(id)!, ...tables.hidden.get(id)!].map((x) => {
+							const { label, aka, image, fame, standing, wikipedia, about, regions, beasts } = exampleOf(x);
+							return { id: x, label: flat(label), aka, image, fame, standing, wikipedia, about, regions, beasts };
+						})
+					: undefined,
 				about: own.about,
+				wikipedia: own.wikipedia,
 				regions: own.regions,
 				how: wayIn(id) && told(wayIn(id)!),
+				groups: drawnWay.get(id)?.groups,
 				// All its examples, for the card that tells of it, by name.
 				named: named.map((x) => nodes[x].label),
 				step: wayIn(id)?.step,
@@ -267,7 +317,7 @@ export const graph = S.Payload.parse({
 				group: groupOf.get(id) ?? -1,
 				niche: niche ?? 2,
 				// How much of the world's milk goes its way, in Mt a year and in percent, and how that was worked out (see world.ts).
-				share: nodes[id].share && { mt: nodes[id].share!.mt, percent: (nodes[id].share!.mt / WORLD_MILK) * 100, sources: nodes[id].share!.sources },
+				production: productionPage(id),
 			};
 		}),
 		...examples.map(({ kind, ...x }) => x),

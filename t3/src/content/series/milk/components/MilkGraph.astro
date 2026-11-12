@@ -37,9 +37,7 @@ const { focus } = Astro.props;
 import './graph/style/colours.css';
 import './graph/style/search.css';
 import './graph/style/notes.css';
-import './graph/style/card.css';
 import './graph/style/table.css';
-import './graph/style/wide.css';
 import './graph/style/story.css';
 ---
 
@@ -72,12 +70,6 @@ import './graph/style/story.css';
 	</div>
 	<div class="milk-note" role="tooltip" hidden></div>
 	<canvas class="milk-canvas" role="img" aria-label="Milk products and how each is made from another" data-no-swipe></canvas>
-	<aside class="milk-about" data-no-swipe inert>
-		<button type="button" class="milk-about-close" aria-label="Close">
-			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4L12 12M12 4L4 12"></path></svg>
-		</button>
-		<div class="milk-about-body"></div>
-	</aside>
 	<aside class="milk-story" role="dialog" data-no-swipe inert>
 		<button type="button" class="milk-story-close" aria-label="Close">
 			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4L12 12M12 4L4 12"></path></svg>

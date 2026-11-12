@@ -6,10 +6,9 @@ import { keepLinked } from './link';
 
 // How many matches the list shows.
 const MOST_MATCHES = 8;
-// Below this width, in rem, the card covers the whole pane.
-const NARROW_REM = 40;
 
-type Entry = { label: string; normalised: string; node: Node; hint: string };
+// Found as a node, or as a cheese of a type's list (see cheeseList.ts), `listed` its id and `node` its type.
+type Entry = { label: string; normalised: string; node: Node; hint: string; listed?: string };
 
 // Lower case, without accents.
 const normalise = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -29,7 +28,12 @@ export const makeSearch = (G: Drawing): Search => {
 		const parent = layout.parent.get(n);
 		entries.push({ label: displayName(n), normalised: normalise(displayName(n)), node: n, hint: n.example && parent ? `example of ${displayName(parent)}` : '' });
 		for (const a of n.aka ?? []) entries.push({ label: a, normalised: normalise(a), node: n, hint: `= ${displayName(n)}` });
-		for (const a of n.offTable ?? []) entries.push({ label: a, normalised: normalise(a), node: n, hint: `a ${displayName(n)}` });
+		// A cheese type's cheeses off its table found in its list; any other's examples not drawn found as it.
+		const drawn = n.everyone ? new Set(layout.nodes.filter((k) => layout.parent.get(k) === n).map((k) => k.id)) : null;
+		if (n.everyone)
+			for (const c of n.everyone.filter((c) => !drawn!.has(c.id)))
+				for (const a of [c.label, ...(c.aka ?? [])]) entries.push({ label: a, normalised: normalise(a), node: n, hint: `a ${displayName(n)}`, listed: c.id });
+		else for (const a of n.offTable ?? []) entries.push({ label: a, normalised: normalise(a), node: n, hint: `a ${displayName(n)}` });
 	}
 	// In the figure, or moved up into a sidebar deck's column of tools, which it works the same from.
 	const box = searchOf(G.figure)!;
@@ -56,7 +60,7 @@ export const makeSearch = (G: Drawing): Search => {
 				if (m.hint) li.append(el('small', '', m.hint));
 				li.addEventListener('mousedown', (e) => {
 					e.preventDefault();
-					goTo(m.node);
+					found(m);
 				});
 				return li;
 			}),
@@ -88,7 +92,7 @@ export const makeSearch = (G: Drawing): Search => {
 				chosen = (chosen + (e.key === 'ArrowDown' ? 1 : matches.length - 1)) % matches.length;
 				showMatches();
 			} else if (e.key === 'Enter' && matches[chosen]) {
-				goTo(matches[chosen].node);
+				found(matches[chosen]);
 			} else if (e.key === 'Escape') {
 				field.value = '';
 				matches = [];
@@ -101,28 +105,37 @@ export const makeSearch = (G: Drawing): Search => {
 	field.addEventListener('blur', () => openList(false), { signal: G.signal });
 	field.addEventListener('focus', () => openList(matches.length > 0), { signal: G.signal });
 
-	// Where the card covers the whole pane, finding a product only goes to it; a tap on it opens its card.
-	const narrow = () => G.figure.clientWidth < NARROW_REM * parseFloat(getComputedStyle(document.documentElement).fontSize);
 	/* Zoomed until its pill is about FOUND_HEIGHT tall on the screen, into
-	   the middle of what the card leaves of the pane; a ruler, long and low,
-	   until it is as wide as most of that, so its ruler reads. */
+	   the middle of the pane; a ruler, long and low, until it is as wide as
+	   most of that, so its ruler reads. */
 	const zoomToRead = (n: Node) => {
-		// The card's width, not where it is, which while it slides in is not yet where it will be.
-		const card = G.figure.querySelector<HTMLElement>('.milk-about')!;
-		const left = card.classList.contains('is-open') ? card.offsetWidth : 0;
-		const free = viewport.paneWidth - left;
+		const free = viewport.paneWidth;
 		const k = Math.max(0.5, Math.min(MAX_ZOOM, n.scale ? Infinity : FOUND_HEIGHT / (n.h * viewport.fitScale), (0.8 * free) / (n.w * viewport.fitScale)));
-		return viewport.zoomCentredOn(n.x, n.y, k, left + free / 2);
+		return viewport.zoomCentredOn(n.x, n.y, k, free / 2);
 	};
-	const goTo = (n: Node, quiet = false) => {
-		if (n.link) n = layout.nodes.find((m) => m.id === n.link)!;
+	/* A cheese in its type's list: the list opened if it is not, scrolled
+	   to it, and it glided to, marked, its type selected. */
+	const toListed = (type: Node, id: string) => {
+		const k = G.cheeseList.reveal(type, id);
+		if (!k) return false;
 		openList(false);
 		field.blur();
-		if (narrow() || quiet) {
-			G.infoCard.showNode(null);
-			highlight.selected = n;
-			highlight.lightArrowsOf(n);
-		} else G.infoCard.showNode(n);
+		highlight.selected = type;
+		highlight.lightArrowsOf(type);
+		camera.glideTo(zoomToRead(k));
+		keepLinked(type.id);
+		return true;
+	};
+	const found = (e: Entry) => (e.listed && toListed(e.node, e.listed)) || goTo(e.node);
+	const goTo = (n: Node) => {
+		if (n.link) n = layout.nodes.find((m) => m.id === n.link)!;
+		// One on a table switched to its list, found in the list.
+		const type = layout.parent.get(n);
+		if (n.example && type && G.cheeseList.isOpen(type) && toListed(type, n.id)) return;
+		openList(false);
+		field.blur();
+		highlight.selected = n;
+		highlight.lightArrowsOf(n);
 		camera.glideTo(zoomToRead(n));
 		keepLinked(n.id);
 	};

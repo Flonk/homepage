@@ -1,5 +1,6 @@
 import { measure, SANS } from '../client/base';
 import { SHOWN } from '../settings';
+import { boxShadow } from './shadows';
 
 /*
  * What every schema's drawing on the canvas shares: the pen it draws with,
@@ -51,13 +52,11 @@ export const decidedAt = <T,>(s: number, draw: () => T) => {
    none where too small to see one; at `px` of the screen's pixels to a
    unit, as a canvas blurs in the screen's pixels whatever it is scaled by. */
 export const pillBody = (g: Pen, x: number, y: number, w: number, h: number, r: number | number[], ink: Ink, px: number) => {
+	// Its shadow stamped, not blurred afresh (see shadows.ts).
+	if (h * px >= 16) boxShadow(g, x, y, w, h, r, px, h * 0.1 * px, h * 0.04 * px, 'rgb(0 0 0 / 0.12)');
 	roundRect(g, x, y, w, h, r);
 	g.fillStyle = ink.pill;
-	g.shadowColor = h * px < 16 ? 'transparent' : 'rgb(0 0 0 / 0.12)';
-	g.shadowBlur = h * 0.1 * px;
-	g.shadowOffsetY = h * 0.04 * px;
 	g.fill();
-	g.shadowColor = 'transparent';
 };
 
 /* Words broken onto lines no wider than `wide`, at the size `px` they are

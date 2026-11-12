@@ -77,6 +77,8 @@ export interface NodeSizes {
 	photoRoom(n: Node): number;
 	pillCornerRadius(n: Node): number;
 	pillRimWidth(n: Node): number;
+	// How big what is inside it is drawn, beside what is inside its siblings sized by their shares: 1 at most, LEAST_WITHIN at least.
+	inner(n: Node): number;
 }
 
 /* Nodes laid out apart from the tree's branches: products hung under a
@@ -180,6 +182,8 @@ export interface RulerLists {
    across and firmness down. Coordinates are the panel's own, its top left at 0. */
 export type Panel = {
 	kind: 'grid';
+	// How big it is drawn, as its family is beside the others sized with it (see inner in NodeSizes): its time, gaps, words and lines.
+	scale: number;
 	w: number;
 	h: number;
 	rows: { firm: string; y: number; h: number }[];
@@ -256,6 +260,8 @@ export interface GraphLayout {
 	thickness(n: Node): number;
 	pillCornerRadius(n: Node): number;
 	pillRimWidth(n: Node): number;
+	// How big what is inside it is drawn, beside what is inside its siblings sized by their shares: 1 at most, LEAST_WITHIN at least.
+	inner(n: Node): number;
 	// A pill and its shadow, which reaches a quarter of its height round it.
 	pillShadowBox(n: Node): Box;
 

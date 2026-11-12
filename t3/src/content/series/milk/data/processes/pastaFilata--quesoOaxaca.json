@@ -6,7 +6,7 @@
 		"quesoOaxaca"
 	],
 	"variant": true,
-	"text": "The curd is kneaded in hot water until it stretches. The strand is pulled flat, cooled, salted and wound into a ball of twine, which is why Oaxaca cheese pulls apart in strings. The source gives no stretching-water temperature.",
+	"text": "The curd is kneaded in hot water until it stretches. The strand is pulled flat, cooled, salted and wound into a ball of twine, which is why Oaxaca cheese pulls apart in strings.",
 	"sources": {
 		"links": [
 			{
@@ -18,7 +18,7 @@
 				"url": "https://en.wikipedia.org/wiki/Oaxaca_cheese"
 			}
 		],
-		"text": "The table, the facts and the words on how it is made, from these."
+		"text": "The table, the facts and the words on how it is made, from these. The source gives no stretching-water temperature."
 	},
 	"processing": {
 		"steps": [
@@ -28,8 +28,8 @@
 				"note": "The strand is cooled in cold water."
 			},
 			{
-				"type": "salt",
-				"how": "dry"
+				"type": "add",
+				"what": "salt"
 			},
 			{
 				"type": "custom",

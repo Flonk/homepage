@@ -7,7 +7,6 @@
 	],
 	"variant": true,
 	"step": "press, salt",
-	"text": "Sourced from a Russian technological instruction quoted in a patent and an agrarian article; no second source seen.",
 	"sources": {
 		"links": [
 			{
@@ -23,7 +22,7 @@
 				"url": "https://min.urgau.ru/images/2024/5-2024/50-5-2024.pdf"
 			}
 		],
-		"text": "The table, the facts and the words on how it is made, from these."
+		"text": "The table, the facts and the words on how it is made, from these. Sourced from a Russian technological instruction quoted in a patent and an agrarian article; no second source seen."
 	},
 	"processing": {
 		"steps": [
@@ -32,7 +31,8 @@
 				"note": "The curd is pressed in baskets."
 			},
 			{
-				"type": "salt"
+				"type": "add",
+				"what": "salt"
 			},
 			{
 				"type": "ferment",

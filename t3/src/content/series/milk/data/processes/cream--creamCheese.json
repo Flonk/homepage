@@ -123,12 +123,13 @@
 				"minor": true
 			},
 			{
-				"type": "salt",
-				"note": "A stabiliser under 0.5 % is added with the salt, such as locust bean, guar, xanthan, alginate or carrageenan.",
-				"strength": {
+				"type": "add",
+				"what": "salt",
+				"share": {
 					"min": 0.5,
 					"max": 1
 				},
+				"note": "A stabiliser under 0.5 % is added with the salt, such as locust bean, guar, xanthan, alginate or carrageenan.",
 				"minor": true
 			}
 		],

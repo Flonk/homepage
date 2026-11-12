@@ -12,6 +12,12 @@
 			"text": "The first paragraph of its article, shortened."
 		}
 	},
+	"wikipedia": {
+		"lang": "en",
+		"title": "Toned milk",
+		"url": "https://en.wikipedia.org/wiki/Toned_milk",
+		"lead": "Toned milk is a method, developed in India, of treating buffalo milk by adding skim milk, powdered skim milk and water to it. This process  decreases the fat content, increases the quantity of available milk, and 'tones up' the non-fat solids level to the original amount. The cost of  milk is reduced, making it more widely available and not a luxury purchase."
+	},
 	"picture": {
 		"file": "Mother Dairy Double Toned Milk.PNG",
 		"author": "Vineetmbbs",
@@ -29,22 +35,24 @@
 	"regions": [
 		"IN"
 	],
-	"share": {
-		"mt": 14,
-		"sources": {
-			"links": [
-				{
-					"name": "CARE Ratings, Indian dairy industry (2020)",
-					"url": "https://www.careratings.com/upload/NewsFiles/SplAnalysis/Indian%20Dairy%20%20Dairy%20Products%20Industry%20-%20June%202020.pdf"
-				},
-				{
-					"name": "e-PG Pathshala, milk utilisation pattern in India",
-					"url": "https://epgp.inflibnet.ac.in/epgpdata/uploads/epgp_content/S000015FT/P000357/M002906/ET/1462433257P-7_1ET.pdf"
-				}
-			],
-			"text": "Much of India’s packaged milk: its dairies handle about a fifth of its 239 Mt, about two thirds of that sold as milk, toned or double-toned the most of it."
+	"production": [
+		{
+			"tonnes": 14000000,
+			"sources": {
+				"links": [
+					{
+						"name": "CARE Ratings, Indian dairy industry (2020)",
+						"url": "https://www.careratings.com/upload/NewsFiles/SplAnalysis/Indian%20Dairy%20%20Dairy%20Products%20Industry%20-%20June%202020.pdf"
+					},
+					{
+						"name": "e-PG Pathshala, milk utilisation pattern in India",
+						"url": "https://epgp.inflibnet.ac.in/epgpdata/uploads/epgp_content/S000015FT/P000357/M002906/ET/1462433257P-7_1ET.pdf"
+					}
+				],
+				"text": "Much of India’s packaged milk: its dairies handle about a fifth of its 239 Mt, about two thirds of that sold as milk, toned or double-toned the most of it."
+			}
 		}
-	},
+	],
 	"examples": [
 		"doubleTonedMilk"
 	],

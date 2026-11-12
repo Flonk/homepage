@@ -36,11 +36,12 @@
 				"note": "The curd drains by its own weight, without pressing, and is moulded into cylinders of 100–250 g or 500 g and more, at a pH of 4.9 or less."
 			},
 			{
-				"type": "salt",
-				"note": "The cheese may be salted on one face only.",
-				"strength": {
+				"type": "add",
+				"what": "salt",
+				"share": {
 					"max": 2
-				}
+				},
+				"note": "The cheese may be salted on one face only."
 			},
 			{
 				"type": "ferment",

@@ -1,5 +1,6 @@
 import { unitPx, DROP, TIER_GAP, SIDE_GAP, rulerLead, type Node } from '../client/base';
 import type { NodeSizes, RulerAndPanelContents, RulerLists } from './types';
+import { toolbarHeight } from '../toolbar';
 
 // Of the ways to put a ruler's lists in rows, the most rows tried.
 const MOST_ROWS = 5;
@@ -28,7 +29,8 @@ export const hangUnderRulers = ({ photoRoom }: NodeSizes, { listsByValue }: Rule
 			const tick = rulerTickX(r, v);
 			for (const k of ks) k.x = tick;
 			const wide = ks[0].w;
-			return { ks, tick, x0: tick - wide / 2, x1: tick + wide / 2, tall: ks.reduce((sum, k) => sum + k.h, 0) };
+			// Each with its toolbar over it (see toolbar.ts).
+			return { ks, tick, x0: tick - wide / 2, x1: tick + wide / 2, tall: ks.reduce((sum, k) => sum + toolbarHeight(k) + k.h, 0) };
 		});
 		type List = (typeof lists)[number];
 		const meet = (a: List, b: List) => a.x1 + SIDE_GAP > b.x0 && b.x1 + SIDE_GAP > a.x0;
@@ -69,6 +71,7 @@ export const hangUnderRulers = ({ photoRoom }: NodeSizes, { listsByValue }: Rule
 			let y = rowTop[best[i]];
 			for (const k of ks) {
 				listTopY.set(k, rowTop[best[i]]);
+				y += toolbarHeight(k);
 				hungY.set(k, y + k.h / 2);
 				y += k.h;
 			}

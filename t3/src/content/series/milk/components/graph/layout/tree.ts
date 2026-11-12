@@ -40,10 +40,15 @@ const branchPoint = (id: string, parent: Node, like: Node): Node => ({
 export const buildProductTree = (data: Graph): ProductTree => {
 	setDistancesFromMilk(data);
 	// What is done to those made together before their split parts them, by product.
-	const splitHolds = new Map(data.splits.flatMap(({ how, ids }) => ids.map((id) => [id, how?.holds ?? []] as const)));
+	const splitHows = new Map(data.splits.flatMap(({ how, ids }) => ids.map((id) => [id, how] as const)));
 	/* The processing steps into it, each as its card says it ("🔥 HEAT ·
-	   55–65°C"): a split's before its own. */
-	const stepTitles = (n: Node) => [...(splitHolds.get(n.id) ?? []), ...(n.how?.holds ?? [])].map((h) => `${h.title} · ${h.said}`);
+	   55–65°C"): a split's before its own; and before all of them the
+	   groups the way into it is in, never drawn (see groups in Process). */
+	const stepTitles = (n: Node) => {
+		const split = splitHows.get(n.id);
+		const groups = (n.groups ?? []).map((g) => `group:${g}`);
+		return [...groups, ...[...(split?.holds ?? []), ...(n.how?.holds ?? [])].map((h) => `${h.title} · ${h.said}`)];
+	};
 	const sharedStepPrefix = (nodes: Node[]) => {
 		const first = stepTitles(nodes[0]);
 		const end = first.findIndex((t, i) => nodes.some((n) => stepTitles(n)[i] !== t));

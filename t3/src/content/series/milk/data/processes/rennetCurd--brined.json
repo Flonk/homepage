@@ -27,14 +27,14 @@
 	"processing": {
 		"steps": [
 			{
-				"type": "salt",
-				"how": "dry",
-				"note": "The cheese is salted dry; the finished cheese ends at 3.5–7 % salt.",
-				"strength": {
+				"type": "add",
+				"what": "salt",
+				"share": {
 					"min": 3,
 					"max": 3,
 					"about": true
-				}
+				},
+				"note": "The cheese is salted dry; the finished cheese ends at 3.5–7 % salt."
 			},
 			{
 				"type": "ferment",

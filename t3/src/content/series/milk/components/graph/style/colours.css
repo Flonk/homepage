@@ -18,8 +18,6 @@
 	min-height: 0;
 	margin: 0;
 	position: relative;
-	/* The card is narrower where the pane is (see .milk-about). */
-	container-type: inline-size;
 }
 .deck-dark .milk-graph {
 	--pill: var(--ground-300);
@@ -37,4 +35,16 @@
 	background: var(--field, var(--pill));
 	border: 1px solid var(--field-rim, var(--pill-rim));
 	border-radius: var(--radius-medium);
+}
+
+/* The picture, drawn by the script (see paint) in the colours above. */
+canvas.milk-canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	touch-action: none;
+	cursor: grab;
+}
+canvas.milk-canvas:active {
+	cursor: grabbing;
 }

@@ -19,7 +19,8 @@
 	"processing": {
 		"steps": [
 			{
-				"type": "salt",
+				"type": "add",
+				"what": "salt",
 				"note": "The milk is salted before fermenting."
 			},
 			{

@@ -30,18 +30,20 @@
 			"text": "The photograph, its author and its licence, from its page."
 		}
 	},
-	"share": {
-		"mt": 169,
-		"sources": {
-			"links": [
-				{
-					"name": "IDF, The World Dairy Situation 2024",
-					"url": "https://www.milksa.co.za/sites/default/files/2024-12/2024%20World%20Dairy%20Situation%20Report.pdf"
-				}
-			],
-			"text": "The rest of the 193 Mt separated: semi-skimmed and skimmed milk, skim milk powder, quark and casein."
+	"production": [
+		{
+			"tonnes": 169000000,
+			"sources": {
+				"links": [
+					{
+						"name": "IDF, The World Dairy Situation 2024",
+						"url": "https://www.milksa.co.za/sites/default/files/2024-12/2024%20World%20Dairy%20Situation%20Report.pdf"
+					}
+				],
+				"text": "The rest of the 193 Mt separated: semi-skimmed and skimmed milk, skim milk powder, quark and casein."
+			}
 		}
-	},
+	],
 	"composition": {
 		"fat": {
 			"min": 0.04,

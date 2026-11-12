@@ -38,21 +38,22 @@ export const makePanelPainter = (G: Drawing): PanelPainter => {
 		g.lineTo(left + panel.w - r, top + panel.h);
 		g.arcTo(left + panel.w, top + panel.h, left + panel.w, top + panel.h - r, r);
 		g.lineTo(left + panel.w, top);
-		g.lineWidth = 1.2;
+		g.lineWidth = 1.2 * panel.scale;
 		g.strokeStyle = colours.tableEdge;
 		g.stroke();
-		for (const [days] of panel.times) pillPainter.drawLine(g, left + panel.xOf(days), top, left + panel.xOf(days), top + panel.h, 0.75, colours.grid);
+		const k = panel.scale;
+		for (const [days] of panel.times) pillPainter.drawLine(g, left + panel.xOf(days), top, left + panel.xOf(days), top + panel.h, 0.75 * k, colours.grid);
 		// A line across between each row and the next, from the band of names to the far edge, half way through the gap between them.
-		for (const { y, h } of panel.rows.slice(0, -1)) pillPainter.drawLine(g, left + band, top + y + h + PANEL_PADDING / 2, left + panel.w, top + y + h + PANEL_PADDING / 2, 0.75, colours.grid);
-		if (shownAt(CAPTION_FONT, s)) {
+		for (const { y, h } of panel.rows.slice(0, -1)) pillPainter.drawLine(g, left + band, top + y + h + (PANEL_PADDING * k) / 2, left + panel.w, top + y + h + (PANEL_PADDING * k) / 2, 0.75 * k, colours.grid);
+		if (shownAt(CAPTION_FONT * k, s)) {
 			g.textBaseline = 'middle';
 			g.textAlign = 'right';
-			for (const { firm, y, h } of panel.rows) pillPainter.drawCaption(g, firm, left + band - ROW_NAME_INSET, top + y + h / 2);
+			for (const { firm, y, h } of panel.rows) pillPainter.drawCaption(g, firm, left + band - ROW_NAME_INSET * k, top + y + h / 2, k);
 		}
 		g.lineCap = 'round';
 		// A cheese with no time known has no span to show; nor has one in a column.
-		for (const [k] of panel.at)
-			if (!k.axes!.timeless && !panel.columns) pillPainter.drawLine(g, left + panel.xOf(k.axes!.days[0]), k.y, left + panel.xOf(k.axes!.days[1]), k.y, 3, colours.line);
+		for (const [c] of panel.at)
+			if (!c.axes!.timeless && !panel.columns) pillPainter.drawLine(g, left + panel.xOf(c.axes!.days[0]), c.y, left + panel.xOf(c.axes!.days[1]), c.y, 3 * k, colours.line);
 		g.lineCap = 'butt';
 		return true;
 	};

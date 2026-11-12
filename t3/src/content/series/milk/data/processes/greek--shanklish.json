@@ -23,7 +23,8 @@
 	"processing": {
 		"steps": [
 			{
-				"type": "salt"
+				"type": "add",
+				"what": "salt"
 			},
 			{
 				"type": "mould",

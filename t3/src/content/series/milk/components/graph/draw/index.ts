@@ -13,8 +13,10 @@ import { makeFramePainter } from './frames';
 import { makePointer } from './pointer';
 import { makeCamera } from './camera';
 import { makeSearch } from './search';
-import { makeInfoCard } from './infoCard';
-import { makeStory } from './story';
+import { makeSelector } from './selector';
+import { makeOverlay } from './overlay';
+import { makeBubbles } from './bubbles';
+import { makeCheeseList } from './cheeseList';
 import { linked } from './link';
 
 /* Draws the graph given, the whole of it or what an animal filter left of
@@ -28,6 +30,7 @@ export function draw(figure: HTMLElement, signal: AbortSignal, data: Graph, filt
 	// Those with a story, each rendered into the page in a template of its own (see MilkGraph.astro).
 	const told = new Set([...figure.querySelectorAll<HTMLTemplateElement>('template[data-milk-story]')].map((t) => t.dataset.milkStory));
 	for (const n of G.layout.nodes) if (told.has(n.id)) n.story = true;
+	G.bubbles = makeBubbles(G);
 	G.viewport = makeViewport(G);
 	G.appearance = makeAppearance(G);
 	G.highlight = makeHighlight(G);
@@ -39,21 +42,21 @@ export function draw(figure: HTMLElement, signal: AbortSignal, data: Graph, filt
 	G.pointer = makePointer(G);
 	G.camera = makeCamera(G);
 	G.search = makeSearch(G);
-	G.infoCard = makeInfoCard(G);
-	G.story = makeStory(G);
+	G.selector = makeSelector(G);
+	G.overlay = makeOverlay(G);
+	G.cheeseList = makeCheeseList(G);
 
 	G.viewport.canvasSelection.call(G.camera.zoomBehavior);
 	G.frames.sizeToPane();
 	G.frames.resizeObserver.observe(G.viewport.canvas);
 	G.frames.paintNow();
 	G.frames.buildOverview();
-	/* Opened on the product in the address (see link.ts), lit but without
-	   its card; else on the card's product. Unless filtered, which is
-	   framed whole. */
+	/* Opened on the product in the address (see link.ts), lit; else on the
+	   deck card's product. Unless filtered, which is framed whole. */
 	const link = linked();
 	const open = link ? G.layout.nodes.find((n) => n.id === link) : undefined;
 	if (link && !open) console.warn(`MilkGraph: no node ${link} to open on`);
 	if (filtered) return;
-	if (open) G.search.goTo(open, true);
-	else if (figure.dataset.focus) G.infoCard.focusOn(figure.dataset.focus, false);
+	if (open) G.search.goTo(open);
+	else if (figure.dataset.focus) G.selector.focusOn(figure.dataset.focus, false);
 }

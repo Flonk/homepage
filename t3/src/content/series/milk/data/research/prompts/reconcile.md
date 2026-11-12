@@ -17,6 +17,8 @@ The parent's nature counts as upstream too, even where the chain does not list i
 
 Packing, filling, bottling, wrapping, labelling and cooling for storage are never what makes a product: always minor.
 
+A process's `groups` (["butter fats"]) are no steps: never drawn, they only group sibling arrows that belong together. Leave them as they are.
+
 DISHES: where the product is a dish made with dairy, not a dairy product, its recipe goes entirely: delete `processing` from the process. A dish is anything cooked or mixed as food with dairy in it: desserts and sweets (basundi, kheer, crème caramel, cheesecake, fudge, milk sweets), puddings, porridges, soups, sauces, drinks mixed with tea or coffee. If its node's `about` calls it a dessert, a sweet or a dish, it is one. Keep `step` and `text` (shorten `text` if it walks through the recipe).
 
 Editing, in the arrow's own process file only:

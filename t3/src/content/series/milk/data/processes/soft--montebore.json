@@ -6,7 +6,6 @@
 		"montebore"
 	],
 	"variant": true,
-	"text": "Sources: dairyscience.info (opened) for rennet, curd, salting and ripening; Slow Food and shop pages (search summaries) for the milk split.",
 	"sources": {
 		"links": [
 			{
@@ -18,7 +17,7 @@
 				"url": "https://it.wikipedia.org/wiki/Montébore"
 			}
 		],
-		"text": "The table, the facts and the words on how it is made, from these."
+		"text": "The table, the facts and the words on how it is made, from these. Sources: dairyscience.info (opened) for rennet, curd, salting and ripening; Slow Food and shop pages (search summaries) for the milk split."
 	},
 	"processing": {
 		"steps": [
@@ -27,8 +26,8 @@
 				"note": "The cheese is kept in the mould for at least 10 h."
 			},
 			{
-				"type": "salt",
-				"how": "dry"
+				"type": "add",
+				"what": "salt"
 			},
 			{
 				"type": "wash",

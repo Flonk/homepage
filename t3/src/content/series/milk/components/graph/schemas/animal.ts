@@ -49,7 +49,7 @@ export const Origin = z.strictObject({
 
 /* How much milk the world has from it a year, in million tonnes: the
    width of its arrow into milk, as a product's share is of its arrow out
-   (see Share). One measure for every species, the same year where it can
+   (see Production). One measure for every species, the same year where it can
    be; a figure not in a statistic, worked out from what is (head milked
    times what each gives), estimated, and how said. */
 export const MilkShare = z.strictObject({

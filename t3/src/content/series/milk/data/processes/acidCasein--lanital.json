@@ -41,23 +41,14 @@
 				"does": "heat",
 				"temperature": {
 					"min": 35,
-					"max": 40
-				},
-				"note": "The filaments are hardened in a bath of common salt or other salts."
-			},
-			{
-				"type": "heat",
-				"does": "heat",
-				"temperature": {
-					"min": 60,
 					"max": 70
 				},
+				"note": "The filaments are hardened in a bath of common salt or other salts, then in formaldehyde, so they no longer dissolve in water.",
 				"seconds": {
 					"min": 18000,
 					"max": 18000,
 					"about": true
-				},
-				"note": "The fibres are hardened in formaldehyde, so they no longer dissolve in water."
+				}
 			}
 		],
 		"sources": {

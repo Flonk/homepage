@@ -16,6 +16,12 @@
 			"text": "The first paragraph of its article, shortened."
 		}
 	},
+	"wikipedia": {
+		"lang": "en",
+		"title": "Swiss-type cheeses",
+		"url": "https://en.wikipedia.org/wiki/Swiss-type_cheeses",
+		"lead": "Swiss-type cheeses, also known as Alpine cheeses, are a group of hard or semi-hard cheeses with a distinct character, whose origins lie in the Alps of Europe, although they are now eaten and imitated in most cheesemaking parts of the world. Their distinct character arose from the requirements of cheese made in the summer on high Alpine grasslands (alpage in French), and then transported with the cows down to the valleys in the winter, in the historic culture of Alpine transhumance. Traditionally the cheeses were made in large rounds or \"wheels\" with a hard rind, and were robust enough for both keeping and transporting."
+	},
 	"picture": {
 		"file": "Emmental (fromage) 01.jpg",
 		"author": "Coyau",
@@ -74,5 +80,28 @@
 				"why": "The sharp, long-ripened farm cheese of Appenzell and Vorarlberg, made in winter from hay-fed cows, and the cheese that gives Vorarlberg Käsknöpfle their bite."
 			}
 		]
-	}
+	},
+	"production": [
+		{
+			"tonnes": 1100000,
+			"year": 2024,
+			"sources": {
+				"links": [
+					{
+						"name": "USDA NASS, Dairy Products 2024 Summary (April 2025)",
+						"url": "https://esmis.nal.usda.gov/sites/default/release-files/jm214p131/r781zd41r/4b29d481c/daryan25.pdf"
+					},
+					{
+						"name": "CNIEL, Les chiffres clés par grande catégorie de produits laitiers (2024 edition, 2021 survey)",
+						"url": "https://presse.filiere-laitiere.fr/assets/les-chiffres-cles-par-grande-categorie-de-produits-laitiers-2024-pdf-152c-ef05e.html?dl=1"
+					},
+					{
+						"name": "INAO / CNAOL, Chiffres cles produits laitiers AOP 2024",
+						"url": "https://www.inao.gouv.fr/sites/default/files/2025-09/CNAOL_CHIFFRESCLES2024_VF.pdf"
+					}
+				],
+				"text": "US 0.16 Mt measured (Swiss, NASS 2024) and France 0.345 Mt (pressed cooked: Emmental, Comté, Beaufort, CNIEL 2021); estimated: Germany 0.2, Switzerland 0.15, Austria 0.08, the Netherlands (Maasdam) 0.05, the rest of the world 0.15. Every figure from outside the US and France here is my own reasoned estimate (Claude), meant to get each type's share of the world's cheese right to within about half either way, not more; the world makes about 26 Mt of natural cheese a year."
+			}
+		}
+	]
 }

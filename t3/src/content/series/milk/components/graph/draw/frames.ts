@@ -2,95 +2,43 @@ import { spacing, type Arrow, type Node } from '../client/base';
 import type { Box } from '../layout';
 import type { Pen } from '../render/canvas';
 import { pixelRatio } from '../../../../../../lib/canvas';
-import type { Drawing, FramePainter, Sprite } from './types';
+import type { Drawing, FramePainter } from './types';
+import { makeTiles } from './tiles';
 
 // The overview's longest side, in pixels.
 const OVERVIEW_PX = 4096;
-// Kept sprites past this many are thinned to the zooms near this one.
-const MOST_KEPT = 3000;
-// Of a frame, how long may go on drawing sprites to keep, in ms.
-const KEEPING_TIME = 6;
+// Of the overview, so many sprites drawn at a time when the page has a moment: never so many that a frame waits on them.
+const OVERVIEW_AT_ONCE = 16;
 
-/* Painting a frame of what is in sight: the arrows, the lit ones over the
-   rest; milk; the map's tiles; and the sprites (panels, step labels,
-   card chains, pills and their marks), each stamped from where it is
-   kept at this zoom. Zoomed far out, one image of the whole instead. */
+/* Painting a frame of what is in sight: the picture plain, from the
+   overview zoomed far out and from tiles of it closer in (see tiles.ts);
+   and over it what is lit, selected or hovered, drawn afresh, which is
+   little: the lit arrows and the words and chains on them, the selected
+   pill and its marks, a bubble off the ground. */
 export const makeFramePainter = (G: Drawing): FramePainter => {
-	const { figure, signal, layout, viewport, highlight, pillPainter, sprites } = G;
+	const { signal, layout, viewport, highlight, pillPainter, sprites } = G;
 	const colours = G.appearance.colours;
 	const { ctx, canvas } = viewport;
 
-	/* While it moves, nothing new is kept: keeping takes longer than a frame
-	   has. Once still, what is in sight is kept at this zoom, as much as
-	   there is time for in a frame, then the zooms either side when the page
-	   has nothing else to do, ready for the next. */
-	let spritesInSight: Sprite[] = [];
-	let idleKeeping = 0;
-	signal.addEventListener('abort', () => cancelIdleCallback(idleKeeping));
-	const keepAhead = () => {
-		cancelIdleCallback(idleKeeping);
-		const now = viewport.screenScale();
-		const level = sprites.zoomLevelOf(now);
-		// Decided at the zoom nearest this one that its doubling is stamped at, a guess the stamp checks (see keptFor).
-		const seenAt = (at: number) => Math.min(at * Math.SQRT2 * 0.999, Math.max(at / Math.SQRT2, now));
-		const middle = viewport.screenToPicture(viewport.paneWidth / 2, viewport.paneHeight / 2);
-		const distance = (p: Sprite) => Math.hypot((p.box.x0 + p.box.x1) / 2 - middle.x, (p.box.y0 + p.box.y1) / 2 - middle.y);
-		const todo = [
-			...[...spritesInSight].reverse().flatMap((p) => [level * 2, level / 2].map((at) => [p, at] as const)),
-			...sprites
-				.allSprites()
-				.sort((a, b) => distance(b) - distance(a))
-				.map((p) => [p, level] as const),
-		].filter(([p, at]) => !sprites.bitmaps.has(`${p.key}@${at}`) && !sprites.tooBigToKeep(p.box, at));
-		const keepSome = (deadline: IdleDeadline) => {
-			while (todo.length && deadline.timeRemaining() > 2 && !frames.moving) {
-				const [p, at] = todo.pop()!;
-				sprites.drawAndKeep(p, at, seenAt(at));
-			}
-			if (todo.length && !frames.moving) idleKeeping = requestIdleCallback(keepSome);
-		};
-		idleKeeping = requestIdleCallback(keepSome);
+	// An arrow filled, and edged in a hairline of its own colour, at a zoom.
+	const setArrowStroke = (g: Pen, s: number) => {
+		g.lineJoin = 'round';
+		g.lineWidth = 1 / s;
 	};
-	// Stamped from where it is kept; kept now, if there is time; else as it was kept at the nearest zoom, or drawn as it is.
-	const stamp = (sprite: Sprite, s: number) => {
-		const { key, box, draw } = sprite;
-		const level = sprites.zoomLevelOf(s);
-		if (sprites.tooBigToKeep(box, level)) {
-			draw(ctx, s);
-			return;
-		}
-		spritesInSight.push(sprite);
-		let bitmap: ImageBitmap | OffscreenCanvas | undefined = sprites.keptFor(key, level, s);
-		if (!bitmap && !frames.moving && performance.now() < frames.keepUntil) bitmap = sprites.drawAndKeep(sprite, level, s);
-		if (!bitmap) {
-			frames.keepingBehind = true;
-			// Moving: as it was kept, at this zoom or the nearest, though what shows in it may be a step behind.
-			for (const near of [level, level / 2, level * 2, level / 4, level * 4]) bitmap ??= sprites.bitmaps.get(`${key}@${near}`)?.bitmap;
-			if (!bitmap) {
-				draw(ctx, s);
-				return;
-			}
-		}
-		ctx.drawImage(bitmap, box.x0, box.y0, box.x1 - box.x0, box.y1 - box.y0);
-	};
-	// Those kept at zooms far from this one let go, once the zoom has come to another doubling.
-	let evictedAtLevel = 0;
-	const evictOnZoom = (s: number) => {
-		const level = sprites.zoomLevelOf(s);
-		if (sprites.bitmaps.size < MOST_KEPT || level === evictedAtLevel) return;
-		evictedAtLevel = level;
-		sprites.evictFarZooms(sprites.bitmaps, level, (key) => Number(key.slice(key.lastIndexOf('@') + 1)), (kept) => kept.bitmap.close());
+	const fillArrow = (g: Pen, a: Arrow, colour: string) => {
+		const outline = layout.arrowOutline.get(a)!;
+		g.fillStyle = g.strokeStyle = colour;
+		g.fill(outline);
+		g.stroke(outline);
 	};
 
 	/* The whole of it, drawn plain once into a single image when there is
-	   nothing else to do; and zoomed out so far that the image is as sharp
-	   as the screen, painted as that one image, with only what is lit,
-	   selected or hovered drawn over it. Zoomed out the most is in sight,
-	   and stamping every sprite and arrow of it each frame takes too long. */
+	   nothing else to do: zoomed out so far that it is as sharp as the
+	   screen, painted as that one image; closer in, what stands in for a
+	   tile not drawn yet, when nothing nearer does. */
 	const box = viewport.framedBox;
 	const overviewScale = OVERVIEW_PX / Math.max(box.width, box.height);
 	let overview: ImageBitmap | null = null;
-	const storied = layout.nodesWithPills.filter((n) => n.story);
 	let overviewTimer = 0;
 	const buildOverview = () => {
 		cancelIdleCallback(overviewTimer);
@@ -102,14 +50,14 @@ export const makeFramePainter = (G: Drawing): FramePainter => {
 				for (const a of layout.arrows) fillArrow(g, a, colours.line);
 			},
 			() => pillPainter.drawMilk(g, layout.root, overviewScale / viewport.pixelRatio),
-			// Not the stories' bubbles, which rise when hovered: drawn over it, each frame (below).
-			...sprites.allSprites().filter((p) => !p.key.startsWith('t3:')).map((p) => () => {
+			...sprites.allSprites().map((p) => () => {
 				if (p.draw(g, overviewScale / viewport.pixelRatio) === false) whole = false;
 			}),
 		].reverse();
 		const drawSome = (deadline: IdleDeadline) => {
+			// Kept waiting past its timeout, still only a little at a time, so as not to hold up a frame.
 			highlight.drawPlain(() => {
-				while (todo.length && (deadline.timeRemaining() > 2 || deadline.didTimeout)) todo.pop()!();
+				for (let done = 0; todo.length && (deadline.timeRemaining() > 2 || (deadline.didTimeout && done < OVERVIEW_AT_ONCE)); done++) todo.pop()!();
 			});
 			if (todo.length) {
 				overviewTimer = requestIdleCallback(drawSome, { timeout: 1000 });
@@ -128,18 +76,8 @@ export const makeFramePainter = (G: Drawing): FramePainter => {
 		clearTimeout(overviewTimer);
 	});
 
+	const tiles = makeTiles(G, { setArrowStroke, fillArrow }, () => (overview ? { image: overview, scale: overviewScale } : null));
 
-	// An arrow filled, and edged in a hairline of its own colour, at a zoom.
-	const setArrowStroke = (g: Pen, s: number) => {
-		g.lineJoin = 'round';
-		g.lineWidth = 1 / s;
-	};
-	const fillArrow = (g: Pen, a: Arrow, colour: string) => {
-		const outline = layout.arrowOutline.get(a)!;
-		g.fillStyle = g.strokeStyle = colour;
-		g.fill(outline);
-		g.stroke(outline);
-	};
 	// The selected pill and its marks, over the rest.
 	const drawSelectedOnTop = (s: number) => {
 		const { selected } = highlight;
@@ -157,52 +95,35 @@ export const makeFramePainter = (G: Drawing): FramePainter => {
 		ctx.imageSmoothingQuality = 'high';
 		const topLeft = viewport.screenToPicture(0, 0);
 		const bottomRight = viewport.screenToPicture(viewport.paneWidth, viewport.paneHeight);
-		const inSight = (b: Box) => b.x1 >= topLeft.x && b.x0 <= bottomRight.x && b.y1 >= topLeft.y && b.y0 <= bottomRight.y;
-		frames.keepingBehind = false;
-		spritesInSight = [];
-		evictOnZoom(s);
+		const view: Box = { x0: topLeft.x, y0: topLeft.y, x1: bottomRight.x, y1: bottomRight.y };
+		const inSight = (b: Box) => b.x1 >= view.x0 && b.x0 <= view.x1 && b.y1 >= view.y0 && b.y0 <= view.y1;
 
-		// Zoomed out: the overview, and over it only what is lit, selected or hovered.
-		if (overview && s * dpr <= overviewScale) {
-			ctx.drawImage(overview, box.x, box.y, box.width, box.height);
-			frames.keepUntil = performance.now() + KEEPING_TIME;
-			setArrowStroke(ctx, s);
-			for (const a of highlight.litArrows) fillArrow(ctx, a, colours.litLine);
-			// The step labels on a lit arrow drawn again over it, as they are over every arrow zoomed in.
-			// The branch points too, a split's step and chain being on the double arrow before it parts.
-			const relabel = new Set<Node>();
-			for (const a of highlight.litArrows)
-				for (let n: Node | undefined = a.target; n && n !== a.source; n = layout.parent.get(n)) relabel.add(n);
-			if (highlight.inkedStep) relabel.add(highlight.inkedStep);
-			/* Read as legible as the overview has them, which is drawn sharper than
-			   the screen: a chain the overview shows is drawn again over its lit
-			   arrow, not left under it. */
-			const asOverview = Math.max(s, overviewScale / dpr);
-			for (const n of relabel) {
-				if (layout.hasStepLabel(n) && inSight(layout.stepLabelBox(n))) pillPainter.drawStepLabel(ctx, n, asOverview);
-				if (layout.hasCardChain(n) && inSight(layout.cardChainOf(n).area)) pillPainter.drawCardChain(ctx, n, asOverview);
-			}
-			drawSelectedOnTop(s);
-			for (const n of storied) if (inSight(G.markPainter.storyBox(n))) G.markPainter.drawStory(ctx, n, s);
-			return;
-		}
+		// The picture plain: zoomed out, the overview; closer in, its tiles.
+		const far = !!overview && s * dpr <= overviewScale;
+		if (far) ctx.drawImage(overview!, box.x, box.y, box.width, box.height);
+		else tiles.paint(ctx, s, view);
+		// Tables switched to their lists, over them; and every table's switch.
+		G.cheeseList.paint(ctx, s, view);
 
-		// The tree, set back until a product is picked out; its arrows edged in a hairline of their own colour.
+		// Over it, what is lit.
 		setArrowStroke(ctx, s);
-		for (const lit of [false, true])
-			for (const a of layout.arrows) if (highlight.litArrows.has(a) === lit && inSight(layout.arrowBox.get(a)!)) fillArrow(ctx, a, lit ? colours.litLine : colours.line);
-		// Milk under the rest.
-		if (inSight(layout.pillShadowBox(layout.root))) pillPainter.drawMilk(ctx, layout.root, s);
-		frames.keepUntil = performance.now() + KEEPING_TIME;
-		frames.sprites ??= sprites.allSprites();
-		for (const sprite of frames.sprites) if (inSight(sprite.box)) stamp(sprite, s);
-		// A story's bubble off the ground, over the rest (see rise in pointer.ts).
-		for (const n of G.pointer.raised.keys()) G.markPainter.drawStory(ctx, n, s);
-
-		// Some not yet kept at this zoom: on with them in the next frame; all of them: the zooms either side.
-		if (frames.moving) return;
-		if (frames.keepingBehind) requestPaint();
-		else keepAhead();
+		for (const a of highlight.litArrows) if (inSight(layout.arrowBox.get(a)!)) fillArrow(ctx, a, colours.litLine);
+		// The step labels on a lit arrow drawn again over it, and the branch points', a split's step and chain being on the double arrow before it parts.
+		const relabel = new Set<Node>();
+		for (const a of highlight.litArrows)
+			for (let n: Node | undefined = a.target; n && n !== a.source; n = layout.parent.get(n)) relabel.add(n);
+		if (highlight.inkedStep) relabel.add(highlight.inkedStep);
+		/* As legible as the picture under them has them: the overview is drawn
+		   sharper than the screen, so a chain it shows is drawn again over its
+		   lit arrow, not left under it. */
+		const asUnder = far ? Math.max(s, overviewScale / dpr) : s;
+		for (const n of relabel) {
+			if (layout.hasStepLabel(n) && inSight(layout.stepLabelBox(n))) pillPainter.drawStepLabel(ctx, n, asUnder);
+			if (layout.hasCardChain(n) && inSight(layout.cardChainOf(n).area)) pillPainter.drawCardChain(ctx, n, asUnder);
+		}
+		drawSelectedOnTop(s);
+		// A bubble off the ground, over its copy on the ground (see rise in pointer.ts).
+		for (const b of G.pointer.raised.keys()) G.markPainter.drawBubble(ctx, b, s);
 	};
 	let paintQueued = false;
 	const requestPaint = () => {
@@ -221,11 +142,8 @@ export const makeFramePainter = (G: Drawing): FramePainter => {
 		const h = canvas.clientHeight;
 		const was = viewport.pixelRatio;
 		viewport.pixelRatio = pixelRatio();
-		// Sprites are drawn in the screen's pixels: on a screen with more to them, drawn again.
-		if (viewport.pixelRatio !== was) {
-			for (const kept of sprites.bitmaps.values()) kept.bitmap.close();
-			sprites.bitmaps.clear();
-		}
+		// Tiles are drawn in the screen's pixels: on a screen with more to them, drawn again.
+		if (viewport.pixelRatio !== was) tiles.forget();
 		if (canvas.width !== Math.round(w * viewport.pixelRatio) || canvas.height !== Math.round(h * viewport.pixelRatio)) {
 			canvas.width = Math.round(w * viewport.pixelRatio);
 			canvas.height = Math.round(h * viewport.pixelRatio);
@@ -248,9 +166,6 @@ export const makeFramePainter = (G: Drawing): FramePainter => {
 		sizeToPane,
 		resizeObserver,
 		moving: false,
-		keepingBehind: false,
-		keepUntil: 0,
-		sprites: null,
 		buildOverview,
 	};
 	return frames;

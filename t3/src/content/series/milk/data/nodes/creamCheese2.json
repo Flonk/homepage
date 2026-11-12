@@ -1,5 +1,11 @@
 {
 	"label": "Cream cheese",
+	"wikipedia": {
+		"lang": "en",
+		"title": "Cream cheese",
+		"url": "https://en.wikipedia.org/wiki/Cream_cheese",
+		"lead": "Cream cheese is a soft, usually mild-tasting fresh cheese made from milk and cream.  Cream cheese is not naturally matured and is meant to be consumed fresh, so it differs from other soft cheeses, such as Brie and Neufchâtel. It is more comparable in taste, texture, and production methods to Boursin and mascarpone. Stabilizers, such as carob bean gum and carrageenan, are often added in industrial production. It can also come in several flavors."
+	},
 	"example": true,
 	"family": "creamCheese",
 	"regions": [
@@ -24,5 +30,34 @@
 			}
 		],
 		"text": "Its facts, from these."
+	},
+	"production": [
+		{
+			"tonnes": 525000,
+			"year": 2024,
+			"sources": {
+				"links": [
+					{
+						"name": "USDA NASS, Dairy Products 2024 Summary (April 2025)",
+						"url": "https://esmis.nal.usda.gov/sites/default/release-files/jm214p131/r781zd41r/4b29d481c/daryan25.pdf"
+					}
+				],
+				"text": "US 2024, cream and Neufchatel: 1.16 billion lb (USDA NASS)."
+			}
+		}
+	],
+	"picture": {
+		"file": "Philadelphia cream cheese (flash).jpg",
+		"author": "Bodhi Peace",
+		"license": "CC BY-SA 4.0",
+		"sources": {
+			"links": [
+				{
+					"name": "Wikimedia Commons",
+					"url": "https://commons.wikimedia.org/wiki/File:Philadelphia_cream_cheese_(flash).jpg"
+				}
+			],
+			"text": "The photograph, its author and its licence, from its page."
+		}
 	}
 }

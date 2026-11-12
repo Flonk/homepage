@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
 import { Own } from './sourcing';
-import { Country, ProductId, Firm, Protected, Rind, Setting, Days, Percent, PH, Picture, About, Beasts, Share } from './terms';
+import { Country, ProductId, Firm, Protected, Rind, Setting, Days, Percent, PH, Picture, About, Wikipedia, Beasts, Production } from './terms';
 
 /* ---- Each node (nodes/<id>.json) ---- */
 
@@ -89,6 +89,7 @@ export const Node = z
 		also: ProductId.optional(),
 		// What it is, said on its card; its photograph; the countries it is from; the animals whose milk it is.
 		about: About.optional(),
+		wikipedia: Wikipedia.optional(),
 		picture: Picture.optional(),
 		regions: z.array(Country).min(1).optional(),
 		beasts: Beasts.optional(),
@@ -123,8 +124,8 @@ export const Node = z
 		// What it is as it comes out; and its other facts, told on its card.
 		composition: Composition.optional(),
 		facts: z.array(Fact).min(1).optional(),
-		// How much of it is made.
-		share: Share.optional(),
+		// How much of it the world makes, and where that is from; it sizes its pill and arrow (see layout/sizes.ts).
+		production: Production.optional(),
 		/* For what is said of it here with none of its own: its names, its
 		   facts. Not yet given for most products:
 		   those without are counted as the graph is built. */

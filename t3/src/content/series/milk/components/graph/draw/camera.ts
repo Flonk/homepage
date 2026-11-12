@@ -12,12 +12,56 @@ export const makeCamera = (G: Drawing): Camera => {
 	const { viewport } = G;
 	let stillTimer = 0;
 	G.signal.addEventListener('abort', () => clearTimeout(stillTimer));
+	/* The wheel over a table's list scrolls it, not the picture, while it
+	   has further to go; and a finger dragged on it (see cheeseList.ts). */
+	const pictureAt = (clientX: number, clientY: number) => {
+		const rect = viewport.canvas.getBoundingClientRect();
+		return viewport.screenToPicture(clientX - rect.left, clientY - rect.top);
+	};
+	const wheelDy = (e: WheelEvent) => (e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * viewport.paneHeight : e.deltaY);
+	const scrollsList = (e: WheelEvent) => {
+		const { x, y } = pictureAt(e.clientX, e.clientY);
+		return !e.ctrlKey && G.cheeseList.canScroll(x, y, wheelDy(e));
+	};
+	viewport.canvas.addEventListener(
+		'wheel',
+		(e) => {
+			if (!scrollsList(e)) return;
+			e.preventDefault();
+			const { x, y } = pictureAt(e.clientX, e.clientY);
+			G.cheeseList.scrollAt(x, y, wheelDy(e));
+		},
+		{ passive: false, signal: G.signal },
+	);
+	// One finger on a list: its scroll, not a pan; two still pinch.
+	const onList = (e: TouchEvent) => {
+		if (e.touches.length !== 1) return false;
+		const { x, y } = pictureAt(e.touches[0].clientX, e.touches[0].clientY);
+		return G.cheeseList.covers(x, y);
+	};
+	let fingerY: number | null = null;
+	viewport.canvas.addEventListener('touchstart', (e) => (fingerY = onList(e) ? e.touches[0].clientY : null), { passive: true, signal: G.signal });
+	viewport.canvas.addEventListener(
+		'touchmove',
+		(e) => {
+			if (fingerY === null || e.touches.length !== 1) return;
+			e.preventDefault();
+			const t = e.touches[0];
+			const { x, y } = pictureAt(t.clientX, t.clientY);
+			G.cheeseList.scrollAt(x, y, fingerY - t.clientY);
+			fingerY = t.clientY;
+		},
+		{ passive: false, signal: G.signal },
+	);
+	viewport.canvas.addEventListener('touchend', () => (fingerY = null), { passive: true, signal: G.signal });
 	const zoomBehavior = zoom<HTMLCanvasElement, unknown>()
 		.scaleExtent([0.5, MAX_ZOOM])
+		// As d3 has it, but not the wheel over a list, which scrolls it; a pinch (the wheel with ctrl) still zooms.
+		.filter((e) => (!e.ctrlKey || e.type === 'wheel') && !e.button && !(e.type === 'wheel' && scrollsList(e)) && !(e.type === 'touchstart' && onList(e)))
 		.on('zoom', (e) => {
 			viewport.zoom = e.transform;
 			if (G.pointer.shownRemark) G.pointer.showRemark(null);
-			if (G.story.shown) G.story.close();
+			if (G.overlay.shown) G.overlay.close();
 			G.frames.moving = true;
 			clearTimeout(stillTimer);
 			stillTimer = window.setTimeout(() => {

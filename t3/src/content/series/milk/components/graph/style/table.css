@@ -1,37 +1,38 @@
-/* A step's table, as on its arrow: on the pills' white, the names'
-   column a shade darker, ruled and framed; a ferment's microbe over its
-   bottom left corner. */
-.milk-about .milk-about-table {
+/* A step's table, in its pink bubble's overlay, as on its arrow: on the
+   pills' white, in their ink, the names' column a shade darker, ruled and
+   framed; a ferment's microbe over its bottom left corner. */
+.milk-story .milk-about-table {
 	position: relative;
 	margin: 0.8rem 0 1.1rem;
 }
-.milk-about .milk-about-table table {
+.milk-story .milk-about-table table {
 	--rule: color-mix(in oklab, var(--deck-ink-dim) 50%, transparent);
 	width: 100%;
 	border: 1px solid var(--rule);
 	border-radius: 0.375rem;
 	border-spacing: 0;
+	color: var(--deck-ink);
 	background: var(--pill);
 	font-size: 0.85em;
 	line-height: 1.35;
 	overflow: hidden;
 }
-.milk-about .milk-about-table :is(th, td) {
+.milk-story .milk-about-table :is(th, td) {
 	padding: 0.35rem 0.55rem;
 	vertical-align: top;
 	white-space: pre-line;
 }
-.milk-about .milk-about-table tr + tr :is(th, td) {
+.milk-story .milk-about-table tr + tr :is(th, td) {
 	border-top: 1px solid var(--rule);
 }
-.milk-about .milk-about-table th {
+.milk-story .milk-about-table th {
 	width: 32%;
 	font-weight: 600;
 	text-align: right;
 	background: color-mix(in oklab, var(--deck-ink) 6%, var(--pill));
 	border-right: 1px solid var(--rule);
 }
-.milk-about .milk-about-holds {
+.milk-story .milk-about-holds {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -40,33 +41,34 @@
 	font-size: 0.85em;
 }
 /* A hold: as a cell of the table is, on the pills' white, framed, in the pills' type. */
-.milk-about .milk-about-hold {
+.milk-story .milk-about-hold {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.4em;
 	padding: 0.15rem 0.45rem;
 	border: 1px solid var(--pill-rim);
 	border-radius: var(--radius-medium);
+	color: var(--deck-ink);
 	background: var(--pill);
 	font-family: var(--font-mono);
 	font-size: 0.72rem;
 	letter-spacing: 0.02em;
 	white-space: nowrap;
 }
-.milk-about .milk-about-then {
-	color: var(--deck-ink-dim);
+.milk-story .milk-about-then {
+	color: var(--ink-400);
 	font-family: var(--font-mono);
 	font-size: 0.72rem;
 }
-.milk-about .milk-about-microbes {
+.milk-story .milk-about-microbes {
 	margin: 0 0 0.35rem;
 	font-size: 0.8em;
-	color: var(--deck-ink-dim);
+	color: var(--ink-400);
 }
-.milk-about .milk-about-table > :last-child {
+.milk-story .milk-about-table > :last-child {
 	margin-bottom: 0;
 }
-.milk-about .milk-about-ferment {
+.milk-story .milk-about-ferment {
 	position: absolute;
 	left: 0;
 	bottom: 0;
@@ -74,38 +76,18 @@
 	line-height: 1;
 	transform: translate(-40%, 45%);
 }
-.milk-about .milk-about-composition {
-	margin: 0.6rem 0 0;
-	font-family: var(--font-mono);
-	font-size: 0.75rem;
-	color: var(--deck-ink-dim);
-}
-.milk-about .milk-about-fact {
-	display: grid;
-	grid-template-columns: 6.5rem 1fr;
-	gap: 0.6rem;
-	margin-bottom: 0.3rem;
-}
-.milk-about dd {
-	margin: 0;
-}
-.milk-about :is(a, .milk-about-to) {
+/* A product named in a step's overlay, a button going to it: underlined, in the overlay's ink. */
+.milk-story .milk-about-to {
+	padding: 0;
 	color: inherit;
+	font: inherit;
 	text-decoration: underline;
 	text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
 	text-underline-offset: 0.15em;
-}
-.milk-about .milk-about-to {
-	padding: 0;
-	font: inherit;
 	background: none;
 	border: 0;
 	cursor: pointer;
 }
-.milk-about :is(a, .milk-about-to):hover {
+.milk-story .milk-about-to:hover {
 	text-decoration-color: currentColor;
-}
-.milk-about .milk-about-credit {
-	margin: 0;
-	font-size: 0.8em;
 }

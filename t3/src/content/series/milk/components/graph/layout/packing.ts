@@ -3,7 +3,7 @@ import type { Box } from './types';
 import type { PlacementInputs } from './place';
 import { pillBox, moved, gap } from './util';
 import { arrowFootprint } from './arrowFootprint';
-import { busGeometry, labelRoom } from './bus';
+import { busGeometry, clearBelowBus, labelRoom } from './bus';
 
 /* Placing across, then down. Across, each child just past its parent's
    trunk (see ParentToChildGaps), less however far it comes in (see
@@ -14,6 +14,9 @@ import { busGeometry, labelRoom } from './bus';
    small product tucks in just above a great branch whose far end reaches
    up past it. A parent sits level with the middle of its first and last
    child. */
+// The branch that goes straight out of milk, the others round it: homogenised milk, the way most milk goes.
+const STRAIGHT_OUT = 'homogenised';
+
 export const branchPacker = (
 	{ tree, sizes, labels, gaps, contents, rulers, panels }: PlacementInputs,
 	comeInBy: Map<Node, number>,
@@ -120,12 +123,17 @@ export const branchPacker = (
 		let above = lowest;
 		for (const row of bus.rows) {
 			const top = above + APART;
-			const rowTop = top + bus.widthOf(row) + bus.drop(row);
+			// Each table's branch, about its pill; and how far what is made from it rises past its pill's top.
+			const branches = row.map(branchOutline);
+			const rise = Math.max(0, ...row.map((k, i) => -k.h / 2 - Math.min(...branches[i].filter((b) => !b.own).map((b) => b.y0))));
+			const extra = Math.max(0, APART + rise - bus.drop(row));
+			for (const k of row) clearBelowBus.set(k, extra);
+			const rowTop = top + bus.widthOf(row) + bus.drop(row) + extra;
 			boxes.push({ x0: bus.x - bus.width / 2, x1: bus.x + bus.width / 2, y0: out, y1: top + bus.widthOf(row) });
 			boxes.push({ x0: bus.x - bus.width / 2, x1: row.at(-1)!.x, y0: top, y1: top + bus.widthOf(row) });
-			for (const k of row) {
+			for (const [i, k] of row.entries()) {
 				relativeY.set(k, rowTop + k.h / 2);
-				const branch = branchOutline(k).map((b) => moved(b, rowTop + k.h / 2));
+				const branch = branches[i].map((b) => moved(b, rowTop + k.h / 2));
 				boxes.push({ x0: k.x - sizes.lineWidth(k), x1: k.x + sizes.lineWidth(k) + (labels.stepLabelWidth.get(k) ?? 0) + APART, y0: top, y1: rowTop }, ...branch);
 				above = Math.max(above, ...branch.map((b) => b.y1));
 			}
@@ -135,12 +143,12 @@ export const branchPacker = (
 	/* Branches stacked down, each as close under the one before as clears
 	   it, an example's closest, and never above the one before, so the
 	   order reads down; their middle the first's and the last's. */
-	const stack = (kids: Node[]) => {
+	const stack = (kids: Node[], outlineOf: (k: Node) => Box[] = branchOutline) => {
 		let packed: Box[] = [];
 		const at = new Map<Node, number>();
 		let last = 0;
 		for (const k of kids) {
-			const branch = branchOutline(k);
+			const branch = outlineOf(k);
 			const dy = packed.length ? Math.max(clearance(packed, branch, !!k.example), last) : 0;
 			last = dy;
 			at.set(k, dy);
@@ -149,15 +157,37 @@ export const branchPacker = (
 		const mid = kids.length ? (at.get(kids[0])! + at.get(kids.at(-1)!)!) / 2 : 0;
 		return { at, packed, mid };
 	};
+	/* Milk's branches stacked as any product's are, but milk level with the
+	   one that goes straight out of it (see STRAIGHT_OUT), not the middle of
+	   its first and last: that one put among the others where as much of
+	   the picture is above it as below. Each branch laid out once, only
+	   their order tried. */
+	const packAround = (tops: Node[], straight: Node) => {
+		const outlines = new Map(tops.map((k) => [k, branchOutline(k)]));
+		const others = tops.filter((k) => k !== straight);
+		let best: { order: Node[]; at: Map<Node, number>; off: number } | undefined;
+		for (let i = 0; i <= others.length; i++) {
+			const order = [...others.slice(0, i), straight, ...others.slice(i)];
+			const { at, packed } = stack(order, (k) => outlines.get(k)!);
+			const y = at.get(straight)!;
+			const off = Math.abs(y - Math.min(...packed.map((b) => b.y0)) - (Math.max(...packed.map((b) => b.y1)) - y));
+			if (!best || off < best.off) best = { order, at, off };
+		}
+		// Its children in that order, as the arrows are drawn from them.
+		tops.splice(0, tops.length, ...best!.order);
+		for (const k of tops) placeDown(k, best!.at.get(k)! - best!.at.get(straight)!);
+	};
 	const placeDown = (n: Node, y: number) => {
 		n.y = y;
 		for (const k of [...childrenOf(n), ...(busUnder.get(n) ?? [])]) placeDown(k, y + relativeY.get(k)!);
 		for (const k of hungUnderRuler.get(n) ?? []) k.y = y + hungY.get(k)!;
 		for (const k of panelContents.get(n) ?? []) k.y = y + n.h / 2 + panels.panels.get(n)!.at.get(k)!.y;
 	};
-	// Milk's branches stacked as any product's are, centred on milk.
+	// Milk's branches stacked as any product's are, centred on milk; or round the one that goes straight out of it.
 	const packAll = () => {
 		const tops = childrenOf(root);
+		const straight = tops.find((k) => k.id === STRAIGHT_OUT);
+		if (straight) return packAround(tops, straight);
 		const { at, mid } = stack(tops);
 		for (const k of tops) placeDown(k, at.get(k)! - mid);
 	};

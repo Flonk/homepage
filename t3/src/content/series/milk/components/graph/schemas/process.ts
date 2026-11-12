@@ -29,7 +29,12 @@ export const Leg = z.strictObject({
  *
  * `step` is how, in a few words, written on the arrow; `text` a paragraph
  * on it, told on the arrow's card; `processing` its steps, drawn on the
- * arrow as cards. `industrial`: whether it is how a dairy does it, or how
+ * arrow as cards. `groups`: names, never drawn, that sibling arrows which
+ * belong together share, so they leave their parent as one arrow and part
+ * at a branch point, though their steps differ (see groupBySharedSteps in
+ * layout/tree.ts): clarified butter, ghee and anhydrous milk fat; several
+ * nest, the first the outermost (dishes, then puddings). A name means
+ * something only among the arrows out of one parent. `industrial`: whether it is how a dairy does it, or how
  * a farm, a kitchen, a region does; unsaid where not known. `variant`: an
  * arrow to an example of a product, from that product.
  */
@@ -44,6 +49,7 @@ export const Process = z
 		text: z.string().optional(),
 		sources: Sourcing.optional(),
 		processing: Processing.optional(),
+		groups: z.array(z.string().min(1).max(40)).min(1).optional(),
 		legs: z.record(ProductId, Leg).optional(),
 	})
 	.refine((p) => !p.legs || (p.to.length > 1 && Object.keys(p.legs).every((id) => p.to.includes(id))), 'legs only on a process making several, and only for what it makes');

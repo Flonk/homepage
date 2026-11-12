@@ -31,22 +31,24 @@
 			"text": "The photograph, its author and its licence, from its page."
 		}
 	},
-	"share": {
-		"mt": 24,
-		"sources": {
-			"links": [
-				{
-					"name": "IDF, The World Dairy Situation 2024",
-					"url": "https://www.milksa.co.za/sites/default/files/2024-12/2024%20World%20Dairy%20Situation%20Report.pdf"
-				},
-				{
-					"name": "Eurostat apro_mk_cola, cream for direct consumption (via allthatstats)",
-					"url": "https://www.allthatstats.com/en/statistics/apro_mk_cola/cows-milk-collection-and-products-obtained-annual-data/?page=2"
-				}
-			],
-			"text": "An eighth by weight of the 193 Mt separated: the cream for about 8.5 Mt of butter and ghee made outside the home (of 13.2 Mt of butter and milk fat in 2023, half of it in India), at about 2 kg of cream a kilo, and about 5.5 Mt sold as cream."
+	"production": [
+		{
+			"tonnes": 24000000,
+			"sources": {
+				"links": [
+					{
+						"name": "IDF, The World Dairy Situation 2024",
+						"url": "https://www.milksa.co.za/sites/default/files/2024-12/2024%20World%20Dairy%20Situation%20Report.pdf"
+					},
+					{
+						"name": "Eurostat apro_mk_cola, cream for direct consumption (via allthatstats)",
+						"url": "https://www.allthatstats.com/en/statistics/apro_mk_cola/cows-milk-collection-and-products-obtained-annual-data/?page=2"
+					}
+				],
+				"text": "An eighth by weight of the 193 Mt separated: the cream for about 8.5 Mt of butter and ghee made outside the home (of 13.2 Mt of butter and milk fat in 2023, half of it in India), at about 2 kg of cream a kilo, and about 5.5 Mt sold as cream."
+			}
 		}
-	},
+	],
 	"composition": {
 		"fat": {
 			"min": 35,

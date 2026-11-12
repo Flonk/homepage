@@ -35,30 +35,18 @@
 				"note": "The curd is pressed under up to 1200 kg into wheels of 50–62 cm and 35–48 kg."
 			},
 			{
-				"type": "salt",
-				"how": "brine",
+				"type": "brine",
 				"note": "The cheese is left for at least 15 days at 10–15 °C in brine of at least 20 °Bé, a strength in Baumé degrees."
 			},
 			{
 				"type": "ferment",
 				"does": "ripen",
 				"temperature": {
-					"min": 12,
+					"min": 9,
 					"max": 20
 				},
 				"seconds": {
-					"min": 1296000
-				}
-			},
-			{
-				"type": "ferment",
-				"does": "ripen",
-				"temperature": {
-					"min": 9,
-					"max": 14
-				},
-				"seconds": {
-					"min": 46656000
+					"min": 47952000
 				},
 				"humidity": {
 					"min": 60,

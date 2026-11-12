@@ -19,6 +19,12 @@
 			"text": "The first paragraph of its article, shortened."
 		}
 	},
+	"wikipedia": {
+		"lang": "en",
+		"title": "Blue cheese",
+		"url": "https://en.wikipedia.org/wiki/Blue_cheese",
+		"lead": "Blue cheese is any cheese made with the addition of cultures of edible molds, which create blue-green spots or veins through the cheese. Blue cheeses vary in flavor from mild to strong and from slightly sweet to salty or sharp; in color from pale to dark; and in consistency from liquid to hard. They may have a distinctive smell, either from the mold or from various specially cultivated bacteria such as Brevibacterium linens."
+	},
 	"picture": {
 		"file": "Bavaria blu.jpg",
 		"author": "Dezidor",
@@ -89,5 +95,37 @@
 				"why": "Spain's most famous blue, a strong PDO cheese ripened in Asturian mountain caves."
 			}
 		]
-	}
+	},
+	"production": [
+		{
+			"tonnes": 240000,
+			"year": 2024,
+			"sources": {
+				"links": [
+					{
+						"name": "USDA NASS, Dairy Products 2024 Summary (April 2025)",
+						"url": "https://esmis.nal.usda.gov/sites/default/release-files/jm214p131/r781zd41r/4b29d481c/daryan25.pdf"
+					},
+					{
+						"name": "INAO / CNAOL, Chiffres cles produits laitiers AOP 2024",
+						"url": "https://www.inao.gouv.fr/sites/default/files/2025-09/CNAOL_CHIFFRESCLES2024_VF.pdf"
+					}
+				],
+				"text": "US 0.04 Mt measured (blue and Gorgonzola, NASS 2024); France about 0.06 Mt (Roquefort, Bleu d'Auvergne, Fourme d'Ambert and others, INAO), Italy 0.063 Mt (Gorgonzola); estimated: Germany 0.03, Denmark (Danablu) 0.02, the UK (Stilton) 0.01, the rest 0.02. Every figure from outside the US and France here is my own reasoned estimate (Claude), meant to get each type's share of the world's cheese right to within about half either way, not more; the world makes about 26 Mt of natural cheese a year."
+			}
+		},
+		{
+			"tonnes": 39500,
+			"year": 2024,
+			"sources": {
+				"links": [
+					{
+						"name": "USDA NASS, Dairy Products 2024 Summary (April 2025)",
+						"url": "https://esmis.nal.usda.gov/sites/default/release-files/jm214p131/r781zd41r/4b29d481c/daryan25.pdf"
+					}
+				],
+				"text": "US 2024 blue and Gorgonzola: 87 million lb (USDA NASS); Roquefort, Stilton, Gorgonzola counted separately."
+			}
+		}
+	]
 }

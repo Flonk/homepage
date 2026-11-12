@@ -14,7 +14,7 @@ import type * as S from '../components/graph/schema';
 export const GROUPS: S.Group[] = [
 	{
 		name: 'Milks',
-		ids: ['certified', 'homogenised', 'pasteurised', 'fresh', 'esl', 'uht', 'thermised', 'lactoperoxidaseMilk', 'sterilised', 'evaporated', 'milkPowder', 'maltedMilk', 'flavouredMilk', 'milkTea', 'saltedMilkTea', 'tehTarikKind', 'hongKongMilkTea', 'milkCoffee', 'lactoseFree', 'tonedMilk', 'bakedMilk', 'skimRaw', 'semi', 'semiUht', 'semiEvaporated', 'skimmed', 'ultrafilteredMilk', 'skimmedEvaporated', 'skimmedPowder', 'lowHeatSkimMilkPowder', 'mediumHeatSkimMilkPowder', 'highHeatSkimMilkPowder', 'filledMilk', 'calfReplacer', 'recombined', 'reconstituted', 'infantFormula'],
+		ids: ['certified', 'milchAbHof', 'homogenised', 'pasteurised', 'fresh', 'esl', 'uht', 'thermised', 'lactoperoxidaseMilk', 'sterilised', 'evaporated', 'milkPowder', 'maltedMilk', 'flavouredMilk', 'milkTea', 'saltedMilkTea', 'tehTarikKind', 'hongKongMilkTea', 'milkCoffee', 'lactoseFree', 'tonedMilk', 'bakedMilk', 'skimRaw', 'semi', 'semiUht', 'semiEvaporated', 'skimmed', 'ultrafilteredMilk', 'skimmedEvaporated', 'skimmedPowder', 'lowHeatSkimMilkPowder', 'mediumHeatSkimMilkPowder', 'highHeatSkimMilkPowder', 'filledMilk', 'calfReplacer', 'recombined', 'reconstituted', 'infantFormula'],
 	},
 	{
 		name: 'Creams',
@@ -39,11 +39,11 @@ export const GROUPS: S.Group[] = [
 	},
 	{
 		name: 'Cheese',
-		ids: ['rennetCurd', 'cheese', 'freshCheese', 'lacticCheese', 'soft', 'semiHard', 'hard', 'extraHard', 'bloomy', 'blue', 'washed', 'alpine', 'cheddared', 'washedCurd', 'insect', 'tulum', 'processed', 'cheesePowder', 'grilling', 'pastaFilata', 'stracciatella', 'lumpCheese', 'steamedCheese', 'bryndza', 'sunDriedCheese', 'brined'],
+		ids: ['rennetCurd', 'freshCheese', 'lacticCheese', 'soft', 'semiHard', 'hard', 'extraHard', 'bloomy', 'blue', 'washed', 'alpine', 'cheddared', 'washedCurd', 'insect', 'tulum', 'processed', 'cheesePowder', 'grilling', 'pastaFilata', 'stracciatella', 'lumpCheese', 'steamedCheese', 'bryndza', 'sunDriedCheese', 'brined'],
 	},
 	{
 		name: 'Whey',
-		ids: ['sweetWhey', 'acidWhey', 'wheyCream', 'wheyButter', 'wheyCheese', 'prim', 'ricotta', 'wheyPowder', 'wpc', 'wpi', 'permeate', 'delactosedPermeate', 'demineralisedWhey', 'heatWheyProtein', 'microparticulatedWhey', 'milkSerumDrink', 'nativeWhey'],
+		ids: ['sweetWhey', 'acidWhey', 'animalFeed', 'fertiliser', 'biogas', 'wheyCream', 'wheyButter', 'wheyCheese', 'prim', 'ricotta', 'wheyPowder', 'wpc', 'wpi', 'permeate', 'delactosedPermeate', 'demineralisedWhey', 'heatWheyProtein', 'microparticulatedWhey', 'milkSerumDrink', 'nativeWhey'],
 	},
 	{
 		name: 'Sugars & proteins',

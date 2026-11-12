@@ -6,7 +6,7 @@
 		"smen"
 	],
 	"step": "boil, salt, age in jars",
-	"text": "Butter is boiled, skimmed, strained, salted and sealed in a jar to age. Wikipedia names no microbes and no ageing times, so none are given here.",
+	"text": "Butter is boiled, skimmed, strained, salted and sealed in a jar to age.",
 	"sources": {
 		"links": [
 			{
@@ -14,7 +14,7 @@
 				"url": "https://en.wikipedia.org/wiki/Smen"
 			}
 		],
-		"text": "The table, the facts and the words on how it is made, from these."
+		"text": "The table, the facts and the words on how it is made, from these. Wikipedia names no microbes and no ageing times, so none are given here."
 	},
 	"processing": {
 		"steps": [
@@ -37,7 +37,8 @@
 				"note": "The butter is strained into a ceramic jar."
 			},
 			{
-				"type": "salt",
+				"type": "add",
+				"what": "salt",
 				"note": "The salt is put in before the butter curdles."
 			},
 			{

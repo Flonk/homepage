@@ -14,6 +14,12 @@
 			"text": "The first paragraph of its article, shortened."
 		}
 	},
+	"wikipedia": {
+		"lang": "en",
+		"title": "Brie de Meaux",
+		"url": "https://en.wikipedia.org/wiki/Brie_de_Meaux",
+		"lead": "Brie de Meaux (French pronunciation: [bʁi də mo] ) is a French brie cheese of the Brie region and a designated AOC product since 1980. Its name comes from the town of Meaux in the Brie region. As of 2003, 6,774 tonnes (a decline of 13.4% since 1998) were produced annually."
+	},
 	"picture": {
 		"file": "Brie de Meaux.jpg",
 		"author": "Jon Sullivan",
@@ -70,5 +76,20 @@
 			"v": "Thin white bloom with red streaks or spots"
 		}
 	],
-	"raw": true
+	"raw": true,
+	"production": [
+		{
+			"tonnes": 6500,
+			"year": 2024,
+			"sources": {
+				"links": [
+					{
+						"name": "INAO / CNAOL, Chiffres cles produits laitiers AOP 2024",
+						"url": "https://www.inao.gouv.fr/sites/default/files/2025-09/CNAOL_CHIFFRESCLES2024_VF.pdf"
+					}
+				],
+				"text": "6,489 t marketed in 2024 (INAO/CNAOL); the AOP only, generic brie is far larger (rank 35)."
+			}
+		}
+	]
 }

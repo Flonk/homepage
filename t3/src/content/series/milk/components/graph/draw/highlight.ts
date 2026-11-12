@@ -3,13 +3,10 @@ import type { Drawing, Highlight } from './types';
 
 /* Picking out a product: pointing at it, or having selected it, lights
    every arrow it is made along and everything made from it. A selected
-   one stays so until the card is closed or another is selected. */
+   one stays so until let go of or another is selected. */
 export const makeHighlight = (G: Drawing): Highlight => {
-	// Looks different now: its sprites worked out again, and painted.
-	const changed = () => {
-		G.frames.sprites = null;
-		G.frames.requestPaint();
-	};
+	// Looks different now: painted again, what is lit drawn over the picture plain (see frames.ts).
+	const changed = () => G.frames.requestPaint();
 	const highlight: Highlight = {
 		selected: null,
 		selectedStep: null,

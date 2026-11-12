@@ -24,8 +24,9 @@
 	"processing": {
 		"steps": [
 			{
-				"type": "salt",
-				"strength": {
+				"type": "add",
+				"what": "salt",
+				"share": {
 					"min": 2,
 					"max": 2,
 					"about": true

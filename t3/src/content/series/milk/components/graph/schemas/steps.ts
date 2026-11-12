@@ -55,10 +55,10 @@ const Held = {
 	...Own,
 };
 /* Held hot or cold to change it: heated (72 °C for 15 s, pasteurising),
-   a curd cooked (52–54 °C), cooled or chilled. */
+   a fat melted, a curd cooked (52–54 °C), cooled or chilled. */
 export const HeatTreatment = z.strictObject({
 	type: z.literal('heat'),
-	does: z.enum(['heat', 'cook', 'cool']),
+	does: z.enum(['heat', 'melt', 'cook', 'cool']),
 	...Held,
 });
 /* Held for microbes to work: soured (incubated), ripened, its rind
@@ -119,18 +119,15 @@ export const Churn = z.strictObject({ type: z.literal('churn'), ...Of, ...Held }
    said ("beech"). Both said alike everywhere, in one sentence. */
 export const Stretch = z.strictObject({ type: z.literal('stretch'), into: z.string().min(1).max(20).optional(), ...Of, ...Held });
 export const Smoke = z.strictObject({ type: z.literal('smoke'), over: z.string().min(1).max(30).optional(), ...Of, ...Held });
-/* The steps a curd and much else is put through, each its own. Salted:
-   dry, rubbed or sprinkled on; in a brine, so strong; or into the milk or
-   the curd. Drained: of its whey, hung in a cloth, in a cloth, in its
+/* The steps a curd and much else is put through, each its own. Brined:
+   soaked in a brine so strong, for hours or days; salt rubbed or sprinkled
+   on, or put into the milk or the curd, is salt added (see Add). Drained: of its whey, hung in a cloth, in a cloth, in its
    moulds, through a sieve. Cut: into grains so many mm across, or milled,
    ground, crumbled, shredded. Pressed. Moulded: put into its moulds, shaped.
    Separated: its cream off, risen and skimmed or spun off, so much fat left.
    Evaporated: boiled down, in the open or under vacuum, to so much solids.
    Filtered: through a cloth (and through membranes, see Microfilter). Something added to it, so much of it. */
-/* Salted: done at once, so held at nothing, for no time; the days a cheese
-   then spends in brine, where they change it, are a ripening of their own. */
-const { temperature: _t, seconds: _s, humidity: _h, ...Done } = Held;
-export const Salt = z.strictObject({ type: z.literal('salt'), how: z.enum(['dry', 'brine', 'milk']).optional(), strength: Percent.optional(), ...Done });
+export const Brine = z.strictObject({ type: z.literal('brine'), strength: Percent.optional(), ...Held });
 export const Drain = z.strictObject({ type: z.literal('drain'), by: z.enum(['hang', 'cloth', 'mould', 'sieve']).optional(), ...Held });
 export const Cut = z.strictObject({ type: z.literal('cut'), how: z.enum(['cut', 'mill', 'grind', 'crumble', 'shred']).optional(), size: Millimetres.optional(), ...Held });
 export const Press = z.strictObject({ type: z.literal('press'), ...Held });
@@ -179,7 +176,7 @@ export const CustomStep = z.strictObject({
    treatment, a ferment and two coolings. In words what its steps do not
    hold, such as a second way it is made; and where all of it is from. */
 export const Processing = z.strictObject({
-	steps: z.array(z.discriminatedUnion('type', [Pasteurise, Homogenise, Coagulate, Churn, Stretch, Smoke, Salt, Drain, Cut, Press, Mould, Separate, Evaporate, Filter, Microfilter, Ultrafilter, Nanofilter, Diafilter, Acidify, WashCurd, Wash, Standardise, Add, HeatTreatment, Ferment, Drying, CustomStep])).min(1),
+	steps: z.array(z.discriminatedUnion('type', [Pasteurise, Homogenise, Coagulate, Churn, Stretch, Smoke, Brine, Drain, Cut, Press, Mould, Separate, Evaporate, Filter, Microfilter, Ultrafilter, Nanofilter, Diafilter, Acidify, WashCurd, Wash, Standardise, Add, HeatTreatment, Ferment, Drying, CustomStep])).min(1),
 	text: z.string().optional(),
 	sources: Sourcing,
 });

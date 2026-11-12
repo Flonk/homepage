@@ -76,10 +76,11 @@ export const makePillPainter = (G: Drawing): PillPainter => {
 	};
 	// Between the lines of a caption.
 	const CAPTION_LINE = 13;
-	const drawCaption = (g: Pen, text: string, x: number, y: number) => {
+	// At `k` its size, for a smaller panel's (see scale in Panel).
+	const drawCaption = (g: Pen, text: string, x: number, y: number, k = 1) => {
 		const spaced = g.letterSpacing;
 		g.letterSpacing = '0.14em';
-		g.font = font(CAPTION_FONT, '600');
+		g.font = font(CAPTION_FONT * k, '600');
 		g.fillStyle = colours.text;
 		g.fillText(text.toUpperCase(), x, y);
 		g.letterSpacing = spaced;
@@ -87,12 +88,12 @@ export const makePillPainter = (G: Drawing): PillPainter => {
 	/* A scale along a pill's bottom edge, a ruler's or a panel's of time:
 	   a tick at each mark, deeper and darker for a major one, with its
 	   value over it. */
-	const drawTick = (g: Pen, x: number, edge: number, major: boolean) =>
-		drawLine(g, x, edge - (major ? 8 : 4), x, edge, major ? 1.5 : 1, major ? colours.text : colours.dim);
-	const drawTickLabel = (g: Pen, text: string, x: number, edge: number) => {
-		g.font = font(TICK_FONT);
+	const drawTick = (g: Pen, x: number, edge: number, major: boolean, k = 1) =>
+		drawLine(g, x, edge - (major ? 8 : 4) * k, x, edge, (major ? 1.5 : 1) * k, major ? colours.text : colours.dim);
+	const drawTickLabel = (g: Pen, text: string, x: number, edge: number, k = 1) => {
+		g.font = font(TICK_FONT * k);
 		g.fillStyle = colours.dim;
-		g.fillText(text, x, edge - 12);
+		g.fillText(text, x, edge - 12 * k);
 	};
 
 	// Its shadow, its white, its photograph, its label, its edge, and a ruler's or a panel's scale.
@@ -159,16 +160,16 @@ export const makePillPainter = (G: Drawing): PillPainter => {
 		g.textAlign = 'center';
 		// A ripening grid's scale of time: a tick at each time, the time over it.
 		const panel = layout.panels.get(d);
-		if (d.panel && panel && shownAt(TICK_FONT, s)) {
+		if (d.panel && panel && shownAt(TICK_FONT * panel.scale, s)) {
 			for (const [days, label] of panel.times) {
 				const tx = d.x - d.w / 2 + panel.xOf(days);
-				drawTick(g, tx, edge, true);
-				drawTickLabel(g, label, tx, edge);
+				drawTick(g, tx, edge, true, panel.scale);
+				drawTickLabel(g, label, tx, edge, panel.scale);
 			}
 			// What is set out across, just past the photograph, before its first mark, near the edge, as it has no tick under it.
 			if (panel.named) {
 				g.textAlign = 'left';
-				drawCaption(g, panel.named, d.x - d.w / 2 + layout.photoSize(d) + 8, edge - 6);
+				drawCaption(g, panel.named, d.x - d.w / 2 + layout.photoSize(d) + 8 * panel.scale, edge - 6 * panel.scale, panel.scale);
 				g.textAlign = 'center';
 			}
 		}

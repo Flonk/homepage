@@ -7,7 +7,7 @@
 	],
 	"variant": true,
 	"step": "salt, mould, smoke",
-	"text": "Lemon juice curdles the hot milk as for chhena; the curd is moulded, salted and optionally smoked. Heat of the milk and smoking method are not given.",
+	"text": "Lemon juice curdles the hot milk as for chhena; the curd is moulded, salted and optionally smoked.",
 	"sources": {
 		"links": [
 			{
@@ -15,7 +15,7 @@
 				"url": "https://en.wikipedia.org/wiki/Bandel_cheese"
 			}
 		],
-		"text": "The table, the facts and the words on how it is made, from these."
+		"text": "The table, the facts and the words on how it is made, from these. Heat of the milk and smoking method are not given."
 	},
 	"processing": {
 		"steps": [
@@ -24,7 +24,8 @@
 				"note": "The curd is put into small baskets or perforated pots."
 			},
 			{
-				"type": "salt",
+				"type": "add",
+				"what": "salt",
 				"note": "The cheese is salted heavily, so that it keeps."
 			},
 			{
