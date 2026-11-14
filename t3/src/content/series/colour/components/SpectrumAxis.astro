@@ -1,0 +1,60 @@
+---
+import VizTrack from '../../../../components/VizTrack.astro';
+import { lightenRgb } from '../../../../lib/oklch';
+import { rgbCss, type Rgb } from '../../../../lib/rgb';
+import { wavelengthRgb } from '../../../../lib/spectrum';
+
+interface Props {
+	from: number;
+	to: number;
+	every: number;
+	floor?: number;
+	thumbs?: 0 | 1;
+	class?: string;
+}
+
+const { from, to, every, floor = 0, thumbs = 0, class: className, ...rest } = Astro.props;
+
+const STOPS = 96;
+const stops = Array.from({ length: STOPS + 1 }, (_, i) => {
+	const nm = from + ((to - from) * i) / STOPS;
+	return { rgb: wavelengthRgb(nm).map((c) => Math.max(floor, c)) as Rgb, at: (i / STOPS) * 100 };
+});
+const ramp = (lift: number) =>
+	`linear-gradient(to right, ${stops
+		.map((s) => `${rgbCss(lift ? lightenRgb(s.rgb, lift) : s.rgb)} ${s.at.toFixed(2)}%`)
+		.join(', ')})`;
+
+const ticks: number[] = [];
+for (let nm = Math.ceil(from / every) * every; nm < to - (to - from) * 0.03; nm += every) ticks.push(nm);
+---
+
+<div class:list={['spectrum-axis', className]} {...rest} style={`--spectrum-edge: ${ramp(0.2)}`}>
+	<VizTrack thumbs={thumbs} fill={false} drag={false} labels={['Wavelength']} backdrop={ramp(0)} />
+	<div class="ticks" aria-hidden="true">
+		{ticks.map((nm) => <span style={`left: ${((nm - from) / (to - from)) * 100}%`}>{nm}</span>)}
+	</div>
+</div>
+
+<style>
+	.spectrum-axis {
+		--track-size: 20px;
+		--track-border: 1px solid transparent;
+		--track-radius: 2px;
+		--track-edge: var(--spectrum-edge);
+	}
+
+	.ticks {
+		position: relative;
+		height: 20px;
+		font: 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		color: var(--deck-ink-dim, #7a7264);
+	}
+
+	.ticks span {
+		position: absolute;
+		top: 10px;
+		transform: translate(-50%, -50%);
+		white-space: nowrap;
+	}
+</style>

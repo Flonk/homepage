@@ -646,6 +646,7 @@ const railCards = entries.flatMap((entry) =>
 		box-shadow: none;
 	}
 	.series > details::details-content {
+		display: flow-root;
 		background:
 			linear-gradient(var(--groove-cut), var(--groove-cut)) 0 calc(100% - 1px) / 100% 1px no-repeat,
 			linear-gradient(var(--groove-edge), var(--groove-edge)) 0 100% / 100% 1px no-repeat;
@@ -879,10 +880,11 @@ const railCards = entries.flatMap((entry) =>
 		color: var(--ink-accent);
 	}
 	.tree .folder-body {
-		margin: 0 0 0.35rem calc(var(--row-x) - 0.5rem);
+		margin: 0 0 0 calc(var(--row-x) - 0.5rem);
 		--slides-at: 0.9rem;
 		border-left: 1px solid var(--groove-cut);
 		box-shadow: inset 1px 0 0 var(--groove-edge);
+		padding: 0 0 2px 1px;
 	}
 	.tree .folder-body .row {
 		padding-left: 0.5rem;
@@ -924,6 +926,7 @@ const railCards = entries.flatMap((entry) =>
 		margin-left: 0.95rem;
 		border-left: 1px solid var(--groove-cut);
 		box-shadow: inset 1px 0 0 var(--groove-edge);
+		padding-left: 1px;
 	}
 
 	@media (max-width: 1099px) {

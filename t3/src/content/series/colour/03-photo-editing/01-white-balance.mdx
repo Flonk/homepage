@@ -10,19 +10,56 @@ pubDate: "November 14 2026"
 
 import DeckCard from "../../../../components/DeckCard.astro";
 import DeckViz from "../../../../components/DeckViz.astro";
+import VizPhase from "../../../../components/VizPhase.astro";
+import BlackbodyCurve from "../components/BlackbodyCurve.astro";
+import BlackbodyGallery from "../components/BlackbodyGallery.astro";
 import PhotoEditor from "../components/PhotoEditor.astro";
 
 <DeckViz>
-  <PhotoEditor
-    src="/assets/2026-10-19-milk-4-butter/churn.jpg"
-    alt="A painted butter churn in a museum, in front of a white wall."
-  />
+  <VizPhase name="photo">
+    <PhotoEditor
+      src="/assets/2026-11-14-white-balance/kuznetsk-alatau.jpg"
+      alt="A snowy valley in the Kuznetsk Alatau mountains: birches and spruces in deep snow, a white peak under a blue-grey sky."
+      position="50% 60%"
+      credit="Kuznetsk Alatau, Siberia. Dmitry A. Mottl, public domain"
+    />
+  </VizPhase>
+  <VizPhase name="blackbody">
+    <BlackbodyCurve />
+  </VizPhase>
+  <VizPhase name="gallery">
+    <BlackbodyGallery />
+  </VizPhase>
 </DeckViz>
 
 <DeckCard>
-  ## White balance
+  ## Color temperature
 
-  Every photo is taken under some light, and that light has a colour. Your eyes quietly correct for it; a camera has to be told.
+  Have you ever wondered why, when you do a white balance correction
+  in a photo editor, the scale is measured in "K"? Or if you don't edit photos, have you ever wondered why when you buy a light bulb, it often has a "K" rating as well?
 
-  The white balance slider tells it what colour the light was. Slide it towards warm light and the editor cools the photo down to compensate, and the other way round.
+  That's Kelvin, as in temperature.
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "blackbody" }}>
+  ## Blackbody radiation
+
+  Roughly, there are three ways why you can see things. First, the 
+  thing might reflect light from another source. That's most objects in
+  everyday life.
+  
+  Second, there is heat. Heat is when atoms vibrate, and this vibration emits light, which is called *thermal radiation*.
+
+  Third, there is luminescence. This is when light is emitted by a process other than heat, for example in LEDs or fireflies.
+
+  A *blackbody* is an idealized object that absorbs all light and reflects none, and has no luminescence of its own. When heated, it emits only
+  thermal radiation, and it turns out that the spectrum of this radiation is perfectly determined by the temperature of the blackbody.
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "gallery" }}>
+  ## Blackbody radiation
+
+  Nothing in the real world is a perfect blackbody, but plenty of things come close: anything that glows because it is hot, from lava to the stars.
+
+  So the colour of a glowing object tells you its temperature. Lava and candle flames glow orange, the Sun is roughly white, and the hottest stars are blue.
 </DeckCard>

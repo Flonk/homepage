@@ -93,7 +93,7 @@ const CIE_XYZ: [number, number, number][] = [
 	[0.00004151, 0.00001499, 0],
 ];
 
-function spectralXyz(nm: number): [number, number, number] {
+export function spectralXyz(nm: number): [number, number, number] {
 	const at = Math.min(CIE_LAST_NM, Math.max(CIE_FIRST_NM, nm));
 	const x = (at - CIE_FIRST_NM) / CIE_STEP_NM;
 	const i = Math.min(CIE_XYZ.length - 2, Math.floor(x));

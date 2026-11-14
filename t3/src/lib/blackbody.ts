@@ -1,6 +1,24 @@
+import { spectralXyz } from './spectrum';
+
 export type Rgb = [number, number, number];
 
+function integratedXy(kelvin: number): [number, number] {
+	let X = 0;
+	let Y = 0;
+	let Z = 0;
+	for (let nm = 380; nm <= 780; nm += 5) {
+		const p = planck(nm, kelvin);
+		const [x, y, z] = spectralXyz(nm);
+		X += p * x;
+		Y += p * y;
+		Z += p * z;
+	}
+	const sum = X + Y + Z;
+	return [X / sum, Y / sum];
+}
+
 export function blackbodyXy(kelvin: number): [number, number] {
+	if (kelvin < 1667) return integratedXy(kelvin);
 	const t = Math.min(25000, Math.max(1667, kelvin));
 	const x =
 		t <= 4000
@@ -34,4 +52,23 @@ export function whiteBalanceGains(kelvin: number): Rgb {
 	const gains = light.map((v, i) => neutral[i] / v) as Rgb;
 	const luminance = 0.2126 * gains[0] + 0.7152 * gains[1] + 0.0722 * gains[2];
 	return gains.map((g) => g / luminance) as Rgb;
+}
+
+export const WIEN_NM_K = 2.897771955e6;
+
+export function planck(nm: number, kelvin: number): number {
+	const m = nm * 1e-9;
+	return 1 / (m ** 5 * Math.expm1(0.014387769 / (m * kelvin)));
+}
+
+export function blackbodyRgb(kelvin: number): Rgb {
+	const lin = blackbodyLinearRgb(kelvin).map((v) => Math.max(0, v));
+	const peak = Math.max(...lin);
+	const encode = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+	return lin.map((v) => Math.round(255 * encode(v / peak))) as Rgb;
+}
+
+export function blackbodyCss(kelvin: number): string {
+	const [r, g, b] = blackbodyRgb(kelvin);
+	return `rgb(${r} ${g} ${b})`;
 }

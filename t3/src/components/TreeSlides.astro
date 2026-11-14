@@ -23,7 +23,7 @@ const { href, titles } = Astro.props;
 <style>
 	.slides {
 		list-style: none;
-		margin: 0.1rem 0 0.3rem var(--slides-at, 0.75rem);
+		margin: 0 0 0 var(--slides-at, 0.75rem);
 		padding: 0;
 		block-size: auto;
 		overflow: clip;
@@ -47,6 +47,7 @@ const { href, titles } = Astro.props;
 	.slides {
 		border-left: 1px solid var(--groove-cut);
 		box-shadow: inset 1px 0 0 var(--groove-edge);
+		padding-left: 1px;
 	}
 
 	.slide {

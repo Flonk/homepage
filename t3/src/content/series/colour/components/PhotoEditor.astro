@@ -1,19 +1,23 @@
 ---
 import VizTrack from '../../../../components/VizTrack.astro';
 import { NEUTRAL_KELVIN } from '../../../../lib/blackbody';
+import { lighten } from '../../../../lib/oklch';
 
 interface Props {
 	src: string;
 	alt: string;
 	position?: string;
+	credit?: string;
 }
 
-const { src, alt, position = '50% 50%' } = Astro.props;
+const { src, alt, position = '50% 50%', credit } = Astro.props;
 
 const MIN_K = 2000;
 const MAX_K = 12000;
 const filterId = `wb-${Math.random().toString(36).slice(2, 9)}`;
-const TEMP_RAMP = 'linear-gradient(to right, #3d7bd9, #9cc2ef, #f2efe6, #f3c27a, #e08a2c)';
+const TEMP_STOPS = ['#3d7bd9', '#9cc2ef', '#f2efe6', '#f3c27a', '#e08a2c'];
+const ramp = (lift: number) =>
+	`linear-gradient(to right, ${TEMP_STOPS.map((c) => (lift ? lighten(c, lift) : c)).join(', ')})`;
 ---
 
 <div class="editor" data-photo-editor data-no-swipe>
@@ -25,14 +29,16 @@ const TEMP_RAMP = 'linear-gradient(to right, #3d7bd9, #9cc2ef, #f2efe6, #f3c27a,
 
 	<img class="photo" src={src} alt={alt} style={`filter: url(#${filterId}); object-position: ${position}`} />
 
+	{credit && <p class="credit">{credit}</p>}
+
 	<section class="tools" aria-label="Tools" data-anim-context>
-		<div class="tool">
+		<div class="tool" style={`--track-edge: ${ramp(0.2)}`}>
 			<div class="tool-head">
 				<span>White balance</span>
 				<span class="tool-value" data-wb-value>{NEUTRAL_KELVIN} K</span>
 			</div>
 			<VizTrack
-				backdrop={TEMP_RAMP}
+				backdrop={ramp(0)}
 				values={[NEUTRAL_KELVIN]}
 				min={MIN_K}
 				max={MAX_K}
@@ -74,7 +80,20 @@ const TEMP_RAMP = 'linear-gradient(to right, #3d7bd9, #9cc2ef, #f2efe6, #f3c27a,
 		inset: 0;
 		width: 100%;
 		height: 100%;
+		padding: 0;
 		object-fit: cover;
+	}
+
+	.credit {
+		position: absolute;
+		right: 0.6rem;
+		bottom: 0.4rem;
+		z-index: 1;
+		margin: 0;
+		font-size: 0.55rem;
+		letter-spacing: 0.04em;
+		color: rgb(255 255 255 / 0.8);
+		text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
 	}
 
 	.tools {
@@ -98,8 +117,7 @@ const TEMP_RAMP = 'linear-gradient(to right, #3d7bd9, #9cc2ef, #f2efe6, #f3c27a,
 	.tool {
 		display: grid;
 		gap: 0.45rem;
-		--track-radius: 999px;
-		--track-border: 1px solid rgb(255 255 255 / 0.15);
+		--track-border: 1px solid transparent;
 	}
 
 	.tool-head {

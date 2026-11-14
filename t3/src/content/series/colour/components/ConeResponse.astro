@@ -11,8 +11,9 @@ interface Props {
 	probe?: boolean;
 }
 
-import { FILTER_SHORT_NM, FILTER_LONG_NM } from '../../../../lib/cones';
+import { CONE_FIRST_NM, CONE_LAST_NM, FILTER_SHORT_NM, FILTER_LONG_NM } from '../../../../lib/cones';
 import VizTrack from '../../../../components/VizTrack.astro';
+import SpectrumAxis from './SpectrumAxis.astro';
 
 const {
 	wavelength = 550,
@@ -46,7 +47,7 @@ const markList = marks
 >
 	<canvas data-canvas></canvas>
 
-	<VizTrack class="strip" thumbs={1} fill={false} drag={false} labels={['Wavelength']} />
+	<SpectrumAxis class="strip" from={CONE_FIRST_NM} to={CONE_LAST_NM} every={50} thumbs={1} />
 
 	<VizTrack class="walk" thumbs={1} drag={false} labels={['Mixture']} hidden />
 
@@ -138,9 +139,6 @@ const markList = marks
 		left: var(--plot-left, 0px);
 		top: var(--strip-top, 0px);
 		width: var(--plot-w, 100%);
-		--track-size: var(--strip-h, 20px);
-		--track-border: 1px solid transparent;
-		--track-radius: 2px;
 	}
 
 	.cones[data-head='false'] .head {
@@ -430,7 +428,7 @@ const markList = marks
 				showThumb(index: number, on: boolean): void;
 			};
 		};
-		const stripEl = root.querySelector<TrackEl>('.strip')!;
+		const stripEl = root.querySelector<TrackEl>('.strip [data-viz-track]')!;
 		const walkEl = root.querySelector<TrackEl>('.walk')!;
 		const swatchEl = root.querySelector<HTMLElement>('[data-swatch]')!;
 		const paintDisc = (el: HTMLElement, css: string) => {
@@ -626,7 +624,6 @@ const markList = marks
 			root.style.setProperty('--plot-left', `${plot.x}px`);
 			root.style.setProperty('--plot-w', `${plot.w}px`);
 			root.style.setProperty('--strip-top', `${plot.y + plot.h + STRIP_GAP}px`);
-			root.style.setProperty('--strip-h', `${STRIP_H}px`);
 			root.style.setProperty(
 				'--walk-top',
 				`${plot.y + plot.h + STRIP_GAP + STRIP_H + SLIDER_ROOM - 8}px`,
@@ -782,11 +779,6 @@ const markList = marks
 						from = -1;
 					}
 				}
-			}
-			ctx.textAlign = 'center';
-			ctx.fillStyle = dimC;
-			for (let v = 400; v <= HI_NM; v += 50) {
-				ctx.fillText(String(v), xOf(v), stripY + STRIP_H + 10);
 			}
 
 			for (const cone of CONES) {

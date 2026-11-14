@@ -87,6 +87,7 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		.filter(Boolean)
 		.join('; ')}
 >
+	<span class="travel" data-travel aria-hidden="true"></span>
 	<div class="bed" data-bed>
 		{fill && <div class="fill" data-fill></div>}
 	</div>
@@ -143,6 +144,15 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		block-size: var(--depth);
 		--thumb-across: var(--reach);
 		--ink: var(--track-ink, currentColor);
+		--inset: var(--track-inset, 0px);
+	}
+
+	.travel {
+		position: absolute;
+		inset-block: 0;
+		inset-inline: var(--inset);
+		visibility: hidden;
+		pointer-events: none;
 	}
 
 	.upright {
@@ -170,7 +180,7 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		position: absolute;
 		inset-block: 0;
 		inset-inline-start: 0;
-		inline-size: calc(var(--at-0) * 100%);
+		inline-size: calc(var(--inset) + var(--at-0) * (100% - 2 * var(--inset)));
 		background: var(--ink);
 	}
 
@@ -179,7 +189,7 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		z-index: 2;
 		inset-block-start: 50%;
 		margin-block-start: calc(var(--thumb-across) / -2);
-		inset-inline-start: calc(var(--at) * 100%);
+		inset-inline-start: calc(var(--inset) + var(--at) * (100% - 2 * var(--inset)));
 		margin-inline-start: calc(var(--size) / -2);
 		inline-size: var(--size);
 		block-size: var(--thumb-across);
@@ -233,7 +243,7 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		position: absolute;
 		inset-block-start: 50%;
 		margin-block-start: calc(var(--mark-across) / -2);
-		inset-inline-start: calc(var(--at) * 100%);
+		inset-inline-start: calc(var(--inset) + var(--at) * (100% - 2 * var(--inset)));
 		margin-inline-start: calc(var(--mark-size) / -2);
 		inline-size: var(--mark-size);
 		block-size: var(--mark-across);
@@ -302,6 +312,7 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		root.dataset.ready = 'true';
 
 		const bed = root.querySelector<HTMLElement>('[data-bed]')!;
+		const travel = root.querySelector<HTMLElement>('[data-travel]')!;
 		const marksEl = root.querySelector<HTMLElement>('[data-marks]')!;
 		const grips = [...root.querySelectorAll<HTMLInputElement>('[data-input]')];
 		const min = Number(root.dataset.min);
@@ -395,7 +406,7 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		let standing = root.dataset.upright === 'true';
 
 		const fractionAt = (e: PointerEvent) => {
-			const r = root.getBoundingClientRect();
+			const r = travel.getBoundingClientRect();
 			const raw = standing ? (r.bottom - e.clientY) / r.height : (e.clientX - r.left) / r.width;
 			return Math.min(1, Math.max(0, raw));
 		};
