@@ -9,22 +9,14 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import type { SeriesLink } from '../series';
 
 type Props = CollectionEntry<'posts'>['data'] & {
-	// Where the post is (see src/site.ts).
 	href: string;
-	// The title where it stands alone, in the browser's tab: a numbered
-	// chapter's with its series and number ("Colour #1: The RGB Cube").
 	fullTitle?: string;
-	// For a numbered chapter, its series' name and which part it is, said once
-	// over the title, which is its own.
 	series?: string;
 	part?: string;
-	// The home page: the list is the page, and the post beside it is only
-	// there on a screen wide enough to have a beside.
 	home?: boolean;
 	prevPart?: SeriesLink;
 	nextPart?: SeriesLink;
 	seriesParts?: SeriesLink[];
-	// Its series folds the post tree away unless the reader has unfolded it.
 	foldTree?: boolean;
 };
 
@@ -48,8 +40,6 @@ const {
 	seriesParts = [],
 	foldTree = false,
 } = Astro.props;
-// The post's colour on <html>, where the chrome is worked out from it; the
-// home page keeps the site's.
 const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-shift: ${chromeShift}`]
 	.filter(Boolean)
 	.join('; ');
@@ -67,22 +57,13 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 			rel="stylesheet"
 		/>
 		<style>
-			/* The masthead: the date and the title on a band of their own across the
-			   whole pane, grained with the chrome's dots in the post's accent. The
-			   words keep to the column the post is set in. */
 			.masthead {
 				position: relative;
 				overflow: hidden;
 				padding: 2.5em 0 1.5em;
 			}
-			/* The dots: the accent, seen only through a grid of dots turned 17° and
-			   through a fade, so they are strongest at the top and gone a little way
-			   down. The grid is an SVG pattern, turned as it is drawn, rather
-			   than a turned layer: dots this fine on a layer that size come out patchy. */
 			.masthead-dots {
 				position: absolute;
-				/* A fixed depth from the top, whatever the title is, so a title on two
-				   lines does not stretch the fade; the band cuts it off if shorter. */
 				inset: 0 0 auto;
 				height: 9rem;
 				pointer-events: none;
@@ -104,7 +85,6 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 				color: inherit;
 				text-decoration: none;
 			}
-			/* Lifted a little off the band by a soft shadow under it. */
 			.title h1 {
 				margin: 0;
 				text-shadow: 0 3px 10px rgb(0 0 0 / 0.6);
@@ -116,18 +96,11 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 				font-style: italic;
 			}
 
-			/* The masthead right up under the header and out to the sides, as the
-			   home page's welcome is, rather than inset by the page's own padding;
-			   a little room kept at the foot. */
 			.post-main {
 				max-width: none;
 				margin: 0;
 				padding: 0 0 3em;
 			}
-			/* With the series bar at its foot, the room is kept above the bar
-			   rather than under it, so it comes to rest on the screen's edge. */
-			/* Global as a whole: Astro scopes nothing inside :has(), so the bar,
-			   which is SeriesBar's, is only reached unscoped. */
 			:global(.post-main:has(.series-bar)) {
 				padding-bottom: 0;
 			}
@@ -135,8 +108,6 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 				padding-bottom: 3em;
 			}
 			@media (min-width: 1100px) {
-				/* The pane does the scrolling and the measuring; the post just
-				   fills it. */
 				.post-main {
 					max-width: none;
 					margin: 0;

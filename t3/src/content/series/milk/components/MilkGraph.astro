@@ -3,33 +3,7 @@ import { herd } from './graph';
 import { MARK, titled } from './graph/render/Beasts';
 import { STORIES } from './graph/stories';
 
-/**
- * What milk becomes: every product as a node and every making-of as an arrow,
- * milk itself large in the middle and what is made from it pulled out round
- * it in rings, one ring a step of making further out. Redrawn from
- * Wikimedia Commons' "Milch.svg" (Milchprodukte und deren Herstellung), in
- * English, without its fat percentages or its coloured regions, and filled
- * out from a diagram of my own: homogenising, the strained yoghurts, the
- * fermented milks of the steppe, and whey protein.
- *
- *   <DeckViz><MilkGraph /></DeckViz>
- *   <DeckViz><MilkGraph focus="rawCream" /></DeckViz>
- *
- * With `focus`, a product's id, it opens on that product and everything
- * made from it, framed and lit, rather than on the whole tree; a card can
- * move it with `vizProps={{ focus: … }}`, or back to the whole with null.
- *
- * Laid out in the browser as a tree on a grid, worked out once so that no
- * two nodes overlap, each arrow saying how the one is made from the other.
- * The data is in graph/nodes/, a file a node: every product and example, each
- * a record of everything said of it, a product saying what it is made from
- * (see Node in graph/schema.ts); graph/build.ts puts them together and
- * checks them, so a product deleted is reported at build time by anything
- * still made from it.
- */
-
 interface Props {
-	/** A product to open on, with everything made from it, framed and lit. */
 	focus?: string;
 }
 
@@ -37,7 +11,6 @@ const { focus } = Astro.props;
 import './graph/style/colours.css';
 import './graph/style/search.css';
 import './graph/style/notes.css';
-import './graph/style/table.css';
 import './graph/style/story.css';
 ---
 

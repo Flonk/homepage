@@ -8,19 +8,14 @@ description: ""
 pubDate: "August 21 2026"
 ---
 
-import DeckCard from "../../../components/DeckCard.astro";
-import DeckViz from "../../../components/DeckViz.astro";
-import GamutSolid from "./components/GamutSolid.astro";
-import GradientStack from "./components/GradientStack.astro";
-import HueCircle from "./components/HueCircle.astro";
-import TailwindPalette from "./components/TailwindPalette.astro";
-import VizPhase from "../../../components/VizPhase.astro";
+import DeckCard from "../../../../components/DeckCard.astro";
+import DeckViz from "../../../../components/DeckViz.astro";
+import GamutSolid from "../components/GamutSolid.astro";
+import GradientStack from "../components/GradientStack.astro";
+import HueCircle from "../components/HueCircle.astro";
+import TailwindPalette from "../components/TailwindPalette.astro";
+import VizPhase from "../../../../components/VizPhase.astro";
 
-{/* The solid is the deck's home phase, the way the cube is post one's: cards
-    that name no phase get it. The circle is one horizontal slice through it,
-    which is why the two middle cards borrow it and the card after them stacks
-    the slices back up. The last card hands the same solid a wider set of
-    primaries -- same viz, new parameters, no second WebGL context. */}
 <DeckViz>
   <VizPhase name="solid">
     <GamutSolid />
@@ -28,11 +23,6 @@ import VizPhase from "../../../components/VizPhase.astro";
   <VizPhase name="circle">
     <HueCircle />
   </VizPhase>
-  {/* Yellow round to blue: the stretch where Tailwind's own lightnesses are
-      furthest apart, and few enough families to take a column in at a glance. */}
-  {/* The same two ends by two routes, stacked so the difference is one look
-      rather than a memory test: the one the card complains about, then the one
-      it recommends. */}
   <VizPhase name="gradients">
     <GradientStack from="#a3e635" to="#164e63" />
   </VizPhase>
@@ -66,7 +56,7 @@ import VizPhase from "../../../components/VizPhase.astro";
 
   Everybody's favourite CSS framework, Tailwind, has been lauded for its great colour palette -- Adam Wathan and Steve Schoger have meticulously hand-picked a set of colours that looks as perceptually uniform as possible.
 
-  Many great-looking websites have been built with it, and I'm a big fan myself; but using OKLCH, we can generate a palette that is just as good, with a lot less work.
+  Many great-looking websites have been built with it, and I'm a big fan myself; and using OKLCH, we can generate a really similar palette with minimal effort.
 
   Tailwind has moved to OKLCH in version 4, though their palette remains hand-picked rather than generated.
 </DeckCard>

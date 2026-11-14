@@ -1,46 +1,11 @@
 ---
-/**
- * The CIE 1931 chromaticity chart: every colour there is, laid out flat, with
- * the triangle a screen can actually reach drawn on top of it.
- *
- * Brightness has been divided out, which is what makes the picture work.
- * Mixing two lights lands you somewhere on the straight line between them,
- * whatever the amounts — so the colours three primaries can produce are
- * exactly the triangle they span, and the gap between that triangle and the
- * horseshoe around it is the whole argument about gamut, in one look.
- *
- * The horseshoe's edge is the spectrum, one wavelength per point, running from
- * violet at the bottom left round to red at the right. The straight line
- * closing it is the purples, which are not wavelengths at all: they are the
- * mixtures of the two ends, and they are the only part of the outline no
- * single light can produce.
- *
- * A warning that is also the point of card three: outside the sRGB triangle
- * this chart is lying, because a screen has no way to draw the colours out
- * there and is showing the nearest thing it has instead. Every printed copy of
- * this diagram anywhere has the same problem.
- */
 import { GAMUTS, type GamutName } from '../../../../lib/spectrum';
 
 interface Props {
-	/** Which gamuts to outline, drawn in the order given. */
 	gamuts?: GamutName[];
-	/**
-	 * Paint every chromaticity, or only the ones the page can really show.
-	 * "srgb" greys out everything the triangle cannot reach, which is the
-	 * honest version and looks a good deal emptier.
-	 */
-	fill?: 'all' | 'srgb';
-	/** Label the spectral locus with the wavelengths along it. */
+	fill?: 'all' | GamutName;
 	wavelengths?: boolean;
-	/** Mark the white point the gamuts are defined against. */
 	white?: boolean;
-	/**
-	 * Outline what a printing press reaches, which is not a triangle: ink takes
-	 * light away rather than adding it, so there are no primaries spanning
-	 * anything and the boundary is wherever the inks and the paper land. See
-	 * CMYK_GAMUT in lib/spectrum.ts for whose measurements these are.
-	 */
 	cmyk?: boolean;
 }
 
@@ -85,10 +50,6 @@ const {
 		height: 100%;
 	}
 
-	/* Beside the chart rather than on it: the corners of the triangles are
-	   already crowded, and a label on each would sit exactly where the colours
-	   are most worth seeing. Placed against the chart's own edge rather than the
-	   pane's, or on a wide display it would drift off to sit by itself. */
 	.key {
 		position: absolute;
 		top: var(--key-top, 1rem);
@@ -113,8 +74,6 @@ const {
 		border-top-style: solid;
 	}
 
-	/* Dashed, like the outline it stands for, because it is the one entry in
-	   here that is not three primaries and a triangle. */
 	.key :global(dt[data-dashed]) {
 		border-top-style: dashed;
 	}
@@ -145,26 +104,21 @@ const {
 	} from '../../../../lib/spectrum';
 	import { eachPage } from '../../../../lib/page';
 	import { pixelRatio } from '../../../../lib/canvas';
+	import { SPACE_INK } from '../../../../lib/gamut';
 
-	/* Room for the horseshoe and no more. It reaches x = 0.735 at the red end
-	   and y = 0.834 at the top of the green, so this is those plus a margin. */
 	const X_MAX = 0.76;
 	const Y_MAX = 0.86;
 	const PAD = { top: 16, right: 18, bottom: 34, left: 34 };
 
-	/* One per gamut, kept apart from the colours underneath: a triangle drawn in
-	   any of the hues it contains would disappear into its own contents. */
-	const GAMUT_INK: Record<GamutName, string> = {
-		srgb: '#ffffff',
-		p3: '#ffd166',
-		rec2020: '#7fd1ff',
-	};
+	const GAMUT_INK: Record<GamutName, string> = SPACE_INK;
 	const CMYK_INK = '#b28dff';
 
 	const readGamuts = (v: unknown): GamutName[] => {
 		const raw = typeof v === 'string' ? v.split(/[\s,]+/) : Array.isArray(v) ? v : [];
 		return raw.filter((g): g is GamutName => g === 'srgb' || g === 'p3' || g === 'rec2020');
 	};
+	type Fill = 'all' | GamutName;
+	const readFill = (v: unknown): Fill => (readGamuts([v])[0] ?? 'all');
 
 	function initChart(root: HTMLElement, signal: AbortSignal) {
 		if (root.dataset.ready === 'true') return;
@@ -179,13 +133,13 @@ const {
 			root.closest<HTMLElement>('[data-viz-stage]');
 
 		const AUTHORED_GAMUTS = readGamuts(root.dataset.gamuts);
-		const AUTHORED_FILL = root.dataset.fill === 'srgb' ? 'srgb' : 'all';
+		const AUTHORED_FILL = readFill(root.dataset.fill);
 		const AUTHORED_WAVELENGTHS = root.dataset.wavelengths !== 'false';
 		const AUTHORED_WHITE = root.dataset.white === 'true';
 		const AUTHORED_CMYK = root.dataset.cmyk === 'true';
 
 		let gamuts = AUTHORED_GAMUTS;
-		let fill: 'all' | 'srgb' = AUTHORED_FILL;
+		let fill: Fill = AUTHORED_FILL;
 		let wavelengths = AUTHORED_WAVELENGTHS;
 		let white = AUTHORED_WHITE;
 		let cmyk = AUTHORED_CMYK;
@@ -206,19 +160,13 @@ const {
 		const xOf = (x: number) => plot.x + (x / X_MAX) * plot.w;
 		const yOf = (y: number) => plot.y + plot.h - (y / Y_MAX) * plot.h;
 
-		/* The outline, sampled once: it is the same shape at every size, and at a
-		   nanometre a step it is smooth well past what any of this is drawn at. */
 		const locus: [number, number][] = [];
 		for (let nm = LOCUS_FIRST_NM; nm <= LOCUS_LAST_NM; nm += 1) locus.push(spectralXy(nm));
 
-		/* The fill, as an image. Per-pixel colour over the whole horseshoe is far
-		   too much to redo on a resize, let alone a frame, so it is painted once
-		   at a fixed size and stretched — the gradient is smooth enough that no
-		   one can tell, and the outline and triangles are drawn crisply on top. */
 		const FILL_PX = 512;
 		const fillCache = new Map<string, ImageBitmap | HTMLCanvasElement>();
 
-		const paintFill = (mode: 'all' | 'srgb') => {
+		const paintFill = (mode: Fill) => {
 			const cached = fillCache.get(mode);
 			if (cached) return cached;
 			const off = document.createElement('canvas');
@@ -233,11 +181,8 @@ const {
 					const i = (py * FILL_PX + px) * 4;
 					if (!insideLocus(x, y)) continue;
 					const { rgb } = chromaticityRgb(x, y);
-					const out = mode === 'srgb' && !insideGamut(x, y, 'srgb');
+					const out = mode !== 'all' && !insideGamut(x, y, mode);
 					if (out) {
-						/* Not left blank: the shape of what is missing is the point,
-						   and a hole would read as "nothing is there" rather than
-						   "something is there that you are not being shown". */
 						const grey = Math.round(0.2 * rgb[0] + 0.7 * rgb[1] + 0.1 * rgb[2]);
 						img.data[i] = img.data[i + 1] = img.data[i + 2] = Math.round(28 + grey * 0.16);
 					} else {
@@ -253,9 +198,6 @@ const {
 			return off;
 		};
 
-		/* Inside the horseshoe, by the winding of the outline. The shape is convex
-		   in fact, but saying so in code would be trusting a table not to have a
-		   wobble in it. */
 		function insideLocus(x: number, y: number): boolean {
 			let inside = false;
 			const n = locus.length;
@@ -274,8 +216,6 @@ const {
 			h = r.height;
 			canvas.width = Math.max(1, Math.round(w * dpr));
 			canvas.height = Math.max(1, Math.round(h * dpr));
-			/* Square, so that a distance across is the same as a distance up: the
-			   chart is a map, and reading one is reading how far apart things are. */
 			const side = Math.max(
 				1,
 				Math.min(w - PAD.left - PAD.right, h - PAD.top - PAD.bottom),
@@ -307,7 +247,6 @@ const {
 			ctx.clearRect(0, 0, w, h);
 			ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
-			// ---- the colours, clipped to the horseshoe
 			ctx.save();
 			tracePath(locus);
 			ctx.closePath();
@@ -316,7 +255,6 @@ const {
 			ctx.drawImage(paintFill(fill), plot.x, plot.y, plot.w, plot.h);
 			ctx.restore();
 
-			// ---- the axes, which are only there to say what the numbers are
 			ctx.strokeStyle = `color-mix(in srgb, ${inkC} 25%, transparent)`;
 			ctx.lineWidth = 1;
 			ctx.beginPath();
@@ -338,7 +276,6 @@ const {
 				ctx.fillText(v.toFixed(1), plot.x - 6, yOf(v));
 			}
 
-			// ---- the outline: the spectrum, then the purples closing it
 			ctx.strokeStyle = `color-mix(in srgb, ${inkC} 70%, transparent)`;
 			ctx.lineWidth = 1.5;
 			ctx.lineJoin = 'round';
@@ -352,7 +289,6 @@ const {
 			ctx.stroke();
 			ctx.restore();
 
-			// ---- which wavelength is where, along the outside of the curve
 			if (wavelengths) {
 				ctx.fillStyle = dimC;
 				ctx.textAlign = 'left';
@@ -361,8 +297,6 @@ const {
 					const [x, y] = spectralXy(nm);
 					const [bx, by] = spectralXy(nm + 4);
 					const [ax, ay] = spectralXy(nm - 4);
-					// Outward is the normal to the curve, which keeps the labels off
-					// the colours whatever part of the horseshoe they are on.
 					let nx = yOf(by) - yOf(ay);
 					let ny = -(xOf(bx) - xOf(ax));
 					const len = Math.hypot(nx, ny) || 1;
@@ -382,13 +316,9 @@ const {
 				}
 			}
 
-			// ---- what ink reaches, if the card is asking
 			if (cmyk) {
 				ctx.save();
 				ctx.lineJoin = 'round';
-				/* A dark pass underneath, because this outline runs right round the
-				   saturated edge of the chart and there is no one colour that stays
-				   legible against cyan, magenta and yellow in turn. */
 				tracePath(CMYK_GAMUT);
 				ctx.closePath();
 				ctx.strokeStyle = 'rgba(0,0,0,0.55)';
@@ -412,11 +342,6 @@ const {
 					ctx.lineWidth = 1;
 					ctx.strokeStyle = 'rgba(0,0,0,0.6)';
 					ctx.stroke();
-					/* Inward, towards the middle of the shape. Outward is where the
-					   wavelength labels already are, and the red corner in particular
-					   sits close enough to 620nm that its letter disappeared into the
-					   tick. Inside there is nothing but colour, and the dark outline
-					   on the letter is enough to carry it over any of that. */
 					const dx = xOf(0.33) - px;
 					const dy = yOf(0.35) - py;
 					const len = Math.hypot(dx, dy) || 1;
@@ -430,7 +355,6 @@ const {
 				}
 			}
 
-			// ---- the triangles
 			for (const name of gamuts) {
 				const g = GAMUTS[name];
 				const ink = GAMUT_INK[name];
@@ -453,7 +377,6 @@ const {
 				}
 			}
 
-			// ---- the white the whole thing is hung on
 			if (white && gamuts.length) {
 				const [x, y] = GAMUTS[gamuts[0]].white;
 				ctx.beginPath();
@@ -489,9 +412,6 @@ const {
 			}
 		};
 
-		/* Redrawn on the spot rather than on the next frame: nothing here moves on
-		   its own, and a pane the browser has stopped animating still has to show
-		   what the card asked for. */
 		const sizing = new ResizeObserver(() => {
 			resize();
 			readInk();
@@ -503,7 +423,7 @@ const {
 		host?.addEventListener('viz:props', (e) => {
 			const p = (e as CustomEvent).detail ?? {};
 			gamuts = 'gamuts' in p ? readGamuts(p.gamuts) : AUTHORED_GAMUTS;
-			fill = 'fill' in p ? (p.fill === 'srgb' ? 'srgb' : 'all') : AUTHORED_FILL;
+			fill = 'fill' in p ? readFill(p.fill) : AUTHORED_FILL;
 			wavelengths = 'wavelengths' in p ? Boolean(p.wavelengths) : AUTHORED_WAVELENGTHS;
 			white = 'white' in p ? Boolean(p.white) : AUTHORED_WHITE;
 			cmyk = 'cmyk' in p ? Boolean(p.cmyk) : AUTHORED_CMYK;

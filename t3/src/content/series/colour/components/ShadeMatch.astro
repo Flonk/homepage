@@ -1,59 +1,21 @@
 ---
-/**
- * Two circles and three RGB sliders: match the left one to the right one.
- *
- * The lightness post claims that making a lighter or darker version of a
- * colour is hard to do in RGB. This is that claim handed to the reader
- * instead of asserted at them. The right-hand disc is a shade of the same hue
- * the left one started as; the only way across is three channel sliders, and
- * the thing everyone tries first — drag all three down together — arrives
- * somewhere greyer and slightly the wrong hue, because sRGB's axes are three
- * primaries rather than lightness, saturation and hue.
- *
- * It is deliberately not scored. A meter reading "94% close" turns an
- * experiment into a game, and the point is the feeling of hunting for a shade
- * you can see perfectly well and cannot name in these three numbers. What it
- * does do is give up: after ten seconds of nobody touching anything it eases
- * back to the shade it started at, so a reader who has wandered off leaves the
- * card in the state the next one expects, and one who is still looking has
- * their own attempt in front of them for as long as they keep moving.
- *
- * It draws none of its own layout from the ramp it replaces — the host says
- * where the two swatches are and what colours they hold, this places the
- * discs there and then walks them to the circles. See `attach` at the bottom
- * for the whole contract, and LightnessRamp for the one caller.
- */
 import { rgbCss, type Rgb } from '../../../../lib/rgb';
 import ColorSliders from '../../../../components/ColorSliders.astro';
 
 interface Props {
-	/** What the left disc starts as, and what it returns to. */
 	home?: Rgb;
-	/** What the right disc holds. */
 	target?: Rgb;
-	/** Seconds of nobody touching a slider before the left disc goes home. */
 	idleReturn?: number;
 }
 
 const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn = 10 } =
 	Astro.props;
 
-/* The same three bars as the cube's, and for the same reason: a channel
-   slider in this series looks like this. Black to a pastel of the channel,
-   because a bar that ran to full red would be a brighter thing than the two
-   beside it and would read as the important one. */
 ---
 
 <div class="shade-match" data-shade-match data-on="false" data-idle-return={idleReturn}>
-	{/* The room the two circles are given. Empty: the discs are placed over it
-	    in pixels rather than laid out in it, because the same two elements have
-	    to start life on top of two swatches in a grid that knows nothing about
-	    this. The padding at the end is where the tags go. */}
 	<div class="pair"><div class="room" data-pair></div></div>
 
-	{/* One context for the three of them — they are one colour between them.
-	    Nothing animates here, but a bar registers its own hold on the context
-	    when it is grabbed, and the return home is cancelled the same way. */}
 	<ColorSliders
 		class="controls"
 		model="rgb"
@@ -63,9 +25,6 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 		inert
 	/>
 
-	{/* Over everything and never faded with the rest: these are the elements
-	    that travel, and a fade during the journey would read as two circles
-	    appearing rather than as two swatches becoming them. */}
 	<div class="discs" aria-hidden="true">
 		<div class="disc" data-disc="0" style={`--fill: ${rgbCss(home)}`}>
 			<span class="tag" data-tag>{rgbCss(home)}</span>
@@ -77,9 +36,6 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 </div>
 
 <style>
-	/* Laid over whatever it is replacing rather than in flow beside it: the
-	   host keeps its own picture where it is, and this is measured against the
-	   same box so the two agree about where a swatch was. */
 	.shade-match {
 		position: absolute;
 		inset: 0;
@@ -90,8 +46,6 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 		min-height: 0;
 		font-family: var(--font-mono);
 		color: var(--deck-ink-dim, #8891a0);
-		/* Off, the whole thing is scenery: the ramp underneath is what the
-		   reader is looking at, and the controls are inert besides. */
 		pointer-events: none;
 	}
 
@@ -101,7 +55,6 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 		min-height: 0;
 		display: flex;
 		flex-direction: column;
-		/* Room under the circles for the two tags. */
 		padding-block-end: 1.9rem;
 	}
 
@@ -110,9 +63,6 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 		min-height: 0;
 	}
 
-	/* The controls, on a plate of their own — the same arrangement as the
-	   cube's channel bars. Lifted off the ground rather than painted a colour,
-	   so the panel reads as raised on either of the deck's two grounds. */
 	.controls {
 		flex: none;
 		display: flex;
@@ -133,28 +83,16 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 		pointer-events: auto;
 	}
 
-	/* What the track looks like, set as inherited properties rather than
-	   reached for with a selector — see VizTrack. One thumb here, so only the
-	   first ink is spoken for. */
-
 	.discs {
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
 	}
 
-	/* Placed in pixels by the script, in both states: it is the same element
-	   over a swatch and over a circle, and the journey between the two is this
-	   transition. Everything that differs is transitioned, radius included —
-	   which is what turns a rounded rectangle into a disc rather than swapping
-	   one for the other. */
 	.discs :global(.disc) {
 		position: absolute;
 		box-sizing: border-box;
 		border-radius: var(--radius-medium);
-		/* Not transitioned, unlike everything else here: the left disc is the
-		   readout for three sliders, and a colour half a second behind the
-		   thumb would read as the control being broken. */
 		background: var(--fill);
 		opacity: 0;
 		transition:
@@ -166,14 +104,10 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 			opacity 0.25s ease;
 	}
 
-	/* Put somewhere without travelling: the first placement, and every resize
-	   after it. */
 	.discs :global(.disc.snap) {
 		transition: none;
 	}
 
-	/* On the way out the discs go back where the swatches are and only then
-	   stop being there, so the ramp fading in underneath is what is left. */
 	.discs :global(.disc.leaving) {
 		opacity: 0;
 		transition:
@@ -208,10 +142,6 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 		}
 	}
 
-	/* The narrowest phones. The circles are sized from the room the plate
-	   leaves them, and at full width it left them so little that the left
-	   one's reading, which is far wider than its circle, ran off the pane.
-	   Thinner bars hand that room back. */
 	@container viz (max-width: 20rem) {
 		.controls {
 			gap: 0.35rem;
@@ -234,21 +164,14 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 	import { eachPage } from '../../../../lib/page';
 
 	type Box = { x: number; y: number; w: number; h: number };
-	/** Where the two swatches are, and what the two discs hold. */
 	type Source = () => { rects: [Box, Box]; home: Rgb; target: Rgb };
 
 	type MatchApi = {
-		/** Where to come from and go back to. Asked again on every entry. */
 		attach(source: Source): void;
-		/** Take over: place the discs on the swatches, then walk them across. */
 		enter(animate: boolean): void;
-		/** Hand back: walk them home again and stop being there. */
 		exit(animate: boolean): void;
 	};
 
-	/* One journey out, at the pace everything in the series eases at: quick in
-	   the middle, gentle at both ends. Not lib/shuttle's, which is for a walk
-	   that turns round and comes back; this one only ever goes home. */
 	const smooth = (t: number) => t * t * (3 - 2 * t);
 
 	function initMatch(root: HTMLElement, signal: AbortSignal) {
@@ -270,11 +193,6 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 		let idle: ReturnType<typeof setTimeout> | null = null;
 		let going = 0;
 
-		/* Where the two circles belong: as big as the room allows, side by side
-		   about its centre. Worked out here rather than laid out in CSS because
-		   the discs are positioned absolutely in both states — one box that is
-		   sometimes a swatch in a grid and sometimes a circle in the middle of
-		   the pane cannot be two layouts at once. */
 		function slots(): [Box, Box] {
 			const room = pair.getBoundingClientRect();
 			const here = root.getBoundingClientRect();
@@ -297,13 +215,11 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 			el.style.height = `${box.h}px`;
 			el.style.borderRadius = radius;
 			if (snap) {
-				// Read something laid out, so the snap is a state and not a frame.
 				void el.offsetWidth;
 				el.classList.remove('snap');
 			}
 		}
 
-		/** What the sliders say. */
 		const reading = (): Rgb => [0, 1, 2].map((i) => tracks[i].track.get(0)) as Rgb;
 
 		function paint(rgb: Rgb) {
@@ -323,7 +239,6 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 			idle = null;
 		}
 
-		/** Back to the shade it started as, once nobody has touched it in a while. */
 		function goHome() {
 			const from = reading();
 			const start = performance.now();
@@ -343,8 +258,6 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 			idle = setTimeout(goHome, idleReturn * 1000);
 		}
 
-		/* Both a drag and a keypress arrive as this, and the sweep never does —
-		   these bars have no motion of their own. */
 		root.addEventListener('track:input', touched);
 
 		const api: MatchApi = {
@@ -366,9 +279,6 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 				root.dataset.on = 'true';
 				on = true;
 				controls.removeAttribute('inert');
-				/* Two frames: the swatch-shaped state has to be painted before the
-				   circle-shaped one lands, or the browser sees one style and there
-				   is nothing to transition between. */
 				if (animate) {
 					requestAnimationFrame(() =>
 						requestAnimationFrame(() => {
@@ -395,18 +305,12 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 						el.classList.add('leaving');
 						place(i, back.rects[i], '4px', false);
 					}
-					/* Inline, because inline is what put it up: a class cannot take
-					   an opacity back off an element that has one in its style
-					   attribute. The fade's delay lives in .leaving. */
 					el.style.opacity = '0';
 				});
 			},
 		};
 		(root as HTMLElement & { shadeMatch: MatchApi }).shadeMatch = api;
 
-		/* The circles are sized from the pane, so a pane that changes size moves
-		   them — without a journey, because nothing has happened that a reader
-		   should watch. */
 		const sizing = new ResizeObserver(() => {
 			if (!on) return;
 			const now = slots();
@@ -414,7 +318,6 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 		});
 		sizing.observe(root);
 
-		// The walk home and the wait for it go with the page.
 		signal.addEventListener(
 			'abort',
 			() => {

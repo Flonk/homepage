@@ -1,20 +1,7 @@
 ---
-/**
- * The pill, stood up: the same glass and the same knob, but the options are
- * rows and a press goes straight to the one pressed rather than to the next
- * one along. Which is what a pill stops being able to do once there are more
- * options than a reader can be asked to cycle through.
- *
- * Where the knob is lives in `--at`, an index, rather than in an attribute —
- * a transform cannot read an attribute, and enumerating a rule per row would
- * put a ceiling on how many rows there can be.
- */
 interface Props {
-	/** The options, in the order they sit. */
 	options: string[];
-	/** Which one is chosen to begin with, as an index. */
 	at?: number;
-	/** What is being chosen, for a reader who cannot see which row is lit. */
 	label: string;
 	class?: string;
 }
@@ -59,8 +46,6 @@ const { options, at = 0, label, class: className, ...rest } = Astro.props;
 				group.style.setProperty('--at', String(at));
 				rows.forEach((row, j) => {
 					row.setAttribute('aria-checked', String(j === at));
-					// One stop for the whole group, which is what a radiogroup is:
-					// tab reaches the chosen row, and the arrows do the rest.
 					row.tabIndex = j === at ? 0 : -1;
 				});
 				if (focus) rows[at].focus();
@@ -79,7 +64,6 @@ const { options, at = 0, label, class: className, ...rest } = Astro.props;
 				if (!step) return;
 				event.preventDefault();
 				const now = rows.findIndex((r) => r.getAttribute('aria-checked') === 'true');
-				// Wraps, because a list of options has no ends worth stopping at.
 				choose((now + step + rows.length) % rows.length, true);
 			});
 		}
@@ -90,9 +74,6 @@ const { options, at = 0, label, class: className, ...rest } = Astro.props;
 	.choice {
 		position: relative;
 		display: grid;
-		/* As wide as its longest option. A grid left to itself takes the whole
-		   column, and a menu that is as wide as the text it sits beside reads as
-		   a table of contents rather than as a control. */
 		inline-size: fit-content;
 		padding: 0.2rem;
 		border-radius: var(--radius-large);

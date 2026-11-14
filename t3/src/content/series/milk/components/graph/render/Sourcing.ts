@@ -1,8 +1,6 @@
 import type { Sourcing } from '../schema';
 import { el, out, commas } from './dom';
 
-/* Sourcing on a card: where what is said is from; Wikipedia, read more on;
-   its other sources, named; or that it has none yet. */
 export const html = (said: Sourcing) => {
 	if ('unsourced' in said) return el('p', 'milk-about-source', 'No source yet');
 	const [only] = said.links;

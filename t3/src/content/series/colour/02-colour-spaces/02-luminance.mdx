@@ -1,5 +1,5 @@
 ---
-title: "Luminance"
+title: "HSL and Luminance"
 accent: "oklch(0.5 0.172 305)"
 chromeShift: -24
 format: "deck"
@@ -8,16 +8,12 @@ description: ""
 pubDate: "August 21 2026"
 ---
 
-import ColourSolid from "./components/ColourSolid.astro";
-import DeckCard from "../../../components/DeckCard.astro";
-import DeckViz from "../../../components/DeckViz.astro";
-import LightnessRamp from "./components/LightnessRamp.astro";
-import VizPhase from "../../../components/VizPhase.astro";
+import ColourSolid from "../components/ColourSolid.astro";
+import DeckCard from "../../../../components/DeckCard.astro";
+import DeckViz from "../../../../components/DeckViz.astro";
+import LightnessRamp from "../components/LightnessRamp.astro";
+import VizPhase from "../../../../components/VizPhase.astro";
 
-{/* One ramp for the whole post; every card drives it with vizProps -- which
-    hue, how many swatches, where the two ends sit. Cyan to start with, because
-    part five left off on olo and this is the same corner of the spectrum seen
-    from the practical end. See LightnessRamp for the whole contract. */}
 <DeckViz>
   <VizPhase name="ramp">
     <LightnessRamp hue={195} chroma={0.13} steps={10} range={[0.96, 0.16]} />

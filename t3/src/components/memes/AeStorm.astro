@@ -1,17 +1,10 @@
 ---
-// Press ä. Nothing on the page says so, and nothing on it points here.
-//
-// The face is Lobster, and the @font-face this pulls in is the only place it
-// is used — nothing renders in it until a storm exists, so the woff2 is never
-// fetched on a visit where nobody presses anything. Latin alone: ä is in it,
-// and the other four subsets are five more files for glyphs never asked for.
 import '@fontsource/lobster/latin-400.css';
 ---
 
 <script>
 	const COUNT = 220;
 
-	// Nothing here matches the site. That is the point of it.
 	const GARISH = [
 		'#ff2e88',
 		'#ffa200',
@@ -25,8 +18,6 @@ import '@fontsource/lobster/latin-400.css';
 
 	let storming = false;
 
-	/* Where the pointer last was, for the storm to come out of: unknown until
-	   it has moved, as on a touch screen, and the middle until then. */
 	let pointer: { x: number; y: number } | null = null;
 	addEventListener('pointermove', (e) => (pointer = { x: e.clientX, y: e.clientY }), { passive: true });
 
@@ -34,9 +25,6 @@ import '@fontsource/lobster/latin-400.css';
 		if (storming) return;
 		storming = true;
 
-		// The face is used nowhere else, so this keypress is what fetches it.
-		// Racing the load keeps a slow network from swallowing the whole joke —
-		// late is worse than a first ä in the fallback face.
 		await Promise.race([
 			document.fonts.load('400 100px Lobster').catch(() => {}),
 			new Promise((resolve) => setTimeout(resolve, 500)),
@@ -46,9 +34,6 @@ import '@fontsource/lobster/latin-400.css';
 		layer.className = 'ae-storm';
 		document.body.appendChild(layer);
 
-		// Out of the pointer, or the middle of the window without one, and out
-		// across about half of it: far enough to fill the screen around the
-		// pointer, near enough that most fade out before they reach an edge.
 		const originX = pointer?.x ?? innerWidth / 2;
 		const originY = pointer?.y ?? innerHeight / 2;
 		const reach = Math.hypot(innerWidth, innerHeight) * 0.575;
@@ -68,10 +53,6 @@ import '@fontsource/lobster/latin-400.css';
 			const spin = (Math.random() - 0.5) * 1440;
 			const flight = 900 + Math.random() * 1500;
 
-			// Two animations, because they want different clocks: the flight is
-			// fast off the mark and coasting by the end, while the fade has to stay
-			// out of the way until the last third — one eased curve over both would
-			// have them washed out crossing mid-screen.
 			running.push(
 				glyph.animate(
 					[
@@ -99,14 +80,10 @@ import '@fontsource/lobster/latin-400.css';
 		storming = false;
 	}
 
-	/* Every page, from the one landed on for the rest of the visit: listened
-	   for once, on the window, which the client router keeps from page to
-	   page, so it never needs setting up again. */
 	addEventListener('keydown', (event) => {
 		if (event.key !== 'ä' && event.key !== 'Ä') return;
 		if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
 
-		// Somebody typing ä into a field means the letter, not the fireworks.
 		const target = event.target;
 		if (
 			target instanceof HTMLElement &&
@@ -120,7 +97,6 @@ import '@fontsource/lobster/latin-400.css';
 </script>
 
 <style is:global>
-	/* The storm layer lives on <body>, above everything, catching nothing. */
 	.ae-storm {
 		position: fixed;
 		inset: 0;

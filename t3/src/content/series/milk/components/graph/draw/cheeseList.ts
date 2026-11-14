@@ -6,35 +6,19 @@ import { font, pillBody, roundRect, shownAt, type Pen } from '../render/canvas';
 import type { Bubble, CheeseList, Drawing } from './types';
 
 type Listed = NonNullable<Node['everyone']>[number];
-// A cheese laid in its list: drawn as a pill is, so its toolbar is too; where it is, from the list's top left, its toolbar above it.
 type Laid = { n: Node; x: number; y: number };
 
-// The switch's height and the room round it, in a pill's height at its table's scale; the scroll bar's width, in the same.
 const SWITCH_H = 0.55;
 const SWITCH_PAD = 0.3;
 const BAR_W = 0.12;
-/* The least the plain cheeses (none of the world's best known, nor picked
-   for the table) are shrunk to, to fit all of a list into its table's
-   room; past that it scrolls. */
 const LEAST_PLAIN = 0.4;
 
-/* Each cheese type's table switched, by a switch at its top right, to a
-   list of all its cheeses in the same room: those on the table and those
-   it leaves out, biggest first, as big as they would be on it (the
-   world's best known bigger, as on the table, see ownScale in sizes.ts),
-   each with its toolbar, its bubbles opening what they say. Packed as a
-   skyline is: each, biggest first, as high up as it fits and then as far
-   left, so the small fill in beside the big. Scrolled by the wheel or a
-   finger where there is more than fits. Drawn over the picture each frame
-   (see paintNow in frames.ts), so switching draws no tile again. */
 export const makeCheeseList = (G: Drawing): CheeseList => {
 	const { layout, viewport, markPainter } = G;
 	const colours = G.appearance.colours;
 	const families = layout.nodes.filter((n) => n.everyone?.length && layout.panels.has(n));
 	const told = new Set([...G.figure.querySelectorAll<HTMLTemplateElement>('template[data-milk-story]')].map((t) => t.dataset.milkStory));
-	// Those switched to their list, and how far each is scrolled down.
 	const open = new Map<Node, number>();
-	// The one found by the search in each, marked as a selected pill is.
 	const marked = new Map<Node, string>();
 
 	const scaleOf = (f: Node) => layout.panels.get(f)!.scale;
@@ -56,9 +40,7 @@ export const makeCheeseList = (G: Drawing): CheeseList => {
 		return { x0: x1 - w, x1, y0, y1: y0 + h };
 	};
 
-	// As big as on the table: by its rank among the world's best known, else its standing there.
 	const buff = (c: Listed) => (c.fame ? FAME * (c.fame <= 10 ? FAME_TOP_10 : c.fame <= 50 ? FAME_TOP_50 : 1) : c.standing ? STANDING[c.standing] : 1);
-	// A cheese as a pill, sized as a pill is (see layout/pills.ts), placed later.
 	const pillOf = (c: Listed, s: number): Node => {
 		const h = NODE_H * s;
 		const w = measure(c.label, FONT * s, '400', MONO()) + 2 * PAD_X * s + (c.image ? h + PICTURE_GAP * s : 0);
@@ -66,8 +48,6 @@ export const makeCheeseList = (G: Drawing): CheeseList => {
 	};
 
 	const laidOut = new Map<Node, { items: Laid[]; h: number }>();
-	/* As big as on the table where all of it fits; else its plain cheeses
-	   shrunk, as little as lets it fit, to no less than LEAST_PLAIN. */
 	const layOut = (f: Node) => {
 		let laid = laidOut.get(f);
 		if (laid) return laid;
@@ -95,18 +75,15 @@ export const makeCheeseList = (G: Drawing): CheeseList => {
 		const width = b.x1 - b.x0 - 2 * pad - BAR_W * NODE_H * k * 2;
 		const top = (SWITCH_H + 2 * SWITCH_PAD) * NODE_H * k;
 		const sorted = [...f.everyone!].sort((a, b) => buff(b) - buff(a) || a.label.localeCompare(b.label));
-		// The skyline: how far down each stretch across is taken, left to right.
 		let sky = [{ x: 0, w: width, y: top }];
 		const items: Laid[] = [];
 		for (const c of sorted) {
 			const n = pillOf(c, k * (buff(c) > 1 ? buff(c) : buff(c) * plain));
-			// Its toolbar over it, and as far left as the toolbar's sections reach (see toolbarOf), at least its pill.
 			const above = toolbarHeight(n);
 			const sections = toolbarOf(n).sections;
 			const left = Math.max(n.w / 2, ...sections.map((x) => -x.x0));
 			const w = Math.min(width, left + n.w / 2 + gap);
 			const h = above + n.h + gap;
-			// The highest place along the skyline where it fits across, then the leftmost.
 			let best = { x: 0, y: Infinity };
 			for (const seg of sky) {
 				if (seg.x + w > width + 1e-6) break;
@@ -114,7 +91,6 @@ export const makeCheeseList = (G: Drawing): CheeseList => {
 				if (y < best.y - 1e-6) best = { x: seg.x, y };
 			}
 			items.push({ n, x: pad + best.x + left - n.w / 2, y: best.y + above });
-			// The skyline raised under it.
 			const x0 = best.x;
 			const x1 = best.x + w;
 			const next: typeof sky = [];
@@ -136,10 +112,8 @@ export const makeCheeseList = (G: Drawing): CheeseList => {
 		}
 		return { items, h: Math.max(...sky.map((t) => t.y)) + pad };
 	};
-	// How far it can be scrolled: what is below its room.
 	const most = (f: Node) => Math.max(0, layOut(f).h - (boxOf(f).y1 - boxOf(f).y0));
 
-	// Its cheeses where they are now, scrolled; and their bubbles there.
 	const place = (f: Node) => {
 		const b = boxOf(f);
 		const scroll = open.get(f)!;
@@ -153,7 +127,6 @@ export const makeCheeseList = (G: Drawing): CheeseList => {
 		const kinds = bubbleKindsOf(n);
 		return (toolbar.section('read')?.items ?? []).map(({ box, i }) => ({ kind: kinds[i], node: n, r: toolbar.r, box }));
 	};
-	// Those of its cheeses in sight, their toolbars too.
 	const inSightOf = (f: Node, view: Box) => {
 		const b = boxOf(f);
 		const top = Math.max(b.y0, view.y0);
@@ -212,7 +185,6 @@ export const makeCheeseList = (G: Drawing): CheeseList => {
 		g.stroke();
 	};
 
-	// Over the table, on the ground as the panel is: its cheeses in sight, with their toolbars.
 	const drawList = (g: Pen, f: Node, s: number, view: Box) => {
 		const b = boxOf(f);
 		const k = scaleOf(f);
@@ -230,7 +202,6 @@ export const makeCheeseList = (G: Drawing): CheeseList => {
 			if (toolbarOf(n).sections.length) markPainter.drawToolbar(g, n, s);
 			for (const bubble of bubblesOf(n)) markPainter.drawBubble(g, bubble, s);
 		}
-		// Where in it the room is: a bar down its right edge, where there is more than fits.
 		const all = layOut(f).h;
 		const room = b.y1 - b.y0;
 		if (all > room) {
@@ -240,7 +211,6 @@ export const makeCheeseList = (G: Drawing): CheeseList => {
 			g.fill();
 		}
 		g.restore();
-		// Edged as the panel is, down its sides and along its bottom.
 		g.beginPath();
 		g.moveTo(b.x0, b.y0);
 		g.lineTo(b.x0, b.y1);
@@ -252,7 +222,6 @@ export const makeCheeseList = (G: Drawing): CheeseList => {
 	};
 
 	const openAt = (x: number, y: number) => [...open.keys()].find((f) => within(boxOf(f), x, y));
-	// Whether it would move, scrolled by so much of the screen: not past its top or its end.
 	const scrolls = (x: number, y: number, dy: number) => {
 		const f = openAt(x, y);
 		if (!f) return null;
@@ -268,7 +237,6 @@ export const makeCheeseList = (G: Drawing): CheeseList => {
 				drawSwitch(g, f, s);
 			}
 		},
-		// A tap on a switch flips it, the list shown from its top.
 		toggleAt: (x, y) => {
 			const f = families.find((f) => within(switchBox(f), x, y));
 			if (!f) return false;
@@ -300,7 +268,6 @@ export const makeCheeseList = (G: Drawing): CheeseList => {
 			G.frames.requestPaint();
 			return true;
 		},
-		// A bubble of a cheese in a list, shown at this zoom.
 		bubbleAt: (x, y) => {
 			const f = openAt(x, y);
 			if (!f) return null;

@@ -1,29 +1,11 @@
 ---
-/**
- * One picture, twice: as it is, and as it looks to an eye short of one kind of
- * cone, with the join down the middle.
- *
- * Side by side rather than one after the other, because the point is not what
- * the second one looks like — on its own it looks perfectly plausible — but
- * what has stopped being different from what. A photograph is the honest place
- * to make that argument: the cone curves say the red and the green of these
- * leaves land on nearly the same pair of numbers, and here they are doing it.
- *
- * The filter is built from the same model as everything else in the series —
- * see dichromatMatrix in lib/spectrum.ts. An SVG filter interpolates in linear
- * light, which is the space that matrix is derived in, so the filter and the
- * canvases elsewhere agree rather than merely resemble each other.
- */
 import { dichromatMatrix } from '../../../../lib/spectrum';
 
 interface Props {
 	src: string;
 	alt: string;
-	/** Whose eye the right-hand side belongs to. */
 	vision?: 'deuteranopia' | 'protanopia';
-	/** Where the join sits, as a fraction of the width. */
 	split?: number;
-	/** Shown under the picture. Stock photographs generally need one. */
 	credit?: string;
 }
 
@@ -32,8 +14,6 @@ const { src, alt, vision = 'deuteranopia', split = 0.5, credit } = Astro.props;
 const NAMES = { deuteranopia: 'Deuteranopia', protanopia: 'Protanopia' };
 const at = Math.min(0.95, Math.max(0.05, split)) * 100;
 
-/* A 3x3 on linear RGB becomes the 4x5 a filter wants, with the alpha row left
-   alone: this changes which colours can be told apart, not what is opaque. */
 const m = dichromatMatrix(vision);
 const matrix = [
 	m[0], m[1], m[2], 0, 0,
@@ -44,17 +24,12 @@ const matrix = [
 	.map((v) => Number(v.toFixed(6)))
 	.join(' ');
 
-// Unique per instance, so two of these on one page cannot take each other's.
 const id = `vision-${vision}-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
 <figure class="split" style={`--at: ${at}%`}>
 	<div class="split-frame">
 		<img src={src} alt={alt} />
-		{/* The same picture again, clipped to one side and put through the
-		    filter. aria-hidden because it is the same photograph: there is
-		    nothing here for a reader who cannot see it, and the alt text above
-		    already said what it is. */}
 		<img class="split-sim" src={src} alt="" aria-hidden="true" style={`filter: url(#${id})`} />
 		<div class="split-line" aria-hidden="true"></div>
 		<span class="split-tag split-tag-a">Normal</span>
@@ -90,8 +65,6 @@ const id = `vision-${vision}-${Math.random().toString(36).slice(2, 8)}`;
 		max-width: 100%;
 	}
 
-	/* The site gives every img a border and an inch of padding. Neither belongs
-	   on a picture that has another one laid exactly over it. */
 	.split-frame img {
 		display: block;
 		max-width: 100%;
@@ -151,7 +124,6 @@ const id = `vision-${vision}-${Math.random().toString(36).slice(2, 8)}`;
 		text-align: center;
 	}
 
-	/* Present only for the filter it carries. */
 	.split-defs {
 		position: absolute;
 		width: 0;

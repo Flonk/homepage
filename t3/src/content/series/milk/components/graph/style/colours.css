@@ -1,11 +1,4 @@
-/* The graph's own colours, by the ground it is on (the post's `ground`).
-   On the light one, the pills stand out of it a little whiter, edged in
-   a faint dark line, and the arrows are darker than the pills, the ink
-   they are drawn in; a lit arrow is the ink itself. On the dark one, the
-   pills are a rung up the ground's ladder, edged in the FLB, and a lit
-   arrow is the accent. */
 .milk-graph {
-	/* As wide as the stage, however wide (see DeckViz): it is a whole map. */
 	--viz-max: none;
 	--pill: color-mix(in oklab, var(--deck-ground), white 70%);
 	--pill-rim: rgb(0 0 0 / 0.14);
@@ -25,9 +18,6 @@
 	--line: color-mix(in oklab, var(--deck-ink-dim) 55%, var(--deck-ground));
 	--lit: var(--ink-accent);
 }
-/* What sits over the picture on the pills' own ground, edged as they are:
-   the search's field, its animals and its list, a remark's tip, the
-   map's card. The search's on glass on a dark ground (below). */
 .milk-search input,
 .milk-beasts button,
 .milk-search ul,
@@ -37,7 +27,6 @@
 	border-radius: var(--radius-medium);
 }
 
-/* The picture, drawn by the script (see paint) in the colours above. */
 canvas.milk-canvas {
 	display: block;
 	width: 100%;

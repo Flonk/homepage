@@ -8,79 +8,20 @@
   --box-shadow: 0 2px 6px rgba(var(--gray), 25%),
     0 8px 24px rgba(var(--gray), 33%), 0 16px 32px rgba(var(--gray), 33%);
 
-  /* The one colour everything warm on the site is worked out from (see the
-     @supports block below): --accent-200 and --accent-300, two steps on from
-     it, each lighter and further round the hue, and --ink-accent. Not a
-     ladder like the ink's and the ground's, whose steps are even; a family,
-     numbered in the order it goes. A post can set its own with `accent` in
-     its frontmatter, which the layouts put on <html>. */
   --accent: #f6722b;
-  /* How far round the hue the chrome turns from the accent to its middle
-     shade, in degrees; its glow goes not quite twice as far. A post can set
-     its own with `chromeShift`, as it can its accent. */
   --chrome-shift: 24;
 
-  /* The fake luminosity border, as a colour rather than as a gradient: what
-     the thing is sitting on, taken a fifth of the way to white. Same formula
-     as `lighten` in lib/oklch — a fraction of the lightness that is left,
-     with the hue and chroma held — but said in CSS, so a border can have one
-     without anything computing it first. Bars need the two-layer version
-     because their edge has to follow a ramp; a border on a flat ground does
-     not, and this is what it gets instead.
-
-     `--edge-N` is the edge of `--ground-N`, one for each rung of the
-     ground ladder (below).
-
-     One pixel. An edge is meant to be found rather than looked at. */
-  /* Three roundings and a pill, one for each thing a corner is on: a mark
-     inside a picture, a control, a container. There were fourteen — 1, 2, 3
-     and 0.2rem all meaning "just off square", 6px and 0.5rem and 0.6rem all
-     meaning "a card" — and nobody chose any of them; each was typed once,
-     next to something that already looked right.
-
-     Anything that wants a corner takes one of these. 50% stays a literal,
-     because a circle is a shape and not a step, and 0 stays 0. */
   --radius-small: 2px;
   --radius-medium: 4px;
   --radius-large: 8px;
   --radius-pill: 999px;
 
   --lift: 0.2;
-  /* The FLB as a colour to lay over things rather than a colour of its own:
-     white at a fifth, which over any ground, flat or a picture, shows that
-     ground a fifth of the way to white. For an edge on something that is not
-     one colour, where a lifted colour cannot be worked out ahead of time. */
   --flb: rgb(255 255 255 / 0.2);
-  /* The FLB at a twentieth rather than a fifth: for the edge of a panel
-     inside the page, which should be told apart from its ground without
-     being drawn round. */
   --flb-subtle: rgb(255 255 255 / 0.05);
-  /* The groove: the FLB idea turned down to a whisper, for telling two
-     things apart where they touch. A dark line where the cut is and, just
-     beside it, a faint light one where its far edge catches the light. The
-     tree's entries, the tree against the post, the deck's dividers and the
-     code wells all use these two, so they are one groove wherever it is. */
   --groove-cut: rgb(0 0 0 / 0.35);
   --groove-edge: rgb(255 255 255 / 0.06);
 
-  /* Three voices, not three greys. --nord4, 5 and 6 were 0.899, 0.933 and
-     0.951 in lightness: the whole hierarchy spanned less than a twentieth of
-     the scale, and the step from body to emphasis was 0.018, which is not a
-     step, it is a rounding. What was actually carrying emphasis was the
-     weight and the letter-spacing that came with it.
-
-     So there is one ink, and the quieter ones are it sunk towards the ground
-     — the same move as the edge, in the other direction.
-
-     The ink is tesbota's, a parchment on a warm near-black, and it is the
-     top of a ladder: --ink-100 to --ink-600, each a step of --ink-step
-     darker than the one above, hue and chroma held. The page speaks in the
-     odd rungs, 100, 300 and 500, and the post tree beside it, set back, in
-     the even ones between. Set by hand, they had
-     drifted into each other: the tree's quiet was 0.009 off the page's
-     faint. On a ladder no two are nearer than a step. Written out here for
-     where relative colour syntax is missing; worked out from --ink-100 in
-     the @supports block below. */
   --ink-step: 0.085;
   --ink-100: #ddd6c4;
   --ink-200: #c2bba9;
@@ -89,43 +30,19 @@
   --ink-500: #746d5d;
   --ink-600: #5b5546;
 
-  /* Monospace is the site's voice: nav, headings, code, the post index.
-     Long-form prose bodies use the serif stack instead — see .prose below. */
   --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas,
     "DejaVu Sans Mono", "Liberation Mono", monospace;
-  /* Code itself, inline and in blocks: Source Code Pro, the serif's and the
-     sans's own companion, self-hosted with them (see BaseHead). The voice
-     above is left to the OS; code sits in the prose, and an OS monospace
-     there could look a size up from it (DejaVu Sans Mono, wide and heavy, on
-     Linux), or a size down, depending on the reader's machine. */
   --font-code: "Source Code Pro", var(--font-mono);
-  /* tesbota's book serif: Iowan or Palatino where the OS has one. Source
-     Serif 4 is self-hosted and bundled (see BaseHead) for everywhere else, so
-     the trailing generic is only reached if the woff2 fails to load. */
   --font-prose: "Iowan Old Style", "Palatino Linotype", Palatino,
     "Source Serif 4", serif;
-  /* The post tree's face: Source Serif's sans companion, so the list and the
-     post beside it read as one family, self-hosted the same way. */
   --font-sans: "Source Sans 3", system-ui, sans-serif;
 
-  /* tesbota's type roles. Chrome is mono, set small and opened up a touch; a
-     label (a date, a count, the site name) is the same mono smaller still, in
-     capitals and tracked wide. */
   --type-body: 0.82rem;
   --type-label: 0.625rem;
   --track-body: 0.02em;
   --track-label: 0.12em;
   --track-brand: 0.26em;
 
-  /* The grounds, a ladder the other way: --ground-100 is the page, tesbota's
-     warm near-black, and each rung above it a step of --ground-step lighter,
-     at one small chroma all the way up. Finer than the ink's steps, because
-     grounds sit side by side and a little is enough to tell them apart.
-     What they were before they were a ladder, and where they landed: the
-     page 100, a card 200, the post tree 300 and its cards 400, a hairline
-     and the ground under code 500. Written out for where relative colour
-     syntax is missing, with each one's edge; worked out from --ground-100 in
-     the @supports block below. */
   --ground-step: 0.028;
   --ground-100: #100e0a;
   --ground-200: #161410;
@@ -140,32 +57,14 @@
   --edge-500: #4f4d48;
   --edge-600: #55534e;
 
-  /* The two inks that point, off the ladder because they are not the ink:
-     --ink-link, a slate blue that is the same on every post, for a link, and
-     --ink-accent, the accent's own (see the @supports block), for emphasis. */
   --ink-link: #7d93a6;
   --ink-accent: #f1a547;
-  /* The ink of what is not the page: a visualization, a name from the code.
-     Across the wheel from --ink-accent (see the @supports block), so it never
-     reads as part of the chrome; this is the default accent's. */
   --ink-viz: #9d8cf0;
 
-  /* Shared by the site header and a deck post's T3 mark, so the orange block is
-     the same size whichever layout you are in. */
   --header-height: 3.5rem;
 
-  /* The chrome: the frame round the whole page and the header across its top,
-     one surface between them. Any CSS image, so it can be a gradient; set
-     against the viewport rather than either box, so the two meet without a
-     seam whatever it is. --chrome-edge is its FLB, the same image a fifth of
-     the way to white, drawn as a 1px ring where the chrome meets the page.
-     Here it runs from the accent, its deepest, up to --accent-200 in its
-     middle, with a glow of --accent-300 over it that goes slowly round the page: see
-     --chrome-turn below. */
   --accent-200: #ffa200;
   --accent-300: oklch(0.86 0.15 88);
-  /* Where the glow is: on its orbit, or pulled over to the pointer
-     while the pointer is over the header (see Header.astro). */
   --chrome-orbit-x: calc(50% + cos(var(--chrome-turn)) * 40%);
   --chrome-orbit-y: calc(20% + sin(var(--chrome-turn)) * 30%);
   --chrome-glow-at:
@@ -174,34 +73,18 @@
   --chrome:
     radial-gradient(
       42vmax 28vmax at var(--chrome-glow-at),
-      /* Dimmed to under half as it goes over to the pointer, so following the
-         pointer is something felt rather than shown. */
       oklch(0.86 0.15 88 / calc(1 - 0.6 * var(--glow-pull))),
       oklch(0.86 0.15 88 / 0) 70%
     ),
     linear-gradient(var(--chrome-turn), var(--accent), var(--accent-200), var(--accent));
-  /* Where relative colour syntax is missing, the edge is the accent lifted,
-     worked out ahead of time and flat. */
   --chrome-edge: linear-gradient(#ffb028, #ffb028);
 
-  /* How wide the frame is. Full-viewport layouts have to subtract it from
-     100dvh — see .deck-page. --chrome-top is how far down the page starts,
-     under the header, for the ring to go round; a page with no header says 0. */
   --page-border: 4px;
-  /* The frame along the foot of the window: as wide as the rest, but none on
-     a narrow screen, where a phone's own rounded corners would sit oddly
-     against ours (see below). */
   --frame-bottom: var(--page-border);
   --chrome-top: var(--header-height);
-  /* How round the page's corners are where the chrome meets it: square,
-     unless a layout rounds them (see SplitPane). */
   --content-radius: 0px;
   padding: var(--page-border) var(--page-border) var(--frame-bottom);
-  /* A rem is 16px here whatever the browser's default text size is set to,
-     so the site is laid out the same everywhere; zooming still scales it. */
   font-size: 16px;
-  /* The chrome, and its grain over it (see Grain, below). Fixed set for
-     every layer, not only the last, so they all line up. */
   background:
     url('/assets/chrome-noise.png') var(--noise-x) var(--noise-y) / 128px 128px,
     url('/assets/chrome-dots.png') var(--dots-x) var(--dots-y) / 26px 26px,
@@ -214,30 +97,15 @@
 
 @supports (color: oklch(from white l c h)) {
   :root {
-    /* Every warm colour on the site, worked out from the accent, so that a
-       post can set its own and all the rest follow it (see `accent` in
-       content.config.ts). The accent is the chrome at its deepest, as given;
-       --accent-200, the middle of it, and --accent-300, the glow over it, are
-       stepped up from it. The colours written out above are what stays where this is
-       not understood. */
     --accent-200: oklch(from var(--accent) calc(l + 0.087) calc(c - 0.009) calc(h + var(--chrome-shift)));
     --accent-300: oklch(from var(--accent) calc(l + 0.16) calc(c - 0.031) calc(h + var(--chrome-shift) * 1.8));
-    /* --accent-200 at one lightness, whatever the accent's own, so
-       that a name or a stressed word reads alike on every post; its colourfulness
-       capped where a screen would run out of it at that lightness. */
     --ink-accent: oklch(from var(--accent-200) 0.78 min(c, 0.14) h);
-    /* --ink-accent turned half the wheel round: the same weight as text,
-       never the page's hue. Kept colourful even on a greyish accent, since
-       its whole job is to stand apart. See lib/vizHue for the rest of its
-       scale. */
     --ink-viz: oklch(from var(--ink-accent) l clamp(0.1, c, 0.14) calc(h + 180));
-    /* The ink ladder (see --ink-100). */
     --ink-200: oklch(from var(--ink-100) calc(l - var(--ink-step)) c h);
     --ink-300: oklch(from var(--ink-100) calc(l - 2 * var(--ink-step)) c h);
     --ink-400: oklch(from var(--ink-100) calc(l - 3 * var(--ink-step)) c h);
     --ink-500: oklch(from var(--ink-100) calc(l - 4 * var(--ink-step)) c h);
     --ink-600: oklch(from var(--ink-100) calc(l - 5 * var(--ink-step)) c h);
-    /* The ground ladder (see --ground-100), and each rung's edge. */
     --ground-200: oklch(from var(--ground-100) calc(l + var(--ground-step)) c h);
     --ground-300: oklch(from var(--ground-100) calc(l + 2 * var(--ground-step)) c h);
     --ground-400: oklch(from var(--ground-100) calc(l + 3 * var(--ground-step)) c h);
@@ -272,23 +140,12 @@
   }
 }
 
-/* The way the chrome's gradient points, turned once every 78 seconds.
-   Registered so that it can be animated at all: an unregistered custom
-   property is only a string, and jumps from one value to the next. One
-   property drives the chrome and its edge both, so the ring never falls out
-   of step with what it edges. Stepped ten times a second rather than every
-   frame, because a gradient cannot be moved by the compositor and every step
-   is a repaint; at that pace nobody sees the steps. */
 @property --chrome-turn {
   syntax: '<angle>';
   inherits: true;
   initial-value: 110deg;
 }
 
-/* The glow's pull toward the pointer, and where the pointer is, as shares of
-   the window. Registered for the same reason as the turn, so that a change
-   eases rather than jumps: the glow leans over to the pointer in its own
-   time and drifts back when it goes. */
 @property --glow-pull {
   syntax: '<number>';
   inherits: true;
@@ -308,11 +165,7 @@
 }
 
 :root {
-  /* The page is one screen tall and never itself scrolls, so it never
-     bounces past its end either and shows the chrome under it as it would. */
   overscroll-behavior: none;
-  /* All three stepped ten times a second, from the same moment, so they step
-     together and the chrome is painted again ten times a second, not thirty. */
   animation:
     chrome-turn 78s steps(780) infinite,
     grain-drift 1.6s steps(16) infinite,
@@ -323,18 +176,10 @@
     --pointer-y 0.15s ease-out;
 }
 
-/* Held still while nobody is there (see Header.astro): a page nobody is
-   looking at has no need to keep turning, and the machine under it can rest. */
 :root.is-idle {
   animation-play-state: paused;
 }
 
-/* And held still on a touch screen for good. A turn of the chrome is the
-   whole window painted again, blended through its grain, ten times a second;
-   measured on a phone that was a sixth of the page's time and a further
-   hundred and fifty milliseconds of the compositor's and the GPU's every
-   second, for as long as a finger kept it awake, which while swiping
-   through a deck is always. */
 @media (pointer: coarse) {
   :root {
     animation: none;
@@ -350,27 +195,6 @@
   }
 }
 
-/* Grain: a fine grid of dots over the chrome, and over that a noise felt more
-   than seen, both blended into it rather than laid on top, so each dot takes
-   its colour from what is under it and the glow going round lights them up as
-   it passes. Two tiles in the chrome's own background (see :root), drawn four
-   times over so they are sharp on any screen.
-
-   They were layers once, the dots turned 17° on a sheet cut three times the
-   size of the window so that, turned, it still covered it. On a phone those
-   sheets took the best part of a hundred megabytes to draw, and through a
-   page change the phone would run short and leave bands of the page out for
-   a frame. As background they cost nothing to keep. The turn is in the tile:
-   16.7°, three in ten, which is the nearest to 17 that repeats in a tile of
-   any size, here 26px with 109 dots in it.
-
-   The dots creep along their own grid by one dot in 1.6 seconds, and the
-   noise the other way, up and to the left, two tiles across for one up in
-   four minutes; both too fine to see go. Registered so they can be animated,
-   and kept to the root, where nothing reads them. */
-/* A post can ask for more of the noise or none (`chromeGrain`): the same
-   tile blended in again over itself, which is as strong again. A layer's
-   strength cannot be set by itself, so it goes up in whole tiles. */
 :root[data-grain='0'] {
   background:
     url('/assets/chrome-dots.png') var(--dots-x) var(--dots-y) / 26px 26px,
@@ -419,7 +243,6 @@
   initial-value: 0px;
 }
 
-/* One step of the grid, (10, 3) at its pitch of 26/√109. */
 @keyframes grain-drift {
   to {
     --dots-x: 2.3853px;
@@ -445,9 +268,6 @@ body {
   margin: 0;
   padding: 0;
   text-align: left;
-  /* No ground of its own: the chrome is painted behind everything and its
-     grain over that, and the page's ground is on the content, below the
-     header (see SplitPane), so the chrome shows wherever the content is not. */
   background: none;
 
   word-wrap: break-word;
@@ -463,17 +283,10 @@ body {
   max-width: 100vw;
   box-sizing: border-box;
 }
-/* The page reaches the foot of the window however little is on it. */
 body {
   position: relative;
   min-height: calc(100dvh - var(--page-border) - var(--frame-bottom));
 
-  /* The chrome turns ten times a second, and the properties it turns are
-     set on the root, from where every element on the page would inherit
-     them and have its style worked out again on every step. Nothing in the
-     page reads them: the chrome is the root's background and its ring is
-     the root's (below). So the page is given values of its own that never
-     change, and the steps go no further than here. */
   --chrome-turn: 0deg;
   --glow-pull: 0;
   --pointer-x: 50%;
@@ -485,28 +298,16 @@ body {
   --chrome-edge: initial;
 }
 
-/* The chrome's FLB: a 1px ring of --chrome-edge just outside the page, below
-   the header and inside the frame, where the chrome meets what it frames. A
-   ring rather than a border, because a border takes a colour and not an
-   image: the edge is painted over the whole box and masked away everywhere
-   but its border. Fixed like the chrome, so a gradient's edge lines up with
-   the gradient it edges. Over the page, and never in the way of it.
-
-   Drawn from the root, where the chrome turns, rather than the body, which
-   keeps the turning out (see body): in by the frame on every side, and
-   down by the header as well at the top. */
 :root {
   position: relative;
 }
 :root::after {
   content: '';
   position: absolute;
-  /* Never out past the page, where there is no frame for it to sit in. */
   inset: calc(var(--page-border) + var(--chrome-top) - 1px) max(calc(var(--page-border) - 1px), 0px)
     max(calc(var(--frame-bottom) - 1px), 0px);
   z-index: 10;
   border: 1px solid transparent;
-  /* Round when the page is, a pixel more so as to sit just outside it. */
   border-radius: calc(var(--content-radius) + 1px);
   background: var(--chrome-edge);
   background-attachment: fixed;
@@ -518,25 +319,12 @@ body {
   pointer-events: none;
 }
 
-/* The page's rounded corners, which are the chrome's: the page itself is
-   square, and the chrome is laid over its corners outside the curve, from
-   the root like the ring and fixed like it, so the two meet without a seam.
-
-   The page was rounded once, as a box with its corners cut, and a phone
-   (Chrome on a Pixel, through a page change) would sometimes leave a rounded
-   box with a picture in its ground out of the frame altogether: the chrome
-   showed across the whole screen for a few frames. A square page never was;
-   so it is square, and only looks otherwise.
-
-   One quarter of a circle cut out of a square of chrome at each corner, the
-   foot's two only where the page has a frame along the foot. */
 :root::before {
   --r: var(--content-radius);
   --foot: var(--content-radius);
   content: '';
   position: absolute;
   inset: calc(var(--page-border) + var(--chrome-top)) var(--page-border) var(--frame-bottom);
-  /* Under the ring, which follows the curve just outside it. */
   z-index: 10;
   background: var(--chrome);
   background-attachment: fixed;
@@ -552,10 +340,6 @@ body {
   pointer-events: none;
 }
 
-/* On a narrow screen the page runs off the foot of the window, square there,
-   with no frame or ring along the bottom: a phone's own rounded corners do
-   that part of the framing, and two lots of rounding one inside the other
-   look wrong. */
 @media (max-width: 1099px) {
   :root {
     --frame-bottom: 0px;
@@ -570,8 +354,6 @@ body {
   }
 }
 
-/* tesbota's scrollbars: thin, a hairline thumb on no track that brightens
-   while the pointer is over whatever scrolls. */
 :root { color-scheme: dark; }
 * { scrollbar-width: thin; scrollbar-color: var(--ground-500) transparent; }
 *:hover { scrollbar-color: var(--ink-500) transparent; }
@@ -595,14 +377,10 @@ main {
     padding: 0.5em 0;
   }
 
-  /* The reading column inset from the edges of the screen as a whole, so
-     that everything in it, a picture or a sum as much as a paragraph, lines
-     up with everything else. */
   .prose:not(.deck-prose) {
     padding-inline: 1rem;
   }
 
-  /* A deck card's own words, inset one by one as they were. */
   .deck-prose p,
   .deck-prose ul,
   .deck-prose ol,
@@ -717,14 +495,6 @@ img {
   border: 1px solid var(--edge-100);
   box-sizing: border-box;
 }
-/* Code, inline and in blocks, has the chrome's grain in it (see Grain,
-   below), set back: its own tiles, drawn fainter (see
-   scripts/chrome-textures.mjs) and laid over its ground as they are, because
-   a blend over a ground this dark has nothing to work with. Images only, so a
-   block keeps the ground its highlighting theme gives it inline. The edge is
-   the FLB laid over rather than worked out, because what it edges is not one
-   colour; the background runs under the border, so the edge is the grain
-   itself a fifth of the way to white. */
 code,
 pre {
   font-family: var(--font-code);
@@ -742,20 +512,12 @@ code {
   overflow-wrap: break-word;
 }
 pre {
-  /* The side panel's paint exactly (see .split-list in SplitPane): its
-     grain and its dots in place of code's own, over its ground, which goes
-     over the theme's, written inline on the block. The panel's dots are a
-     layer of their own, turned 17°; a background cannot turn, so here they
-     lie square, and square they cover a little more, so they are a little
-     fainter: measured, that comes to the same colour. */
   background-image:
     radial-gradient(circle, rgb(255 255 255 / 0.05) 0.4px, transparent 0.7px),
     url('/assets/grain-side.png');
   background-size: 2.5px 2.5px, 128px 128px;
   image-rendering: pixelated;
   background-color: var(--ground-300) !important;
-  /* A well, edged in the groove rather than the FLB: cut all round, with
-     its light edge just inside. */
   border: 1px solid var(--groove-cut);
   box-shadow: inset 0 0 0 1px var(--groove-edge);
   padding: 1.5em;
@@ -778,10 +540,6 @@ blockquote {
   }
 }
 
-/* The pane everything in a visualization that is not the picture sits on:
-   readouts, legends, plates. A wash of the ground it is over rather than a
-   colour of its own, with a rim of light inside its edge and a shadow under
-   it. The two custom properties are set per deck ground — see DeckPost. */
 .glass {
   background: var(--viz-glass, rgb(255 255 255 / 0.06));
   box-shadow:
@@ -810,32 +568,12 @@ em {
   height: 1px;
   width: 1px;
   overflow: hidden;
-  /* IE6, IE7 - a 0 height clip, off to the bottom right of the visible 1px box */
   clip: rect(1px 1px 1px 1px);
-  /* maybe deprecated but we need to support legacy browsers */
   clip: rect(1px, 1px, 1px, 1px);
-  /* modern browsers, clip-path works inwards from each corner */
   clip-path: inset(50%);
-  /* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
   white-space: nowrap;
 }
 
-/* ==========================================================================
-   Long-form prose
-   --------------------------------------------------------------------------
-   Body copy switches to a serif for readability; everything that carries the
-   site's terminal character — headings and their ## markers, code, the date —
-   stays monospace. Everything shares one ~70 character column; on wide screens
-   assets (code, images, tables, embeds) may grow past it — see the bottom of
-   this file.
-   ========================================================================== */
-
-/* One column for everything — prose, code blocks, images, embedded components.
-   37rem lands at roughly 70 characters per line for this face.
-   Deliberately not in `ch`: that unit is the width of the "0" glyph, which is
-   far wider than the average letter in running text, so a `68ch` cap actually
-   permits ~89 characters. It is set here rather than per-element so nothing
-   can stick out past the text, and centred because `main` is wider. */
 .prose {
   font-family: var(--font-prose);
   font-size: 1.125rem;
@@ -845,19 +583,15 @@ em {
   max-width: 37rem;
   margin-inline: auto;
 }
-/* A deck card's words a tenth smaller than a post's, everything in them
-   with them (their headings are sized in em): a card shares the screen with
-   its picture. */
 .prose.deck-prose {
   font-size: calc(1.125rem * 0.9);
 }
 
 .prose p {
   margin: 0 0 1.3em;
-  text-wrap: pretty; /* avoids one-word last lines */
+  text-wrap: pretty;
 }
 
-/* Headings keep the monospace ## voice. */
 .prose h1,
 .prose h2,
 .prose h3,
@@ -881,7 +615,6 @@ em {
   font-size: 1.05em;
 }
 
-/* The #-markers are decoration, so they sit behind the heading text. */
 .prose h2::before,
 .prose h3::before,
 .prose h4::before,
@@ -889,7 +622,6 @@ em {
   color: var(--ink-500);
 }
 
-/* Space above a heading, proportional to its rank. */
 .prose * + h2 {
   margin: 3.5rem 0 1rem;
 }
@@ -921,8 +653,6 @@ em {
   padding-left: 1.25em;
 }
 
-/* `pre > code { all: unset }` drops the font, which would otherwise inherit
-   the sans from .prose — anchor both back to monospace explicitly. */
 .prose pre,
 .prose pre > code {
   font-family: var(--font-code);
@@ -934,14 +664,11 @@ em {
   margin: 1.6em 0;
 }
 
-/* Monospace runs optically larger than sans at the same size, so inline code
-   is stepped down to sit on the same visual line as its surrounding text. */
 .prose :not(pre) > code {
   font-family: var(--font-code);
   font-size: 0.85em;
   white-space: normal;
   overflow-wrap: break-word;
-  /* A span that wraps gets a closed box on each line, not one box sliced open. */
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -951,7 +678,6 @@ em {
   text-decoration-thickness: 1px;
 }
 
-/* The post's own dateline belongs to the site chrome, not the prose. */
 :is(.prose .title, .prose.title) .date {
   font-family: var(--font-mono);
   font-size: var(--type-label);
@@ -965,22 +691,16 @@ em {
   margin: 1.6em 0;
 }
 
-/* Nothing embedded runs wider than the column. A video player, pasted in
-   with its fixed width and height, keeps the video's shape as it narrows;
-   anything else keeps the height it was given. */
 .prose iframe {
   max-width: 100%;
 }
 .prose iframe[src*='youtube.com/embed'] {
   display: block;
-  /* YouTube's own size, for one pasted in without a width. */
   width: 560px;
   height: auto;
   aspect-ratio: 16 / 9;
 }
 
-/* After the rules above, which would otherwise win on a phone: the post's
-   type a size down, and a deck card's lists indented as they were. */
 @media (max-width: 720px) {
   .prose {
     font-size: 1rem;
@@ -994,59 +714,21 @@ em {
   }
 }
 
-/* Assets — code blocks, images, tables, embeds.
-   On wide screens these break out of the reading column, up to 1.5x its width,
-   so wide content fits instead of being squeezed into the prose measure. They
-   stay centred on the pane rather than flush left with the text.
-
-   Only direct children of .prose: an asset nested inside a Question box has to
-   stay within that box's overflow:hidden border. Markdown wraps a bare image in
-   a paragraph, hence the :has() selectors.
-
-   Astro islands are deliberately absent from this list. Astro gives them
-   `display: contents`, and overriding that makes the framework component
-   inside measure the wrong container and blow out the page width. Islands
-   size themselves; leave them alone.
-
-   `width: max-content` shrinks each asset to its own content, so narrow ones
-   don't stretch. Centring uses margin-left:50% + translateX(-50%) rather than
-   auto margins, which collapse to 0 once an element is wider than its
-   containing block. Measured in cqw, against the pane the post sits in
-   (.split-post is its container), so a post beside the list stays inside
-   its half. Outside a container cqw is the viewport, so anything else
-   that takes these rules should become one too. */
 @media (min-width: 1100px) {
-  /* .deck-prose is a card's own column, not the page column — the breakout
-     below is measured against the viewport and would escape the card. */
   .prose:not(.deck-prose) > pre,
   .prose:not(.deck-prose) > figure,
   .prose:not(.deck-prose) > table,
   .prose:not(.deck-prose) > p:has(> img),
   .prose:not(.deck-prose) > p:has(> video) {
     display: block;
-    /* border-box so the floor and cap below describe the visible box. `pre`
-       carries 1.5em of padding, which would otherwise hang outside the text
-       column and break the shared left edge. */
     box-sizing: border-box;
     width: max-content;
-    /* Never narrower than the text column — a short snippet shrinking to its
-       own content leaves the column looking ragged. */
     min-width: 100%;
     max-width: min(55.5rem, 100cqw);
     margin-left: 50%;
     transform: translateX(-50%);
   }
 }
-
-/* ==========================================================================
-   Deck posts
-   --------------------------------------------------------------------------
-   The deck format is aimed at readers who are not programmers, so it drops the
-   two things that mark the rest of the site as a dev blog: monospace headings
-   and their ## markers. Body copy is already the prose serif; here the headings
-   join it. Must come after the .prose rules above — same specificity, so source
-   order decides.
-   ========================================================================== */
 
 .deck-prose h1,
 .deck-prose h2,
@@ -1060,7 +742,6 @@ em {
   color: var(--ink-100);
 }
 
-/* No "##" / "###" decorations. */
 .deck-prose h1::before,
 .deck-prose h2::before,
 .deck-prose h3::before,
@@ -1079,43 +760,17 @@ em {
   font-size: 1.2em;
 }
 
-/* ==========================================================================
-   Visualization controls
-   --------------------------------------------------------------------------
-   Every draggable thing in the Colour series is a real <input type="range">,
-   so that keyboards, screen readers and touch all work without any of it being
-   reimplemented on pointer events. What each viz then wants it to *look* like
-   differs — a bar filled to the knob, a channel slider with a gradient in its
-   track, or nothing at all — but the anatomy never does, and four components
-   had grown four copies of the same reset and the same pair of vendor
-   pseudo-element rules.
-
-   So the anatomy lives here and the appearance is a handful of custom
-   properties the component sets on itself. Unscoped on purpose: Astro's scoped
-   styles cannot reach a class shared by four components, and vendor
-   pseudo-elements cannot be written generically any other way.
-
-   Every pseudo-element gets a rule of its own, always: a browser that does not
-   recognise one selector throws out the whole rule it appears in, so grouping
-   -webkit- and -moz- together silently loses both.
-   ========================================================================== */
-
 .viz-range {
-  /* The track, and how much of it reads as filled. A gradient with a hard stop
-     rather than a second element: the fill has to be the track. */
   --range-track: 0.4rem;
   --range-fill: transparent;
   --range-rest: rgb(255 255 255 / 0.16);
-  --range-at: 0; /* 0 to 1, set by the component's script */
+  --range-at: 0;
   --range-radius: var(--radius-small);
-  /* The thumb. */
   --range-thumb-w: 0.55rem;
   --range-thumb-h: 1.1rem;
   --range-thumb-ink: currentColor;
   --range-thumb-radius: var(--radius-small);
   --range-thumb-ring: 0 0;
-  /* Centred on the track by default. A control whose thumb spans the whole
-     bar rather than sitting inside it sets this to zero. */
   --range-thumb-offset: calc((var(--range-track) - var(--range-thumb-h)) / 2);
 
   appearance: none;
@@ -1123,8 +778,6 @@ em {
   margin: 0;
   padding: 0;
   background: transparent;
-  /* A horizontal drag is the deck's swipe gesture; on a control it belongs to
-     the control, which also needs `data-no-swipe` on the element itself. */
   touch-action: none;
 }
 
@@ -1175,11 +828,6 @@ em {
   border-radius: var(--radius-small);
 }
 
-/* The other kind: the control is drawn elsewhere — on a canvas, or as a mark
-   that follows the value — and the input is here only so the thing can be
-   worked by keyboard and finger. A hairline thumb rather than none at all,
-   because a range insets its thumb by half its width at either end, and at one
-   pixel that inset stays under the mark the whole way across. */
 .viz-range.is-silent {
   --range-fill: transparent;
   --range-rest: transparent;
@@ -1187,23 +835,6 @@ em {
   --range-thumb-h: 100%;
   --range-thumb-ink: transparent;
 }
-
-/* ==========================================================================
-   View transitions
-   --------------------------------------------------------------------------
-   A plain cross-fade between pages. Astro's client router swaps one page
-   into the next inside the document and runs the transition itself (see
-   BaseHead and lib/page.ts); the rule below covers the few pages that leave
-   it out and so still navigate the ordinary way.
-
-   The header and, on a wide screen, the post tree are the editor around
-   whatever is open, and are kept from one page to the next rather than drawn
-   again; cross-fading them with the rest made the whole screen flicker. So
-   they are named, and their groups swap at once instead of fading. Only
-   where both pages have them: the deck's T3 square is not the header, and
-   pairing the two once morphed one into the other, which was far more motion
-   than a page change warrants.
-   ========================================================================== */
 
 @view-transition {
   navigation: auto;
@@ -1221,8 +852,6 @@ em {
   animation: none;
 }
 
-/* The tree has no ground of its own, so an old one would show through the
-   new wherever the new is clear. Nothing is gained by keeping either. */
 ::view-transition-old(site-header),
 ::view-transition-old(tree) {
   display: none;

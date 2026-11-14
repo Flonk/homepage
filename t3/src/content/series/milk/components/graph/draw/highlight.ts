@@ -1,20 +1,13 @@
 import type { Node, Arrow } from '../client/base';
 import type { Drawing, Highlight } from './types';
 
-/* Picking out a product: pointing at it, or having selected it, lights
-   every arrow it is made along and everything made from it. A selected
-   one stays so until let go of or another is selected. */
 export const makeHighlight = (G: Drawing): Highlight => {
-	// Looks different now: painted again, what is lit drawn over the picture plain (see frames.ts).
 	const changed = () => G.frames.requestPaint();
 	const highlight: Highlight = {
 		selected: null,
 		selectedStep: null,
 		inkedStep: null,
 		litArrows: new Set(),
-		/* Its own arrows, and on through any branch point at their far end,
-		   which is no product of its own: pasteurised milk lights soured milk
-		   and yoghurt past the point where "ferment" splits. */
 		lightArrowsOf: (n) => {
 			const lit = new Set<Arrow>();
 			const follow = (from: Node, outward: boolean) => {
@@ -25,7 +18,6 @@ export const makeHighlight = (G: Drawing): Highlight => {
 					if (next.hub) follow(next, outward);
 				}
 			};
-			// A branch point, a split's step, has no arrow of its own: every one through it.
 			const through = (a: Arrow) => {
 				for (let p = G.layout.parent.get(a.target); p && p !== a.source; p = G.layout.parent.get(p)) if (p === n) return true;
 				return false;

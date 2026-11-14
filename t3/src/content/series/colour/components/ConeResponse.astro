@@ -1,75 +1,13 @@
 ---
-/**
- * The three cone response curves, drawn against wavelength.
- *
- * This is the picture the whole of trichromacy rests on: three overlapping
- * humps, and the fact that a wavelength arriving at the eye is reduced, right
- * there, to exactly three numbers. Everything downstream — every colour space,
- * every screen, every argument about what pink is — is working with what
- * survives that.
- *
- * The curves are measurements rather than a model; see lib/cones.ts for where
- * they come from. The mark is the reader's: it can be dragged along the axis,
- * and it says what each cone makes of the light it is standing on.
- */
 interface Props {
-	/** Where the mark rests, in nanometres. */
 	wavelength?: number;
-	/**
-	 * Walk the mark back and forth between these two wavelengths instead of
-	 * holding one, at a constant rate. Low first.
-	 */
 	sweep?: [number, number];
-	/** How long one round trip of that walk takes, in seconds. */
 	sweepSeconds?: number;
-	/** Let the reader take the mark and put it where they like. */
 	drag?: boolean;
-	/** Seconds a reader's pick is held before the walk takes over again. */
 	idleResume?: number;
-	/**
-	 * Whose eye this is. Anything but "normal" takes the missing cone's curve
-	 * off the graph and its reading off the tally, and remaps the rainbow, the
-	 * disc and the swatch to what is left — all three, because a rainbow that
-	 * still had colours the missing cone was needed to tell apart would be
-	 * showing something the graph beneath it says cannot be seen.
-	 *
-	 * "filtered" is the odd one out: a pair of eyes behind a short-pass and a
-	 * long-pass filter, which splits L in two and hands the brain a fourth
-	 * reading. The rainbow is left alone there, because what such a pair would
-	 * see is not something this strip can show — see lib/cones.ts for what the
-	 * arrangement does and does not amount to.
-	 */
 	vision?: 'normal' | 'deuteranopia' | 'protanopia' | 'mirrored' | 'filtered';
-	/**
-	 * Wavelengths to keep marked, whatever the moving mark is doing. For a card
-	 * arguing about particular lights — two of them arriving together, say —
-	 * rather than about the shape of the curves in general. They are read off,
-	 * not taken hold of: nothing here moves them.
-	 *
-	 * Give one a weight and it is drawn as a bar of that height instead of a
-	 * hairline, so a card can show how much of each light there is and not only
-	 * where it is. Heights are relative to the tallest bar the card ever puts
-	 * up, so nothing is silently rescaled underneath the reader.
-	 */
 	marks?: (number | { nm: number; weight: number })[];
-	/**
-	 * Hand the reader the line of mixtures of the marks that all look exactly
-	 * alike, instead of the wavelength axis. The bars rise and fall, one goes
-	 * out altogether and another takes its place, and the disc and the three
-	 * readings do not stir — which is metamerism, and is the whole point of
-	 * such a card. Needs one more weighted mark than there are cones.
-	 */
 	metamer?: boolean;
-	/**
-	 * The reader's own mark — the one that walks the band and can be taken hold
-	 * of. Turn it off for a card that is about particular wavelengths rather
-	 * than about any one you like: the disc and the tally then report on the
-	 * marks instead, added together, which is the question such a card is
-	 * asking. With neither a probe nor any marks there is nothing left to
-	 * report, and the head goes.
-	 *
-	 * Not to be confused with `marks`, which are the card's and do not move.
-	 */
 	probe?: boolean;
 }
 
@@ -88,9 +26,6 @@ const {
 	probe = true,
 } = Astro.props;
 
-/* "460:0.53" for a weighted mark, plain "650" for a hairline one. The same
-   string a card can send through vizProps, so the authored value and a
-   card's override go down one road. */
 const markList = marks
 	?.map((m) => (typeof m === 'number' ? String(m) : `${m.nm}:${m.weight}`))
 	.join(' ');
@@ -111,30 +46,10 @@ const markList = marks
 >
 	<canvas data-canvas></canvas>
 
-	{/* The wavelength axis: the rainbow strip the mark stands on. A VizTrack
-	    like every other bar in the series, so it carries the same rule around it
-	    — see --track-edge — but with no thumbs of its own. The marks on it are
-	    the picture's: swatches of the light at each wavelength, drawn with the
-	    curves on the canvas above, which is where they have to be to line up
-	    with the dots they answer to. Behind the canvas for that reason, and the
-	    canvas passes the pointer through to the range that runs the whole
-	    plot. */}
 	<VizTrack class="strip" thumbs={1} fill={false} drag={false} labels={['Wavelength']} />
 
-	{/* The line of look-alike mixtures, when a card is walking one. Filled up to
-	    where the walk has reached, because what it is reporting is how far along
-	    that line we are — see VizTrack. */}
 	<VizTrack class="walk" thumbs={1} drag={false} labels={['Mixture']} hidden />
 
-	{/* The light on the left, and on the right the only three numbers that
-	    survive it reaching the eye. Short wavelengths first, so the order
-	    matches the axis underneath. A list, so the three read in that order to
-	    a screen reader too.
-
-	    The filtered eye gets a second disc on the far side, because there the
-	    two eyes are not being shown the same thing: one goes dark where the
-	    other still has light, and a single swatch could only be a lie about one
-	    of them. */}
 	<div class="head">
 		<figure class="swatch">
 			<div class="swatch-disc" data-swatch></div>
@@ -153,8 +68,6 @@ const markList = marks
 				<dt>L</dt>
 				<dd><span class="tally-bar"><i data-bar="l"></i></span><b data-val="l">0.00</b></dd>
 			</div>
-			{/* The far half of a split L. Nothing but the filtered eye has it, and
-			    on every other card it is faded out along with its row. */}
 			<div class="tally-row" data-cone="l2">
 				<dt>L'</dt>
 				<dd><span class="tally-bar"><i data-bar="l2"></i></span><b data-val="l2">0.00</b></dd>
@@ -166,8 +79,6 @@ const markList = marks
 		</figure>
 	</div>
 
-	{/* The deck reads a horizontal drag as a swipe to the next card, which is
-	    the gesture this wants for itself. */}
 	<input
 		class="pick viz-range is-silent"
 		data-no-swipe
@@ -204,8 +115,6 @@ const markList = marks
 		height: 100%;
 		position: relative;
 		z-index: 1;
-		/* Everything here is worked through the range below; letting the canvas
-		   take presses would only mean taking them away from it. */
 		pointer-events: none;
 	}
 
@@ -224,7 +133,6 @@ const markList = marks
 		display: none;
 	}
 
-	/* Laid out from the plot's own geometry, which only the script knows. */
 	.strip {
 		position: absolute;
 		left: var(--plot-left, 0px);
@@ -235,10 +143,6 @@ const markList = marks
 		--track-radius: 2px;
 	}
 
-	/* The top half of the pane. The graph has the bottom half, and the two do
-	   not overlap, so neither has to be laid out around the other. */
-	/* Nothing above the graph reports on anything once the reader's mark is
-	   gone, so it goes too. */
 	.cones[data-head='false'] .head {
 		display: none;
 	}
@@ -261,7 +165,6 @@ const markList = marks
 		gap: 0.4rem;
 	}
 
-	/* One eye's worth only makes sense when there are two of them. */
 	.swatch[data-far],
 	.swatch-cap {
 		display: none;
@@ -283,15 +186,6 @@ const markList = marks
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* The light itself. A ring, because towards the ends of the band the colour
-	   goes very dark and a disc with no edge would simply vanish. */
-	/* The rule is the disc's own colour lifted a fifth of the way to white, the
-	   same edge the bars carry — see lighten in lib/oklch. A real border rather
-	   than the bars' two-layer trick, because what it has to hold here is one
-	   flat colour, and a border can hold that; the fake one exists only because
-	   a border cannot hold a gradient. Inside the box, so a swatch is the size
-	   it was given whether or not the light it is showing has an edge worth
-	   drawing. */
 	.swatch-disc {
 		box-sizing: border-box;
 		width: clamp(3rem, 26cqh, 7.5rem);
@@ -318,16 +212,12 @@ const markList = marks
 		gap: 0.45rem;
 	}
 
-	/* The primed name is two characters in a column two wide, and tracking
-	   tips it over; it broke in two before the prime. */
 	.tally dt {
 		white-space: nowrap;
 		width: 1ch;
 		font-weight: 700;
 	}
 
-	/* All four together, so the one card with a primed name on it keeps its
-	   column and the other ten are left exactly as they were. */
 	.cones[data-vision='filtered'] .tally dt {
 		width: 2ch;
 	}
@@ -339,7 +229,6 @@ const markList = marks
 		gap: 0.45rem;
 	}
 
-	/* A bar each, so the three can be compared at a glance rather than read. */
 	.tally-bar {
 		display: block;
 		width: clamp(4rem, 14cqw, 9rem);
@@ -354,11 +243,6 @@ const markList = marks
 		height: 100%;
 		width: 0;
 		border-radius: var(--radius-small);
-		/* An FLB, the same as every other edge here: the bar's own colour a
-		   fifth of the way to white. It reads on the end of the fill, which is
-		   the part a reader is looking at, and it is what tells a short bar
-		   from an empty track. Inside the box, so a bar's length is its
-		   reading and not its reading plus two pixels. */
 		box-sizing: border-box;
 		border: 1px solid transparent;
 	}
@@ -371,9 +255,6 @@ const markList = marks
 		}
 	}
 
-	/* The letter takes the cone's colour as ink; the bar takes it as fill.
-	   Setting both on both painted each letter out in a block of its own
-	   colour. */
 	.tally-row[data-cone='l'] dt {
 		color: var(--l);
 	}
@@ -410,9 +291,6 @@ const markList = marks
 		--cone-ink: var(--l2);
 	}
 
-	/* Faded rather than removed. The bars that remain do not move, so the two
-	   cards can be read against each other, and the gap is the point being
-	   made. */
 	.tally-row {
 		transition: opacity 0.5s ease;
 	}
@@ -422,10 +300,6 @@ const markList = marks
 		opacity: 0;
 	}
 
-	/* The other way round, and taken out of the flow rather than faded: a
-	   missing cone leaves a gap worth seeing, but a reading no ordinary eye has
-	   would only push the three that every card does show off centre. It fades
-	   in on arrival, since it cannot fade in from nothing. */
 	.tally-row[data-cone='l2'] {
 		display: none;
 	}
@@ -447,9 +321,6 @@ const markList = marks
 		}
 	}
 
-	/* On one line whatever the font's tracking does to four characters: at
-	   phone sizes the reading broke after its second digit, and the doubled
-	   rows pushed the filtered eye's fourth one out of the top of the pane. */
 	.tally b {
 		flex: none;
 		white-space: nowrap;
@@ -458,13 +329,6 @@ const markList = marks
 		color: var(--ink-dim);
 	}
 
-	/* Above the tally rather than down in the corner, which is where the
-	   wavelength axis and its numbers are. */
-	/* Laid over the plot, so the mark can be taken anywhere along it. Its own
-	   thumb is a transparent hairline; what the reader sees is drawn on the
-	   canvas. */
-	/* The mark on the graph is the control; this is the range under it that
-	   makes it workable. See .viz-range.is-silent in global.css. */
 	.pick {
 		display: none;
 		position: absolute;
@@ -481,8 +345,6 @@ const markList = marks
 		cursor: grabbing;
 	}
 
-	/* Set into the plot rather than drawn around it, so the ring does not land
-	   on the pane's own edge. */
 	.pick:focus-visible {
 		outline-offset: -4px;
 		border-radius: var(--radius-medium);
@@ -515,49 +377,26 @@ const markList = marks
 		mirroredStandIn,
 	} from '../../../../lib/cones';
 
-	/* The plot runs the length of the measured range. Not the visible band:
-	   where the curves give out is itself the answer to where the visible band
-	   comes from, and cropping to one would be assuming the other. */
 	const LO_NM = CONE_FIRST_NM;
 	const HI_NM = CONE_LAST_NM;
 
-	/* Room around the plot: the top half of the pane for the light and what
-	   the cones make of it, the rainbow strip and its numbers underneath, and a
-	   little air above the curves so a peak at 1 is not drawn against the head.
-
-	   No room at the left for a scale. Every one of these curves is normalised
-	   to its own peak, so the height axis has no unit to label — what it is
-	   worth reading off is the shape, and where one curve crosses another. */
 	const PAD = { top: 14, right: 18, bottom: 50, left: 18 };
-	/* And a limit on how wide it is allowed to get. Given a whole wide display
-	   the curves flatten out into three long ridges and the shape stops being
-	   readable — which is the one thing this graph is for. Past this the plot
-	   is centred and the pane keeps the rest. 46rem, the same as the metamer
-	   plot in post 4, so the two read at the same scale. */
 	const MAX_PLOT_W = 736;
-	const HEAD_FRAC = 0.5; // of the pane, given over to the swatch and the tally
-	const NO_HEAD_FRAC = 0.1; // and what is left above the curves without them
-	const STRIP_H = 20; // the rainbow along the wavelength axis
+	const HEAD_FRAC = 0.5;
+	const NO_HEAD_FRAC = 0.1;
+	const STRIP_H = 20;
 	const STRIP_GAP = 7;
-	const SLIDER_ROOM = 34; // and below the numbers, when there is a line to walk
+	const SLIDER_ROOM = 34;
 
-	/* In the order they are shown, shortest wavelength first, which is the
-	   order they sit in along the axis. `at` is where each one is in the triple
-	   coneResponse hands back, which is the order the published table uses. */
 	const CONES = [
 		{ key: 's', name: 'S', at: 2, css: '#6fa8ff' },
 		{ key: 'm', name: 'M', at: 1, css: '#64d98a' },
 		{ key: 'l', name: 'L', at: 0, css: '#ff6b6b' },
-		/* Only on the filtered eye, and drawn last so it lies over L where the
-		   two overlap. Amber rather than another red: the two long-wavelength
-		   readings are the whole point of that card and have to be tellable
-		   apart at a glance. */
 		{ key: 'l2', name: "L'", at: 3, css: '#ffb020' },
 	] as const;
 
 	const RANGE_STEPS = 1000;
 
-	/** Which cone each kind of dichromacy is short of. */
 	const MISSING: Record<string, string | null> = {
 		normal: null,
 		deuteranopia: 'm',
@@ -566,15 +405,12 @@ const markList = marks
 		filtered: null,
 	};
 
-	/** A hypothetical eye, rather than one missing a cone: L moved, not lost. */
 	type Eyes = Vision | 'mirrored' | 'filtered';
 	const readVision = (v: unknown): Eyes =>
 		v === 'deuteranopia' || v === 'protanopia' || v === 'mirrored' || v === 'filtered'
 			? v
 			: 'normal';
 
-	/* The second L exists on one eye and no other; every other curve exists
-	   unless that eye is short of it. */
 	const present = (key: string, eye: Eyes) =>
 		key === 'l2' ? eye === 'filtered' : MISSING[eye] !== key;
 
@@ -597,8 +433,6 @@ const markList = marks
 		const stripEl = root.querySelector<TrackEl>('.strip')!;
 		const walkEl = root.querySelector<TrackEl>('.walk')!;
 		const swatchEl = root.querySelector<HTMLElement>('[data-swatch]')!;
-		/* A disc and its rule together: the rule is the colour it is showing,
-		   lifted, and nothing else should be setting one without the other. */
 		const paintDisc = (el: HTMLElement, css: string) => {
 			el.style.background = css;
 			const rgb = css.match(/\d+/g)?.map(Number);
@@ -621,7 +455,6 @@ const markList = marks
 
 		const clampNm = (nm: number) => Math.min(HI_NM, Math.max(LO_NM, nm));
 
-		/** A pair of wavelengths, low first, or null for anything else. */
 		const parseSweep = (v: unknown): [number, number] | null => {
 			const raw = typeof v === 'string' ? v.split(/[\s,]+/) : Array.isArray(v) ? v : null;
 			if (!raw || raw.length !== 2) return null;
@@ -634,10 +467,6 @@ const markList = marks
 		const AUTHORED_SWEEP = parseSweep(root.dataset.sweep);
 		const AUTHORED_DRAG = root.dataset.drag !== 'false';
 		const AUTHORED_VISION = readVision(root.dataset.vision);
-		/* A mark is a wavelength, and optionally how much of it there is. Written
-		   "460:0.53" in the attribute, or as {nm, weight} when a card sends one
-		   through vizProps; a bare number is a mark with no amount attached, which
-		   is drawn as a hairline rather than a bar. */
 		type Mark = { nm: number; weight: number | null };
 		const readMark = (v: unknown): Mark | null => {
 			if (typeof v === 'object' && v !== null) {
@@ -669,43 +498,20 @@ const markList = marks
 		let canDrag = AUTHORED_DRAG;
 		let marks = AUTHORED_MARKS;
 		let probe = AUTHORED_PROBE;
-		/* Something is worth saying above the graph if the reader has a mark of
-		   their own, or if the card has put any down to be added up. */
 		const hasHead = () => probe || marks.length > 0;
-		/* A mark with no amount attached is one whole light of it: a card that
-		   only names wavelengths is asking what they come to together. */
 		const markLights = () => marks.map((m, i) => ({ nm: m.nm, weight: weights[i] ?? 1 }));
 
-		/* ---- the line of mixtures that all look alike -----------------------
-		   The weights a card authors are one mixture; with a light more than
-		   there are cones they are also one point on a line of mixtures the eye
-		   cannot tell apart, and `walk` is how far along it the reader has gone.
-		   See metamerLine in lib/spectrum.ts for which three numbers are being
-		   held still, and why it has to be those. */
 		let metamer = AUTHORED_METAMER;
 		let walk = 0;
 		let dir: number[] = [];
 		let span: [number, number] = [0, 0];
 		let weights: (number | null)[] = [];
-		/* Fixed from the tallest bar anywhere along the line, so the bars are not
-		   quietly rescaled underneath a reader who is dragging. */
 		let ceiling = 1;
 		const walkable = () => span[1] > span[0];
 
-		/* Left to itself the handle goes back and forth along the line, because
-		   the whole claim of the card is that the mixture can change and the
-		   colour cannot, and a still picture makes only half of it. It walks to
-		   the same pacing as everything else in the series — steady across the
-		   middle, easing off at the ends and resting there a moment — which
-		   suits this line especially: its ends are where one of the lights has
-		   just gone out or is about to, and that is the part worth dwelling on.
-		   See lib/shuttle.ts. */
 		const WALK_SECS = 12;
 		let walkT = 0;
 		const walkAt = (t: number) => shuttleAt(t, { seconds: WALK_SECS });
-		/* Where in the cycle to start so that it carries on upward from wherever
-		   the reader let go, rather than jumping back to where it would have got
-		   to on its own. */
 		const walkEntry = (at: number) => shuttleEntry(at, { seconds: WALK_SECS });
 
 		const setWalk = (t: number) => {
@@ -718,10 +524,6 @@ const markList = marks
 
 		const rebuildLine = () => {
 			const base = marks.map((m) => m.weight ?? 0);
-			/* More lights than the three numbers a colour is, which is what leaves
-			   one weight free. Three, not CONES.length: that list is however many
-			   curves are being drawn, and the filtered eye has four of them
-			   without there being a fourth number for metamerLine to hold still. */
 			const enough = metamer && marks.length > 3 && marks.every((m) => m.weight !== null);
 			const line = enough
 				? metamerLine(
@@ -743,56 +545,24 @@ const markList = marks
 		let manual = false;
 		let manualUntil = 0;
 
-		/* ---- whose eye ------------------------------------------------------
-		   Crossed rather than switched. The rainbow is mixed from where it was
-		   towards where it is going, so a card that takes a cone away shows the
-		   colours it can no longer tell apart running together, instead of
-		   simply presenting a different picture. `shown` is held after a return
-		   to normal vision, because it is still the far end of the mix on the
-		   way back. */
 		let vision: Eyes = AUTHORED_VISION;
 		let shown: Exclude<Eyes, 'normal'> =
 			AUTHORED_VISION === 'normal' ? 'deuteranopia' : AUTHORED_VISION;
 		let mix = AUTHORED_VISION === 'normal' ? 0 : 1;
 
-		/** Each cone's presence, so one leaving the graph fades rather than cuts. */
 		const alpha: Record<string, number> = { s: 1, m: 1, l: 1 };
 		for (const c of CONES) alpha[c.key] = present(c.key, AUTHORED_VISION) ? 1 : 0;
 
-		/* The colour of light of this wavelength, part way between two eyes.
-		   Cached per column: at one call per pixel per frame this was the most
-		   expensive thing on the canvas, and it only changes when the mix, the
-		   vision or the width does. */
 		let stripKey = '';
 		let strip: string[] = [];
-		/* What the eye on show makes of this wavelength. For a missing cone that
-		   is a colour; for the mirrored eye it is a stand-in, up to the point
-		   where there is nothing left to stand in with. */
 		const eyeRgb = (at: number): [number, number, number] => {
-			/* Nothing to remap: a pair of filtered eyes does not lose colours the
-			   way a missing cone does, and what its fourth reading would add is
-			   not something a strip of ours can show. */
 			if (shown === 'filtered') return wavelengthRgb(at);
 			if (shown !== 'mirrored') return wavelengthRgb(at, shown);
 			const { lap, nm: standIn } = mirroredStandIn(at);
-			/* Past the end of our own range of hues — from about 599nm on, which
-			   is most of the red half of the band. The rainbow used to turn round
-			   here and spend our colours a second time, dimmed, with hatching over
-			   it to admit the borrowing. Black instead. These are the colours the
-			   card is about precisely because we have none: a second helping of
-			   red still shows the reader *a* colour, and the one thing that is
-			   certainly true of these is that they do not look like anything we
-			   have. Nothing is the only honest likeness, and the hatching over the
-			   top is what says the band has not simply ended. */
 			if (lap > 0) return [0, 0, 0];
 			return wavelengthRgb(standIn);
 		};
 
-		/* What each eye is actually being handed. On every other card there is one
-		   eye and it gets the light whole; on the filtered one the light reaches
-		   each eye through its own filter, and a swatch that ignored that would be
-		   showing a colour neither of them is being shown. Dimmed in linear light
-		   rather than by scaling the drawn numbers — see dimRgb. */
 		const eyeSwatches = (at: number): [string, string] => {
 			const base = wavelengthRgb(clampNm(at));
 			if (shown !== 'filtered' || mix <= 0) {
@@ -813,13 +583,9 @@ const markList = marks
 			return rgbCss(a.map((v, i) => v + (b[i] - v) * mix) as Rgb);
 		};
 
-		/* Linear in wavelength, because that is the axis these curves are always
-		   drawn against and the one their shapes are read from. */
 		const sweepAt = (t: number, [lo, hi]: [number, number]) =>
 			lo + (hi - lo) * shuttleAt(t, { seconds: SWEEP_SECS });
 
-		/* Where to start the clock so the walk is passing through `at` on its way
-		   up, so it carries on from wherever the mark already is. */
 		const sweepEntry = (at: number, [lo, hi]: [number, number]) =>
 			shuttleEntry((at - lo) / (hi - lo), { seconds: SWEEP_SECS });
 
@@ -832,9 +598,6 @@ const markList = marks
 			sweeping = next;
 		};
 
-		/* ---- geometry -------------------------------------------------------
-		   Worked out on resize and kept, so the frame does not recompute what has
-		   not changed. */
 		let w = 0;
 		let h = 0;
 		let dpr = 1;
@@ -860,9 +623,6 @@ const markList = marks
 				w: pw,
 				h: Math.max(1, h - top - bottom),
 			};
-			/* The mark is dragged along the plot, so its track has to be the
-			   plot and not the pane — otherwise the mark sits a little away from
-			   the finger, by more and more as the pane gets wider. */
 			root.style.setProperty('--plot-left', `${plot.x}px`);
 			root.style.setProperty('--plot-w', `${plot.w}px`);
 			root.style.setProperty('--strip-top', `${plot.y + plot.h + STRIP_GAP}px`);
@@ -872,9 +632,6 @@ const markList = marks
 				`${plot.y + plot.h + STRIP_GAP + STRIP_H + SLIDER_ROOM - 8}px`,
 			);
 		};
-		/* Redrawn on the spot, not on the next frame. The curves are the same
-		   whether anything is moving or not, and a pane that is holding still —
-		   or one the browser has stopped animating — still has to show them. */
 		const sizes = new ResizeObserver(() => {
 			resize();
 			readInk();
@@ -885,9 +642,6 @@ const markList = marks
 		signal.addEventListener('abort', () => sizes.disconnect(), { once: true });
 		resize();
 
-		/* Read once and kept. These come from the deck's ground, which a post
-		   picks and does not then change, and getComputedStyle in a frame loop is
-		   a style recalculation for an answer that is already known. */
 		let inkC = '#e6e9ef';
 		let dimC = '#8891a0';
 		let accentC = '#f0a020';
@@ -898,11 +652,6 @@ const markList = marks
 			accentC = cs.getPropertyValue('--accent').trim() || accentC;
 		};
 
-		/* The response the graph is drawing. Both of the eyes that are not ours
-		   differ from it only in L — moved, in one case, and cut in two in the
-		   other — and that curve slides from ours to theirs with the mix. The
-		   fourth reading is the far half of the split, and is nothing at all on
-		   any other eye. */
 		const responseAt = (at: number): [number, number, number, number] => {
 			const h = coneResponse(at);
 			if (mix <= 0) return [h[0], h[1], h[2], 0];
@@ -924,9 +673,6 @@ const markList = marks
 
 		const tally = () => {
 			if (!probe) {
-				/* The marks, arriving together. Both readings come out of the same
-				   pair of functions the light mixer uses, so the disc and the bars
-				   are two readings of one mixture rather than two mixtures. */
 				const lights = markLights();
 				const sum = lights.length ? mixCones(lights) : ([0, 0, 0] as [number, number, number]);
 				for (const c of CONES) {
@@ -961,10 +707,6 @@ const markList = marks
 			return r;
 		};
 
-		/* The handle does one of two jobs. On a card about the band it takes the
-		   mark along the wavelength axis; on a card about a mixture it walks the
-		   line of look-alike mixtures instead. Never both, since only one of them
-		   is what the card is asking. */
 		const applyDrag = () => {
 			const usable = canDrag && (probe || walkable());
 			root.dataset.drag = usable ? 'true' : 'false';
@@ -989,16 +731,7 @@ const markList = marks
 			ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 			ctx.textBaseline = 'middle';
 
-			/* ---- the wavelength axis ----------------------------------------
-			   The rainbow is the axis: the reader should not have to convert a
-			   number into a colour in their head to see which cone is looking at
-			   what. It runs out at both ends on its own, which is the same fact
-			   the curves are showing. */
 			const stripY = plot.y + plot.h + STRIP_GAP;
-			/* What stands on the axis: the card's wavelengths and, if there is
-			   one, the reader's. Gathered here and handed to the bar at the end of
-			   the frame — they are the bar's marks, not the canvas's, and the bar
-			   is what knows how to draw one. See VizTrack's `marks`. */
 			const onStrip: {
 				at: number;
 				colour?: string;
@@ -1008,10 +741,6 @@ const markList = marks
 			const key = `${Math.round(plot.w)}|${shown}|${Math.round(mix * 255)}`;
 			if (key !== stripKey) {
 				stripKey = key;
-				/* Still one colour per pixel, because the hatching below reads it
-				   back; the bar itself is painted from a sampling of them, which is
-				   all a gradient needs — the rainbow has no edges in it except at
-				   the band's own ends, and those are stops of their own. */
 				strip = Array.from({ length: Math.round(plot.w) }, (_, x) =>
 					colourAt(nmOf(plot.x + x)),
 				);
@@ -1028,11 +757,6 @@ const markList = marks
 				stripEl.track.edge(ramp(0.2));
 			}
 
-			/* Where the band has run past everything we can see, hatch the black.
-			   Left plain it would read as the rainbow simply stopping, which is
-			   the opposite of what is out there: not no colour, but colours with
-			   nothing of ours to show them with. White, because it is drawn on
-			   black now rather than over a second helping of our own reds. */
 			if (shown === 'mirrored' && mix > 0.5) {
 				let from = -1;
 				for (let x = 0; x <= strip.length; x++) {
@@ -1046,9 +770,6 @@ const markList = marks
 						ctx.globalAlpha = 0.7 * Math.min(1, (mix - 0.5) * 2);
 						ctx.strokeStyle = '#fff';
 						ctx.lineWidth = 1.5;
-						/* Both diagonals in one path and one stroke: stroked
-						   separately, the alpha would double wherever they cross and
-						   the crossings would be the loudest thing on the strip. */
 						ctx.beginPath();
 						for (let d = -STRIP_H; d < x - from + STRIP_H; d += 9) {
 							ctx.moveTo(plot.x + from + d, stripY + STRIP_H);
@@ -1068,9 +789,6 @@ const markList = marks
 				ctx.fillText(String(v), xOf(v), stripY + STRIP_H + 10);
 			}
 
-			/* ---- the curves -------------------------------------------------
-			   Sampled per pixel, so the shape is the data's rather than a
-			   polyline's idea of it. */
 			for (const cone of CONES) {
 				const a = alpha[cone.key];
 				if (a <= 0.002) continue;
@@ -1082,8 +800,6 @@ const markList = marks
 					if (x === 0) ctx.moveTo(px, py);
 					else ctx.lineTo(px, py);
 				}
-				// A wash underneath, so three overlapping curves still read as
-				// three rather than as a tangle of lines.
 				ctx.save();
 				ctx.lineTo(plot.x + plot.w, yOf(0));
 				ctx.lineTo(plot.x, yOf(0));
@@ -1110,30 +826,15 @@ const markList = marks
 				ctx.restore();
 			}
 
-			/* ---- the fixed marks --------------------------------------------
-			   Wavelengths a card wants kept in view. Drawn before the moving one
-			   and quieter than it — a solid hairline rather than the dashes, a
-			   smaller dot, a narrower swatch — so that at a glance it is obvious
-			   which mark is the reader's and which are the card's. */
 			for (let i = 0; i < marks.length; i++) {
 				const at = marks[i].nm;
 				const fx = xOf(at);
 				const fr = responseAt(at);
 
-				/* A mark with an amount attached is a bar of that height, standing
-				   on the axis under the curves that are reading it. Nothing else is
-				   drawn for it: the dots and the label belong to a mark that is
-				   asking about one wavelength, and these are asking about how much
-				   of each. */
 				const weight = weights[i];
 				if (weight !== null && weight !== undefined) {
 					const bh = Math.max(0, (weight / ceiling) * plot.h);
 					if (bh > 0.5) {
-						/* The same rule the bars and the swatch carry: the light's own
-						   colour lifted a fifth of the way to white, which stays that
-						   light's colour where a black outline would only say "edge".
-						   Rounded by a hair, so a bar reads as an object standing on
-						   the axis rather than as a column of the graph. */
 						const fill = colourAt(at);
 						const lifted = fill.match(/\d+/g)?.map(Number);
 						ctx.save();
@@ -1158,10 +859,6 @@ const markList = marks
 				ctx.stroke();
 				ctx.restore();
 
-				/* A swatch rather than a line: what stands on this axis is a light,
-				   and the useful thing to say about one is its colour. A line
-				   across the rainbow would be saying "here" about a bar that is
-				   already nothing but colour. See VizTrack's mark themes. */
 				onStrip.push({
 					at: (fx - plot.x) / plot.w,
 					colour: colourAt(at),
@@ -1188,26 +885,12 @@ const markList = marks
 				ctx.fillText(`${Math.round(at)} nm`, fx, plot.y - 6);
 			}
 
-			/* ---- the walk ---------------------------------------------------
-			   Where along the line of look-alike mixtures the reader has got to.
-			   The bar itself is a VizTrack under the axis, like every other bar in
-			   the series; all that is left here is telling it where the walk has
-			   reached. Its handle is the plot-wide range, as the wavelength mark's
-			   is — the whole graph is the thing you drag. */
 			walkEl.hidden = !walkable();
 			if (walkable()) walkEl.track.set(0, walk);
 
-			/* Handed over here rather than at the end of the frame: the card's
-			   marks belong to the bar whether or not there is a reader's mark to
-			   draw after them, and the draw below returns early when there is
-			   not. */
 			stripEl.track.marks(onStrip);
 			stripEl.track.showThumb(0, probe);
 
-			/* ---- the mark ---------------------------------------------------
-			   One wavelength, and what the three of them make of it. Absent on a
-			   card that is about particular wavelengths and not about any one the
-			   reader likes. */
 			if (!probe) return;
 
 			const r = responseAt(nm);
@@ -1222,9 +905,6 @@ const markList = marks
 			ctx.stroke();
 			ctx.restore();
 
-			/* A swatch of the light itself where the mark meets its own axis. Wide
-			   enough that the colour is the thing you see: at six pixels with a
-			   pale outline either side there was more outline than light. */
 			stripEl.track.set(0, (mx - plot.x) / plot.w);
 
 			for (const cone of CONES) {
@@ -1244,7 +924,6 @@ const markList = marks
 
 		};
 
-		/* ---- the reader's hand --------------------------------------------- */
 		const hold = () => {
 			manual = true;
 			manualUntil = performance.now() + RESUME_MS;
@@ -1255,8 +934,6 @@ const markList = marks
 			const v = Math.min(RANGE_STEPS, Math.max(0, Number(pickEl.value) || 0));
 			if (walkable()) setWalk(v / RANGE_STEPS);
 			else nm = LO_NM + ((HI_NM - LO_NM) * v) / RANGE_STEPS;
-			// Answered here rather than on the next frame: these are the parts the
-			// hand is moving, and they should not lag behind it.
 			tally();
 			draw();
 		});
@@ -1268,24 +945,16 @@ const markList = marks
 			marks = 'marks' in p ? readMarks(p.marks) : AUTHORED_MARKS;
 			metamer = 'metamer' in p ? Boolean(p.metamer) : AUTHORED_METAMER;
 			probe = 'probe' in p ? Boolean(p.probe) : AUTHORED_PROBE;
-			// A card's mixture is its own, and starts where the card put it.
 			walk = 0;
 			walkT = 0;
 			rebuildLine();
-			// The graph's share of the pane depends on both of them.
 			resize();
 			vision = 'vision' in p ? readVision(p.vision) : AUTHORED_VISION;
 			if (vision !== 'normal') shown = vision;
 			root.dataset.vision = vision;
 			setSweep('sweep' in p ? parseSweep(p.sweep) : AUTHORED_SWEEP);
-			// A pick belongs to the card it was made on.
 			manual = false;
 			applyDrag();
-			/* Repainted here rather than left to the next frame. Some of what a
-			   card changes is eased and needs frames anyway, but some of it —
-			   where the fixed marks are, whether the handle is offered — is
-			   simply true as soon as the card says so, and a pane that is not
-			   animating would otherwise never show it. */
 			tally();
 			draw();
 		});
@@ -1303,7 +972,6 @@ const markList = marks
 		});
 
 		function frame(now: number) {
-			// The page has gone, and the graph with it.
 			if (signal.aborted) return;
 			requestAnimationFrame(frame);
 			if (gate && gate.dataset.vizActive === 'false') return;
@@ -1314,13 +982,10 @@ const markList = marks
 
 			if (manual && now >= manualUntil) {
 				manual = false;
-				// Picked up where the reader left it, not where it would have got to.
 				if (sweeping) sweepT = sweepEntry(nm, sweeping);
 				if (walkable()) walkT = walkEntry(walk);
 			}
 
-			// Towards the eye this card is asking for, and each cone towards
-			// being there or not.
 			const k = 1 - Math.exp(-4.5 * dt);
 			const wantMix = vision === 'normal' ? 0 : 1;
 			if (mix !== wantMix) {
@@ -1335,7 +1000,6 @@ const markList = marks
 			}
 
 			if (manual) {
-				// Held exactly where it was put.
 			} else if (walkable() && !reduceMotion) {
 				walkT += dt;
 				setWalk(walkAt(walkT));

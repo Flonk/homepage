@@ -1,11 +1,3 @@
-/*
- * The regions to look for dairy products in, written to the milk graph's
- * research/regions.json: every country in ISO 3166-1, and every part of one
- * in ISO 3166-2, each part under the one it lies in. From the iso-codes
- * package's JSON (Debian's, as nixpkgs has it):
- *
- *   npx tsx scripts/milk-regions.ts "$(nix-build '<nixpkgs>' -A iso-codes --no-out-link)/share/iso-codes/json"
- */
 import fs from 'node:fs';
 import path from 'node:path';
 import { Regions, type Region } from '../src/content/series/milk/components/graph/schema';
@@ -17,7 +9,6 @@ const countries: { alpha_2: string; name: string; common_name?: string }[] = rea
 const parts: { code: string; name: string; type: string; parent?: string }[] = read('iso_3166-2.json')['3166-2'];
 const version = path.basename(path.resolve(dir, '../../..')).replace(/^[a-z0-9]{32}-/, '');
 
-// Each country, then its parts, each followed by the parts in it, by name.
 const under = new Map<string, typeof parts>();
 for (const p of parts) {
 	const up = p.parent ?? p.code.slice(0, 2);

@@ -2,20 +2,16 @@ import type { Node } from '../client/base';
 import type { NodeSizes, StepLabelSizes, ParentToChildGaps, TrunkStrands, ArrowPaths, StepLabelPlacement, Box, RulerAndPanelContents } from './types';
 import { LABEL_LEADING } from './stepLabels';
 
-export interface LabelPlacementInputs {
+interface LabelPlacementInputs {
 	sizes: NodeSizes;
 	labels: StepLabelSizes;
 	gaps: ParentToChildGaps;
 	strands: TrunkStrands;
 	arrows: ArrowPaths;
-	// How far each child came in from past its parent's trunk (see placeNodes).
 	comeInBy: Map<Node, number>;
 	contents: RulerAndPanelContents;
 }
 
-/* Each step label in the middle of its arrow's last straight stretch,
-   just above it; its card chain laid over the arrow under it. Off a bus,
-   beside the drop into its table, just over the table's top. */
 export const placeStepLabels = ({ sizes, labels, gaps, strands, arrows, comeInBy, contents }: LabelPlacementInputs): StepLabelPlacement => {
 	const { cardChainFont } = sizes;
 	const { isLevel } = strands;
@@ -49,7 +45,6 @@ export const placeStepLabels = ({ sizes, labels, gaps, strands, arrows, comeInBy
 			const left = stepLabelX(n) - cardChainWidth(n) / 2;
 			const top = lastLegY(n) + cardChainTop(n);
 			const wide = Math.max(stepLabelWidth.get(n) ?? 0, cardChainWidth(n)) + 2 * font;
-			// Up to the top of its label, if it has one.
 			const labelTop = n.step ? labelBaseline(n) - stepLabelFont(n) * (0.9 + (labelTextLines(n).length - 1) * LABEL_LEADING) : top;
 			const area: Box = { x0: stepLabelX(n) - wide / 2, x1: stepLabelX(n) + wide / 2, y0: labelTop, y1: top + cardChainHeight(n) };
 			return { font, left, top, height: cardChainHeight(n) - font * 0.6, strip: cardsOf(n).length ? cardChainLayout(n) : null, area };

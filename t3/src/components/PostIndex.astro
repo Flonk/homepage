@@ -1,10 +1,4 @@
 ---
-// Everything on the blog as a file tree: a single post is a file, a series is
-// a folder of its parts in running order. Every node is a date over a title,
-// set large, so the tree reads as a contents page and only looks like an
-// editor's. The home page is this on its own; a prose post on a wide screen
-// has it down the left beside the post, with `current` marked as the open
-// file and its folder open around it.
 import FormattedDate from './FormattedDate.astro';
 import T3Mark from './T3Mark.astro';
 import TreeSlides from './TreeSlides.astro';
@@ -13,7 +7,6 @@ import { BACKDROPS, type SeriesCover } from '../series';
 import { loadSite, newestFirst, type Page, type Series } from '../site';
 
 interface Props {
-	// The open page's address.
 	current?: string;
 }
 
@@ -27,12 +20,8 @@ type Post = Page;
 type Entry =
 	| { kind: 'post'; post: Post }
 	| { kind: 'series'; name: string; series: Series; posts: Post[] }
-	// A series of one with a cover of its own, a single deck: a card, as a
-	// series is, but a link to its one chapter rather than a folder.
 	| { kind: 'card'; name: string; series: Series; post: Post };
 
-// Every post, and every series anchored where its newest chapter falls among
-// them. A series of one without a cover stays a plain entry.
 const dated = (entry: Entry) =>
 	entry.kind === 'series'
 		? Math.max(...entry.posts.map((p) => p.data.pubDate.valueOf()))
@@ -53,9 +42,6 @@ const entries: Entry[] = [
 	}),
 ].sort((x, y) => dated(y) - dated(x));
 
-// A deck's cards, by the first heading in each, for the tree to list under
-// it (see TreeSlides); null for a post that is not a deck. The source is read
-// as it is written: a card is everything from one <DeckCard to its close.
 const slideTitles = (post: Post): string[] | null => {
 	const body = post.entry.body;
 	if (post.data.format !== 'deck' || !body) return null;
@@ -72,9 +58,6 @@ const slideTitles = (post: Post): string[] | null => {
 		});
 };
 
-// A row's date in the tree, as an editor gives a file's: short, and in the
-// same width every time, so the column of them lines up. The day as it was
-// written down, which is local midnight, not ISO's UTC, a day early here.
 const day = (date: Date) =>
 	[date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
 
@@ -82,26 +65,27 @@ const day = (date: Date) =>
 const FILE =
 	'M176 48L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16l256 0c8.8 0 16-7.2 16-16l0-240-88 0c-39.8 0-72-32.2-72-72l0-88zM316.1 160L224 67.9 224 136c0 13.3 10.7 24 24 24l68.1 0zM0 64C0 28.7 28.7 0 64 0L197.5 0c17 0 33.3 6.7 45.3 18.7L365.3 141.3c12 12 18.7 28.3 18.7 45.3L384 448c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 64z';
 // Font Awesome Free 6, "bookmark" (regular): https://fontawesome.com, CC BY 4.0.
-// A chapter of a series, where a post is a file.
 const BOOKMARK =
 	'M0 48C0 21.5 21.5 0 48 0l0 48V441.4l130.1-92.9c8.3-6 19.6-6 27.9 0L336 441.4V48H48V0H336c26.5 0 48 21.5 48 48V488c0 9-5 17.2-13 21.3s-17.6 3.4-24.9-1.8L192 397.5 37.9 507.5c-7.3 5.2-16.9 5.9-24.9 1.8S0 497 0 488V48z';
 const iconOf = (page: Page) => (page.series ? BOOKMARK : FILE);
+// Lucide, "book": https://lucide.dev, ISC.
+const BOOK = 'M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20';
 
-// The home page on a narrow screen lays the same posts out another way (see
-// SplitPane): the newest standalone post, then every series in a row to
-// swipe through, then all the other posts.
+const booksOf = (posts: Post[]) =>
+	posts.reduce<{ book?: Page['book']; posts: Post[] }[]>((runs, post) => {
+		const last = runs.at(-1);
+		if (last && last.book === post.book) last.posts.push(post);
+		else runs.push({ book: post.book, posts: [post] });
+		return runs;
+	}, []);
+
 const NEWEST = 1;
 const standalone = entries.flatMap((entry) => (entry.kind === 'post' ? [entry.post] : []));
 const allSeries = entries.flatMap((entry) => (entry.kind === 'series' ? [entry] : []));
-// The greeting's picture, a path under public/, or null for a mark in its
-// place until there is one.
 const PORTRAIT: string | null = null;
 
 const holds = (list: Post[]) => list.some((post) => post.href === current);
 
-// A TeX cover is set once, here at build time, so the page carries KaTeX's
-// markup and its stylesheet does the rest; no script runs for it. Keyed, as
-// the blurbs are, by the series' name.
 type Cover = { html: string; size?: string } | Exclude<SeriesCover, { tex: string }>;
 const setCover = (cover: SeriesCover): Cover =>
 	'tex' in cover
@@ -114,8 +98,6 @@ const blurbs: Record<string, string | undefined> = Object.fromEntries(
 	site.series.map((s) => [s.data.title, s.data.blurb]),
 );
 
-// The narrow home page's row of cards: every series, and every single deck
-// that is a card, in the order the tree has them.
 const railCards = entries.flatMap((entry) =>
 	entry.kind === 'series'
 		? [
@@ -154,6 +136,11 @@ const railCards = entries.flatMap((entry) =>
 							<summary class="folder">
 								<span class="card">
 									<span class="meta">
+										<span data-series-date>
+											<FormattedDate date={new Date(dated(entry))} />
+										</span>
+									</span>
+									<span class="meta is-foot">
 										<span data-series-count>{entry.posts.length} parts</span>
 										{entry.series.data.wip && <span class="wip">WIP</span>}
 									</span>
@@ -185,7 +172,8 @@ const railCards = entries.flatMap((entry) =>
 							</summary>
 							<div class="folder-body">
 								<ul class="nodes">
-									{entry.posts.map((post, i) => (
+									{(() => {
+										const chapter = (post: Post) => (
 										<li
 											data-pubdate={post.data.pubDate.valueOf()}
 											aria-current={post.href === current ? 'page' : undefined}
@@ -198,21 +186,38 @@ const railCards = entries.flatMap((entry) =>
 													{post.part && <span class="part">#{post.part}</span>}
 													{post.data.title}
 												</span>
-												<span class="when">{day(post.data.pubDate)}</span>
 											</a>
 											{slideTitles(post) && (
 												<TreeSlides href={post.href} titles={slideTitles(post)!} />
 											)}
 										</li>
-									))}
+										);
+										return booksOf(entry.posts).map(({ book, posts }) =>
+											book ? (
+												<li class="book">
+													<details open>
+														<summary class="row">
+															<svg class="icon is-stroked" viewBox="0 0 24 24" aria-hidden="true">
+																<path d={BOOK} />
+															</svg>
+															<span class="name">
+																<span class="part">#{book.number}</span>
+																{book.title}
+															</span>
+														</summary>
+														<ul class="nodes">{posts.map(chapter)}</ul>
+													</details>
+												</li>
+											) : (
+												posts.map(chapter)
+											),
+										);
+									})()}
 								</ul>
 							</div>
 						</details>
 					</li>
 				) : entry.kind === 'card' ? (
-					// A single post as a series' card: the same card, but a link to
-					// the post rather than a folder, and its date in the corner where
-					// a series has its count of parts.
 					<li
 						class="series is-post"
 						data-pubdate={entry.post.data.pubDate.valueOf()}
@@ -358,13 +363,6 @@ const railCards = entries.flatMap((entry) =>
 
 <style>
 	.tree {
-		/* Every size of type in the tree is times --tree-text, which is 1 unless
-		   it is set from outside: smaller where the tree sits beside a post (see
-		   SplitPane). The spacing and the pictures stay as they are. Not set
-		   here, which would shut out the value from outside. */
-
-		/* How far in a row's words start, and where its icon sits: the guide
-		   down an open folder runs through the icon column's middle. */
 		--row-x: 1.25rem;
 		--icon: 1.05rem;
 		--indent: calc(var(--row-x) + var(--icon) / 2);
@@ -380,11 +378,6 @@ const railCards = entries.flatMap((entry) =>
 		padding: 0 0 3rem;
 	}
 
-	/* A groove above each entry, so the entries are told apart without any room
-	   between them: a dark line where the cut is and, just under it, a faint
-	   light one where its far edge catches the light, the FLB idea turned down
-	   to a whisper. Every entry, a series' parts included, but the first, which
-	   has the top of the pane above it. */
 	.nodes > li {
 		border-top: 1px solid var(--groove-cut);
 		box-shadow: inset 0 1px 0 var(--groove-edge);
@@ -394,15 +387,10 @@ const railCards = entries.flatMap((entry) =>
 		box-shadow: none;
 	}
 
-	/* The narrow home page's own layout of the list (see SplitPane), hidden
-	   everywhere else: three runs, which say what they are without a heading. */
 	.home-sections {
 		display: none;
 		padding: 1.25rem 1.25rem 3rem;
 	}
-	/* A word of welcome above it all, in the post's own serif, cut off from
-	   the rest by the list's groove right across the screen: out to the top
-	   and the edges, its words kept where they were. */
 	.hello {
 		margin: -1.25rem -1.25rem 1.5rem;
 		padding: 3rem 2rem;
@@ -414,14 +402,10 @@ const railCards = entries.flatMap((entry) =>
 		color: var(--index-ink, var(--ink-100));
 		text-wrap: pretty;
 		border-bottom: 1px solid var(--groove-cut);
-		/* A well sunk in the page: its floor darker than the ground round it,
-		   a shadow falling into it from the top edge, and the groove below. */
 		background: rgb(0 0 0 / 0.55);
 		box-shadow:
 			inset 0 10px 14px -8px rgb(0 0 0 / 0.75),
 			0 1px 0 var(--groove-edge);
-		/* As a post's masthead is: lifted by a soft shadow, over the chrome's
-		   dots in the accent fading down from the top (::before). */
 		text-shadow: 0 3px 10px rgb(0 0 0 / 0.6);
 		position: relative;
 		display: flex;
@@ -432,8 +416,6 @@ const railCards = entries.flatMap((entry) =>
 	.hello p {
 		margin: 0;
 	}
-	/* Who is speaking: a round picture, ringed in the accent. Until there is a
-	   picture, the site's mark in its place (see T3Mark). */
 	.hello :global(.portrait) {
 		flex: none;
 		width: 3.5rem;
@@ -445,7 +427,6 @@ const railCards = entries.flatMap((entry) =>
 		border-radius: 50%;
 		box-shadow: 0 0 0 2px var(--ink-accent);
 	}
-	/* The mark is the accent already, and wants no ring of it. */
 	.hello :global(svg.portrait) {
 		box-shadow: none;
 	}
@@ -474,15 +455,9 @@ const railCards = entries.flatMap((entry) =>
 			linear-gradient(#000, transparent 70%);
 		mask-composite: intersect;
 	}
-	/* The posts stand on the page itself, told apart by the list's groove and
-	   nothing more; the newest one says so in the accent before its date. */
 	.newest {
 		color: var(--ink-accent);
 	}
-	/* The series are the one thing raised off the page: a shelf the full width
-	   of the screen, with a shadow under it, edged above and below in its FLB:
-	   white at a fifth laid over whatever is at the edge, its grain or one of
-	   its pictures, drawn over the shelf (::after) rather than round it. */
 	.home-sections > section.is-rail {
 		position: relative;
 		margin-inline: -1.25rem;
@@ -505,10 +480,6 @@ const railCards = entries.flatMap((entry) =>
 		box-shadow: none;
 	}
 
-	/* The series, a row of cards to swipe through, each snapping into place:
-	   its picture across the top, then what it is, and the card opens its
-	   first part. Each card is most of the width, so the next one shows at
-	   the edge and says the row goes on. */
 	.rail {
 		display: flex;
 		gap: 0;
@@ -523,18 +494,13 @@ const railCards = entries.flatMap((entry) =>
 		display: none;
 	}
 	.rail > li {
-		/* Most of a phone's width, and no wider than that anywhere else. */
 		flex: 0 0 min(75%, 20rem);
 		scroll-snap-align: start;
 	}
-	/* Side by side and touching, told apart by the list's groove turned on
-	   its side: the dark line, then the light one. */
 	.rail > li + li {
 		border-left: 1px solid var(--groove-cut);
 		box-shadow: inset 1px 0 0 var(--groove-edge);
 	}
-	/* A card: its picture across the top, then what it is, on the section's
-	   own ground. */
 	.rail-card {
 		display: flex;
 		flex-direction: column;
@@ -542,13 +508,11 @@ const railCards = entries.flatMap((entry) =>
 		overflow: hidden;
 		text-decoration: none;
 		color: inherit;
-		/* The page's grain and the chrome's dots, faint, under what it says. */
 		background:
 			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cdefs%3E%3Cpattern id='d' width='2.5' height='2.5' patternUnits='userSpaceOnUse' patternTransform='rotate(17)'%3E%3Ccircle cx='1.25' cy='1.25' r='0.55' fill='%23fff' fill-opacity='0.08'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23d)'/%3E%3C/svg%3E"),
 			url('/assets/grain.png') 0 0 / 128px 128px;
 		image-rendering: pixelated;
 	}
-	/* The card's grain sharp, its picture not (see .rail-card). */
 	.rail-card > * {
 		image-rendering: auto;
 	}
@@ -601,16 +565,12 @@ const railCards = entries.flatMap((entry) =>
 	}
 
 	.label {
-		/* A touch larger and lighter than the faint ink would make it, so a date
-		   still reads at the tree's smaller size. */
 		color: color-mix(in oklab, var(--index-faint, var(--ink-500)), white 5%);
 		font-size: calc(var(--type-label) * var(--tree-text, 1) + 1px);
 		letter-spacing: var(--track-label);
 		text-transform: uppercase;
 	}
 
-	/* One row per node, edge to edge and one straight after another, like an
-	   editor's. */
 	.row {
 		display: flex;
 		align-items: center;
@@ -641,8 +601,6 @@ const railCards = entries.flatMap((entry) =>
 		text-wrap: balance;
 	}
 
-	/* The open file: a flat panel, and the accent down its far edge, against
-	   the post it opened. */
 	li[aria-current] > .row {
 		background: var(--index-panel, var(--ground-200));
 		box-shadow: inset -2px 0 0 var(--ink-accent);
@@ -656,16 +614,8 @@ const railCards = entries.flatMap((entry) =>
 		color: var(--ink-accent);
 	}
 
-	/* A series is a card rather than a row: a square picture down its left
-	   side, then its name in --ink-accent with how many parts it has, and what it is
-	   about. Every card is the height of the square, picture or not, so a
-	   blurb is cut off with an ellipsis rather than making its card taller.
-	   Without a picture the card is padded as a row is, so the name starts
-	   where a file's icon does. */
 	.series {
 		--card-pad: var(--row-x);
-		/* The card's height, and how far the picture runs across it: wider than
-		   a square, with the words starting a way into where it fades out. */
 		--cover: 8rem;
 		--cover-w: 12rem;
 		--cover-under: 2.25rem;
@@ -677,7 +627,6 @@ const railCards = entries.flatMap((entry) =>
 		cursor: pointer;
 	}
 
-	/* A card post's card is a link rather than a folder's summary. */
 	a.folder {
 		color: inherit;
 		text-decoration: none;
@@ -687,8 +636,21 @@ const railCards = entries.flatMap((entry) =>
 		display: none;
 	}
 
-	/* A card: the full width of the tree, edge to edge with the rows round it,
-	   on the tree's own ground with no panel or border of its own. */
+	.series > details > .folder {
+		border-bottom: 1px solid var(--groove-cut);
+		margin-bottom: 1px;
+		box-shadow: 0 1px 0 var(--groove-edge);
+	}
+	.tree > .nodes > li.series:has(> details) + li {
+		border-top: 0;
+		box-shadow: none;
+	}
+	.series > details::details-content {
+		background:
+			linear-gradient(var(--groove-cut), var(--groove-cut)) 0 calc(100% - 1px) / 100% 1px no-repeat,
+			linear-gradient(var(--groove-edge), var(--groove-edge)) 0 100% / 100% 1px no-repeat;
+	}
+
 	.card {
 		position: relative;
 		display: block;
@@ -697,9 +659,6 @@ const railCards = entries.flatMap((entry) =>
 		overflow: hidden;
 	}
 
-	/* The page's own img rule frames a picture in a post; here the card is the
-	   frame. Its right half or so fades into the card, so the words beside it
-	   have no edge to sit against and can run a little way over it. */
 	.cover {
 		position: absolute;
 		top: 0;
@@ -716,8 +675,6 @@ const railCards = entries.flatMap((entry) =>
 		transition: filter 0.15s ease;
 	}
 
-	/* Black lines on white, turned over and laid on the card: the white goes
-	   to black and black lightens to nothing, so the panel shows through. */
 	.cover.is-ink {
 		object-fit: contain;
 		padding: 0.6rem;
@@ -726,9 +683,6 @@ const railCards = entries.flatMap((entry) =>
 		mix-blend-mode: lighten;
 	}
 
-	/* A line of TeX in place of a picture: KaTeX's own faces, set large in the
-	   card's ink on a shade of the tree's own ground, darkened rather than
-	   painted over, and otherwise a cover like any other. */
 	.cover.is-tex {
 		display: flex;
 		align-items: center;
@@ -742,11 +696,6 @@ const railCards = entries.flatMap((entry) =>
 		background: rgb(0 0 0 / 0.5);
 	}
 
-	/* The first entry's picture sits in the pane's corner, beside the tree's
-	   scrollbar, which nothing in the tree can be drawn under: so it keeps to
-	   its edge, and rounds its own corner to follow the pane's (see
-	   DeckViz). It scrolls away with the card, so the scrollbar only ever
-	   passes beside it. */
 	.tree > .nodes > li:first-child .cover {
 		border-top-left-radius: calc(var(--content-radius, 13px) - 3px);
 	}
@@ -768,14 +717,10 @@ const railCards = entries.flatMap((entry) =>
 	.cover + .card-body {
 		position: relative;
 		margin-left: calc(var(--cover-w) - var(--cover-under));
-		/* Over the faded end of the picture, a halo of the tree's own ground
-		   keeps the words clear of whatever is behind them. */
 		text-shadow: 0 0 0.5rem var(--index-ground, var(--ground-100)), 0 0 0.2rem var(--index-ground, var(--ground-100));
 		padding-left: 0.4rem;
 	}
 
-	/* Two lines at most, then an ellipsis: a long name wraps rather than being
-	   cut short beside its picture. */
 	.folder .name {
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
@@ -787,11 +732,16 @@ const railCards = entries.flatMap((entry) =>
 		color: var(--ink-accent);
 	}
 
-	/* How many parts, and whether more are coming, in the card's top right
-	   corner, out of the way of the name. */
+	.meta.is-foot {
+		top: auto;
+		bottom: 0.75rem;
+	}
+	.meta > * {
+		text-box: trim-both cap alphabetic;
+	}
 	.meta {
 		position: absolute;
-		top: 0.5rem;
+		top: 0.75rem;
 		right: 0.75rem;
 		z-index: 1;
 		display: flex;
@@ -803,22 +753,19 @@ const railCards = entries.flatMap((entry) =>
 		color: color-mix(in oklab, var(--index-faint, var(--ink-500)), white 5%);
 	}
 
-	/* Still being written: a word in the accent, after a dot from the count. */
 	.wip {
 		color: var(--ink-accent);
 	}
-	.wip::before {
+	.meta > * + *::before {
 		content: '·';
 		margin-right: 0.5rem;
 		color: var(--index-faint, var(--ink-500));
 	}
 
 	.folder:hover .name {
-		/* The same ink, lit up, rather than another colour. */
 		color: color-mix(in oklab, var(--ink-accent), white 35%);
 	}
 
-	/* As many lines as the card has room for under the name, then an ellipsis. */
 	.blurb {
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
@@ -833,8 +780,6 @@ const railCards = entries.flatMap((entry) =>
 		color: var(--index-ink, var(--ink-100));
 	}
 
-	/* A file's page, the same box at every level so every name in a level
-	   starts at the same place. */
 	.icon {
 		flex: 0 0 var(--icon);
 		width: var(--icon);
@@ -847,20 +792,15 @@ const railCards = entries.flatMap((entry) =>
 		color: var(--index-ink, var(--ink-100));
 	}
 
-	/* Inside a folder: its parts hung a step in, straight under the card,
-	   a size down from the top level. */
 	.folder-body {
 		margin-left: var(--indent);
 	}
 
-	/* A folder unfolds and folds rather than jumping: its contents ease
-	   between nothing and their own height. Where a browser cannot animate to
-	   `auto` it opens and shuts at once, as before. */
 	.tree {
 		interpolate-size: allow-keywords;
 	}
 
-	.series > details::details-content {
+	:is(.series, .book) > details::details-content {
 		block-size: 0;
 		overflow: clip;
 		transition:
@@ -868,12 +808,12 @@ const railCards = entries.flatMap((entry) =>
 			content-visibility 0.25s allow-discrete;
 	}
 
-	.series > details[open]::details-content {
+	:is(.series, .book) > details[open]::details-content {
 		block-size: auto;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.series > details::details-content {
+		:is(.series, .book) > details::details-content {
 			transition: none;
 		}
 	}
@@ -886,18 +826,10 @@ const railCards = entries.flatMap((entry) =>
 		font-size: calc(1.1rem * var(--tree-text, 1));
 	}
 
-	/* The tree as an editor's: the cards keep their pictures, and everything
-	   under and between them is one line a row, packed close. A row is its icon, its name cut short
-	   where it runs out of room, and its date at the far end, faint. Parts and
-	   cards hang a step in off a guide, as a folder's files do. Only in the
-	   tree itself: the narrow home page's runs of posts keep their own rows. */
 	.tree > .nodes li:not(.series) {
 		border-top: 0;
 		box-shadow: none;
 	}
-	/* A post on its own at the top level is an entry as a card is, with the
-	   groove between it and the next; only the parts inside a folder run on
-	   without one. */
 	.tree > .nodes > li:not(.series) {
 		padding-block: 0.15rem;
 	}
@@ -927,7 +859,6 @@ const railCards = entries.flatMap((entry) =>
 		width: 0.8rem;
 		height: 0.8rem;
 	}
-	/* A part's number before its title, in the dates' face. */
 	.part {
 		margin-right: 0.45em;
 		font-family: var(--font-mono);
@@ -948,10 +879,7 @@ const railCards = entries.flatMap((entry) =>
 		color: var(--ink-accent);
 	}
 	.tree .folder-body {
-		/* The guide a short way in, so that its parts' icons line up with the
-		   icons of the posts between the cards. */
 		margin: 0 0 0.35rem calc(var(--row-x) - 0.5rem);
-		/* An open part's cards hang off the middle of its icon (TreeSlides). */
 		--slides-at: 0.9rem;
 		border-left: 1px solid var(--groove-cut);
 		box-shadow: inset 1px 0 0 var(--groove-edge);
@@ -962,12 +890,46 @@ const railCards = entries.flatMap((entry) =>
 	.tree .folder-body .name {
 		font-size: calc(1rem * var(--tree-text, 1));
 	}
+	.tree .folder-body .book > details > summary {
+		cursor: pointer;
+		list-style: none;
+		color: var(--index-faint, var(--ink-500));
+	}
+	.tree .folder-body .book > details > summary::-webkit-details-marker {
+		display: none;
+	}
+	.tree .folder-body .book > details > summary:hover {
+		color: var(--index-ink, var(--ink-100));
+	}
+	.tree .folder-body .book > details > summary .icon {
+		width: 0.9rem;
+		flex-basis: 0.9rem;
+		color: inherit;
+	}
+	.tree .folder-body .book:has(li[aria-current='page']) > details > summary {
+		background: var(--index-panel, var(--ground-200));
+		box-shadow: inset -2px 0 0 var(--ink-accent);
+	}
+	.tree .folder-body .book:has(li[aria-current='page']) > details > summary :is(.icon, .part) {
+		color: var(--ink-accent);
+	}
+	.icon.is-stroked {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.tree .folder-body .book > details > .nodes {
+		margin-left: 0.95rem;
+		border-left: 1px solid var(--groove-cut);
+		box-shadow: inset 1px 0 0 var(--groove-edge);
+	}
 
 	@media (max-width: 1099px) {
 		.tree {
 			--row-x: 1rem;
 		}
-		/* Where the list is the page, it is words and no pictograms. */
 		.icon {
 			display: none;
 		}
@@ -975,13 +937,9 @@ const railCards = entries.flatMap((entry) =>
 </style>
 
 <script is:inline>
-	// Inline and straight after the tree, so it happens before the tree first
-	// paints. Only ever on a full load: after that the tree is kept between
-	// pages rather than drawn again, and this has already been done to it.
 	(function () {
 		const tree = document.querySelector('nav.tree');
 
-		// A post dated later than today is left out until its day comes.
 		const now = new Date();
 		const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
 		tree.querySelectorAll('li[data-pubdate]').forEach((li) => {
@@ -990,15 +948,24 @@ const railCards = entries.flatMap((entry) =>
 			if (day > today) li.hidden = true;
 		});
 
-		// A series counts only the parts that are out, and goes once none are.
 		tree.querySelectorAll('li[data-series]').forEach((group) => {
-			const out = group.querySelectorAll('li[data-pubdate]:not([hidden])').length;
+			const shown = group.querySelectorAll('li[data-pubdate]:not([hidden])');
+			const out = shown.length;
 			if (!out) {
 				group.hidden = true;
 				return;
 			}
+			const newest = new Date(Math.max(...Array.from(shown, (li) => Number(li.getAttribute('data-pubdate')))));
+			const time = group.querySelector('[data-series-date] time');
+			if (time) {
+				time.setAttribute('datetime', newest.toISOString());
+				time.textContent = newest.toLocaleDateString('en-us', { year: 'numeric', month: 'short', day: '2-digit' });
+			}
 			const count = group.querySelector('[data-series-count]');
 			if (count) count.textContent = `${out} part${out === 1 ? '' : 's'}`;
+			group.querySelectorAll('li.book').forEach((book) => {
+				book.hidden = !book.querySelector('li[data-pubdate]:not([hidden])');
+			});
 		});
 	})();
 </script>
@@ -1006,13 +973,8 @@ const railCards = entries.flatMap((entry) =>
 <script>
 	import { navigate } from 'astro:transitions/client';
 
-	/* The tree stays on screen from one page to the next, so what it says has
-	   to follow the reader rather than be rendered with each page: which post
-	   is open, and so which folder is. Everything is looked up when it is
-	   needed, never held, because a full load brings a new tree with it. */
 	const tree = () => document.querySelector<HTMLElement>('nav.tree');
 
-	/** The open file, its folder open around it and every other folder shut. */
 	const select = (li: Element | null) => {
 		const root = tree();
 		if (!root) return;
@@ -1020,16 +982,15 @@ const railCards = entries.flatMap((entry) =>
 			if (was !== li) was.removeAttribute('aria-current');
 		});
 		li?.setAttribute('aria-current', 'page');
-		// A post folded shut opens again when the reader goes to another.
 		root.querySelectorAll('li[data-folded]').forEach((was) => {
 			if (was !== li) was.removeAttribute('data-folded');
 		});
 		root.querySelectorAll<HTMLDetailsElement>('li[data-series] > details').forEach((folder) => {
 			folder.open = !!li && folder.contains(li);
 		});
+		li?.closest<HTMLDetailsElement>('li.book > details')?.setAttribute('open', '');
 	};
 
-	// A post's link is a row, or a card for a post that has a cover.
 	const POST_LINK = ':scope > .nodes :is(a.row, li.is-post > a.folder)';
 	const here = () => {
 		const path = location.pathname.replace(/\/?$/, '/');
@@ -1038,8 +999,6 @@ const railCards = entries.flatMap((entry) =>
 		return link?.parentElement ?? null;
 	};
 
-	/* A deck's card on screen, marked among its post's pages (see
-	   TreeSlides): the deck says which as it turns (deck:card). */
 	document.addEventListener('deck:card', (e) => {
 		const { index } = (e as CustomEvent<{ index: number }>).detail;
 		const root = tree();
@@ -1048,9 +1007,6 @@ const railCards = entries.flatMap((entry) =>
 		here()?.querySelector(`[data-slides] > li[data-slide="${index}"]`)?.setAttribute('aria-current', 'step');
 	});
 
-	/* Every page, the one landed on included: the open file is whatever the
-	   address says, which covers the back button as well as a click. Then it is
-	   brought into sight once a folder folding shut above it has stopped. */
 	const follow = () => {
 		const li = here();
 		select(li);
@@ -1063,16 +1019,9 @@ const railCards = entries.flatMap((entry) =>
 		e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 	const beside = matchMedia('(min-width: 1100px)');
 
-	/* Caught on the way down, before the router's own listener (which comes
-	   first on the way up): a link the tree keeps from being followed has to
-	   be stopped before the router sees it, or the router follows it anyway,
-	   to the same page, and the tree is lifted out and put back mid-fold. */
 	document.addEventListener('click', (e) => {
 		if (!plain(e) || !(e.target instanceof Element) || !e.target.closest('nav.tree')) return;
 
-		/* One of a deck's cards: on the deck that is open, turned to there and
-		   then, with no page to load (the deck hears deck:go); on another, the
-		   deck opened at that card, its post marked open on the way. */
 		const slide = e.target.closest<HTMLAnchorElement>('[data-slides] a');
 		if (slide) {
 			const post = slide.closest('[data-slides]')!.parentElement;
@@ -1086,8 +1035,6 @@ const railCards = entries.flatMap((entry) =>
 			return;
 		}
 
-		/* The open post again: nowhere to go, so it folds its cards away, or
-		   unfolds them (see TreeSlides). */
 		const row = e.target.closest('a.row, li.is-post > a.folder');
 		if (row && row.parentElement === here()) {
 			e.preventDefault();
@@ -1095,16 +1042,11 @@ const railCards = entries.flatMap((entry) =>
 			return;
 		}
 
-		/* Optimistic: the tree moves to where the reader is going the moment
-		   they choose it, while the post is still on its way. */
 		if (row) {
 			select(row.parentElement);
 			return;
 		}
 
-		/* Beside an open pane, a series' card opens its first part there.
-		   Inside the series already, or with no pane to open it in, the card
-		   only opens and shuts its folder. */
 		const card = e.target.closest('li[data-series] > details > summary');
 		if (!card || !beside.matches) return;
 		const folder = card.parentElement!;

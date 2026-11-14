@@ -1,9 +1,4 @@
 ---
-// A prose post's controls, on a screen too narrow for the post tree: the
-// same bar a deck has under its cards, stuck to the foot of the screen. In a
-// series, the series menu at its left and the neighbouring parts either side
-// of where this one is; with a thread to discuss it in, the way there at its
-// right.
 import type { SeriesLink } from '../series';
 import CommentButton from './CommentButton.astro';
 import SeriesMenu from './SeriesMenu.astro';
@@ -61,8 +56,6 @@ const inSeries = !!series && parts.length > 1;
 </nav>
 
 <style>
-	/* Stuck to the foot of the pane that scrolls; a wide screen has the tree
-	   beside the post instead. */
 	.series-bar {
 		position: sticky;
 		bottom: 0;
@@ -95,8 +88,6 @@ const inSeries = !!series && parts.length > 1;
 	.series-bar-comment {
 		right: 1rem;
 	}
-	/* With nothing in the middle to hold the bar open, the button does,
-	   at the right. */
 	.series-bar-comment.is-alone {
 		position: static;
 		translate: none;

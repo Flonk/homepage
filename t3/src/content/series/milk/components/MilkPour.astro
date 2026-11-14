@@ -1,56 +1,13 @@
 ---
-/**
- * What milk is made of, poured into a glass a part at a time and left to
- * separate, the most of it first: water, nearly all of it, then the milk
- * sugar, the fat, the proteins and the minerals, each as much of the glass
- * as it is of milk, each settling as a layer on top of the last.
- *
- *   <DeckViz><MilkPour label="Raw milk" /></DeckViz>
- *   <DeckCard vizProps={{ contents: ['water', 'fat'], label: 'Skimmed' }}>…</DeckCard>
- *
- * Under the glass, in capitals, what is in it: `label`, which a card can
- * change as it can the contents.
- *
- * Something other than milk, made of its parts in other shares, as cream
- * or skimmed milk is, takes them as `shares`, in percent by mass:
- *
- *   <MilkPour label="Cream" shares={{ water: 57.7, lactose: 2.84, fat: 36.1, protein: 2.84, minerals: 0.53 }} />
- *
- * Several glasses in one picture pour at once, unless one is poured `after`:
- * that one waits until the glass before it has settled.
- *
- * All of milk goes in unless a card names only some of it; what a card
- * leaves out drains away. Each part gets its share of the particles by the
- * mean composition of cow's milk (Tetra Pak Dairy Processing Handbook,
- * table 2.3), so the water is a deep layer and the rest thin bands, which
- * the glass's narrowing chimney makes thicker. They stack in the order they
- * go in. That is not milk's order: in milk they do not part at all, the
- * sugar and salts are dissolved and the fat and protein held in it; the
- * layers show how much of each there is.
- *
- * Each part is poured as a liquid of its own, LiquidFun's particle fluid
- * (@box2d/particles), with pressure and viscosity, the thin ones of finer
- * drops than the water. Once it has come to rest it is still: a layer drawn
- * as a shape, and the floor the next part is poured onto. While poured it is
- * drawn as one liquid rather than as particles: each a soft blob, the blobs
- * blurred together and cut off at a threshold, so that touching particles
- * merge into one surface.
- */
 interface Props {
-	/** What is in the glass before any card says otherwise. */
 	contents?: string[];
-	/** What the glass holds, written under it. */
 	label?: string;
-	/** Its parts' shares in percent by mass, where it is not milk; any left out are milk's. */
 	shares?: Partial<Record<string, number>>;
-	/** Poured only once the glass before it in its picture has settled. */
 	after?: boolean;
 }
 
 const { contents = ['water', 'lactose', 'fat', 'protein', 'minerals'], label = 'Raw milk', shares = {}, after = false } = Astro.props;
 
-/* The parts of milk, in the order they are poured, with their share of it in
-   percent by mass, mean values for cow's milk. */
 const PARTS = [
 	{ id: 'water', label: 'Water', share: 87.5 },
 	{ id: 'lactose', label: 'Lactose', share: 4.8 },
@@ -61,7 +18,6 @@ const PARTS = [
 for (const id of [...contents, ...Object.keys(shares)])
 	if (!PARTS.some((p) => p.id === id)) throw new Error(`MilkPour: no part of milk called ${id}`);
 for (const p of PARTS) p.share = shares[p.id] ?? p.share;
-// Poured the most first, so each glass fills in the order of what it is most made of.
 PARTS.sort((a, b) => b.share - a.share);
 ---
 
@@ -72,7 +28,6 @@ PARTS.sort((a, b) => b.share - a.share);
 	data-contents={JSON.stringify(contents)}
 	data-after={after ? '' : undefined}
 >
-	<!-- The threshold that turns the blurred blobs into one liquid with a clean edge, one for each part. -->
 	<svg class="milk-pour-filter" aria-hidden="true">
 		{
 			PARTS.map((p) => (
@@ -107,19 +62,12 @@ PARTS.sort((a, b) => b.share - a.share);
 		width: 100%;
 		height: 100%;
 		margin: 0;
-		/* Each part's colour, as it looks on its own, only nudged apart where
-		   they are all but the same: the water near clear, a little cool;
-		   the fat butter yellow, from the carotene in the grass;
-		   and the rest white powders, the milk sugar the whitest, the proteins
-		   (casein and whey) a warm beige, away from the fat's yellow, and the
-		   salts (calcium phosphate above all) a cool grey-white. */
 		--water: #d4dddd;
 		--fat: oklch(0.9 0.09 92);
 		--lactose: oklch(0.99 0.003 90);
 		--protein: oklch(0.86 0.05 55);
 		--minerals: oklch(0.86 0.012 250);
 		--glass: color-mix(in oklab, var(--deck-ink) 45%, transparent);
-		/* The glass's own faint colour, and the light it catches. */
 		--glass-tint: color-mix(in oklab, var(--deck-ink) 5%, transparent);
 		--glass-shine: rgb(255 255 255 / 0.75);
 	}
@@ -139,9 +87,6 @@ PARTS.sort((a, b) => b.share - a.share);
 		width: 100%;
 		height: 100%;
 	}
-	/* Under the glass's foot, centred on it, what it holds; and over the
-	   spout, what is being poured, there only while it is. Placed by the
-	   script. */
 	.milk-pour-label,
 	.milk-pour-pouring {
 		position: absolute;
@@ -164,9 +109,6 @@ PARTS.sort((a, b) => b.share - a.share);
 	.milk-pour-pouring.is-on {
 		opacity: 1;
 	}
-	/* What is in it, each part with its share, in the top left; a part not
-	   yet poured set back. Listed as they lie in the glass, the top layer
-	   first. */
 	.milk-pour-key {
 		display: flex;
 		flex-direction: column-reverse;

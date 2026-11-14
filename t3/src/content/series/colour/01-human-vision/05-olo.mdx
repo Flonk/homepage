@@ -8,18 +8,12 @@ description: ""
 pubDate: "August 21 2026"
 ---
 
-import ConeResponse from "./components/ConeResponse.astro";
-import DeckCard from "../../../components/DeckCard.astro";
-import DeckViz from "../../../components/DeckViz.astro";
-import VizPhase from "../../../components/VizPhase.astro";
-import VizStill from "../../../components/VizStill.astro";
+import ConeResponse from "../components/ConeResponse.astro";
+import DeckCard from "../../../../components/DeckCard.astro";
+import DeckViz from "../../../../components/DeckViz.astro";
+import VizPhase from "../../../../components/VizPhase.astro";
+import VizStill from "../../../../components/VizStill.astro";
 
-{/* The prism first, then part three's graph, carried over because this post
-    picks up exactly where that one left off: the curves are what say which
-    cone signals light can and cannot produce, and olo is one of the ones it
-    cannot. A viz of its own — the space of possible signals, with the
-    unreachable part marked — is the thing to build here when the prose knows
-    what it wants. The first phase listed is the one a deck opens on. */}
 <DeckViz>
   <VizPhase name="prism">
     <VizStill
@@ -41,7 +35,6 @@ import VizStill from "../../../components/VizStill.astro";
   In particular, two photons can stimulate cones in ways that a single photon cannot, leading to us seeing *non-spectral* colours.
 </DeckCard>
 
-{/* Part three's curves, to look at combined stimulation on. */}
 <DeckCard vizProps={{ phase: "cones", marks: [650, 420], probe: false }}>
   ## Is pink a real colour?
 
@@ -69,11 +62,6 @@ import VizStill from "../../../components/VizStill.astro";
 
   Is it real? Well, it is a distinct perceptual experience that we can have, and in that sense it is real -- at least, no more or less real than pink.
 </DeckCard>
-{/* The same graph again, with four lights on it as bars rather than one
-    wavelength as a mark, and the handle walking the line of mixtures that all
-    come to this colour instead of walking the band. The bars change places;
-    the disc and the three readings do not. The wavelengths are not free: see
-    metamerLine in lib/spectrum.ts for why these four. */}
 <DeckCard
   vizProps={{
     phase: "cones",
@@ -94,15 +82,10 @@ import VizStill from "../../../components/VizStill.astro";
   The fact that we perceive light via three different detectors means that by just picking three wavelengths of light, preferably spaced out across the visible spectrum, we can mix any colour that our eyes can see, even the non-spectral ones. This is what makes screens work! 
 </DeckCard>
 
-{/* The same graph once more, with L split in two by a pair of filters. The
-    rainbow deliberately does not change: what such a pair of eyes would see is
-    no more drawable than the mirrored eye of part three was, and here there is
-    not even a stand-in to offer. See lib/cones.ts for the filters, and for
-    what the arrangement does and does not amount to. */}
 <DeckCard vizProps={{ phase: "cones", vision: "filtered", marks: [], probe: true }}>
   ## Dichoptic Tetrachromacy
 
-  A particularly enterprising nerd called [Ooquai](https://www.youtube.com/watch?v=NLC38iB7deE&t=2077s) has been building a pair of glasses with a filter on each eye. The left eye filters away all light > 610nm and the right eye filters away all light < 625nm, essentially giving him a fourth cone type that recognizes deep red light.
+  A particularly enterprising nerd called [Ooqui](https://www.youtube.com/watch?v=NLC38iB7deE&t=2077s) has been building a pair of glasses with a filter on each eye. The left eye filters away all light > 610nm and the right eye filters away all light < 625nm, essentially giving him a fourth cone type that recognizes deep red light.
 
   This gives him a fourth dimension of colour vision, and many amazing opportunities to see more impossible colours like pink by stimulating each of the four cones in ways that are impossible with just three. He calls this *dichoptic tetrachromacy*, and it is a fascinating way to explore the limits of human colour perception.
 </DeckCard>

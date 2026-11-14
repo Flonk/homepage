@@ -3,17 +3,12 @@ import { zoom, type ZoomTransform } from 'd3-zoom';
 import type { Camera, Drawing } from './types';
 
 const GLIDE_MS = 750;
-// How long after the last zoom or pan the picture counts as still again.
 const STILL_AFTER_MS = 150;
 
-/* Looked round as a map is: the wheel or a pinch to zoom, a drag on the
-   ground or a node to pan, a double-click or double-tap to zoom in. */
 export const makeCamera = (G: Drawing): Camera => {
 	const { viewport } = G;
 	let stillTimer = 0;
 	G.signal.addEventListener('abort', () => clearTimeout(stillTimer));
-	/* The wheel over a table's list scrolls it, not the picture, while it
-	   has further to go; and a finger dragged on it (see cheeseList.ts). */
 	const pictureAt = (clientX: number, clientY: number) => {
 		const rect = viewport.canvas.getBoundingClientRect();
 		return viewport.screenToPicture(clientX - rect.left, clientY - rect.top);
@@ -33,7 +28,6 @@ export const makeCamera = (G: Drawing): Camera => {
 		},
 		{ passive: false, signal: G.signal },
 	);
-	// One finger on a list: its scroll, not a pan; two still pinch.
 	const onList = (e: TouchEvent) => {
 		if (e.touches.length !== 1) return false;
 		const { x, y } = pictureAt(e.touches[0].clientX, e.touches[0].clientY);
@@ -56,7 +50,6 @@ export const makeCamera = (G: Drawing): Camera => {
 	viewport.canvas.addEventListener('touchend', () => (fingerY = null), { passive: true, signal: G.signal });
 	const zoomBehavior = zoom<HTMLCanvasElement, unknown>()
 		.scaleExtent([0.5, MAX_ZOOM])
-		// As d3 has it, but not the wheel over a list, which scrolls it; a pinch (the wheel with ctrl) still zooms.
 		.filter((e) => (!e.ctrlKey || e.type === 'wheel') && !e.button && !(e.type === 'wheel' && scrollsList(e)) && !(e.type === 'touchstart' && onList(e)))
 		.on('zoom', (e) => {
 			viewport.zoom = e.transform;

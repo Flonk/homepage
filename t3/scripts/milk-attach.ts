@@ -1,18 +1,8 @@
-/*
- * After the write fleet (see research/prompts/write.md): each new example
- * that is no cheese added to its product's examples, in the order the
- * units give them; countries the map does not know taken out of every new
- * node; and what the fleet did not write, said. Run again, it changes
- * nothing more.
- *
- *   npm run milk:attach
- */
 import fs from 'node:fs';
 import path from 'node:path';
 
 const GRAPH = path.resolve('src/content/series/milk/data');
 const WRITE = path.join(GRAPH, 'research', 'write');
-// Parents the triage named by a work-list id that became something else by hand.
 const MOVED: Record<string, string> = { cafeAuLait: 'milkCoffee' };
 
 type Example = { item: string; id: string; parent?: string; family?: string };
@@ -43,14 +33,10 @@ for (const { item, id, parent } of units.filter((u) => u.kind === 'example').fla
 		attached.set(to, [...(attached.get(to) ?? []), id]);
 	}
 }
-/* A parent that is itself an example (the triage named one) cannot hold
-   examples: they go to the product it is an example of. */
 const products = fs.readdirSync(path.join(GRAPH, 'nodes')).map((f) => f.replace(/\.json$/, ''));
-// Nor does one drawn again (a link): they go to the product it is.
 const productOf = (id: string): string | undefined => {
 	const node = read(id);
 	if (node.link) return productOf(node.link);
-	// Hung under a ruler at its value, it has no room for examples: they go to the ruler's product, what it is made from.
 	if (node.at !== undefined) {
 		const way = fs.readdirSync(path.join(GRAPH, 'processes')).find((f) => f.endsWith(`--${id}.json`));
 		return way && productOf(JSON.parse(fs.readFileSync(path.join(GRAPH, 'processes', way), 'utf8')).from[0]);

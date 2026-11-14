@@ -3,7 +3,6 @@ import Choice from '../Choice.astro';
 import ColorSliders from '../ColorSliders.astro';
 import Pill from '../Pill.astro';
 
-/** Where the colour starts, in OKLCH. */
 const START: [number, number, number] = [0.7, 0.16, 250];
 const GAMUTS = ['sRGB', 'Display P3', 'Rec. 2020'];
 ---
@@ -33,23 +32,16 @@ const GAMUTS = ['sRGB', 'Display P3', 'Rec. 2020'];
 	const SECONDS = 7;
 	const HOLD = 1;
 	const CYCLE = SECONDS + 2 * HOLD;
-	/** How long a pacing, and how long a gamut, before each throws itself. */
 	const SHOW = 6;
 	const STOPS = [1, 0, 0.65, 0.2];
 	const SPACES: Space[] = ['srgb', 'p3', 'rec2020'];
 
-	/* What each channel walks between, which is not the whole of what it can
-	   hold. Lightness taken to either end puts the swatch at black or white for
-	   a second or two, and takes the other two bars with it — every ramp here
-	   is drawn for the lightness the colour is at. A band that stays a colour
-	   is the one worth watching. */
 	const WALK: [number, number][] = [
 		[0.35, 0.9],
 		[0, 0.3],
 		[0, 360],
 	];
 
-	// Once for every page it is on: see lib/page.ts.
 	eachPage((signal) => {
 		const panel = document.querySelector<HTMLElement>('[data-anim-demo]');
 		const pace = panel?.querySelector<HTMLElement>('[data-pace]');
@@ -70,15 +62,10 @@ const GAMUTS = ['sRGB', 'Display P3', 'Rec. 2020'];
 		const mine = () => performance.now() < mineUntil;
 		const claim = () => (mineUntil = performance.now() + SHOW * 2 * 1000);
 
-		/* One motion for the three channels, because they are one colour between
-		   them: three would be three clocks agreeing by luck, and the point of a
-		   context is that they cannot disagree. */
 		const walk: Motion = {
 			at: (t) => t,
 			apply: (t) => {
 				const value = WALK.map((_, i) => {
-					// A third of a cycle apart, so the three read as one colour
-					// moving rather than as three bars doing the same thing.
 					const u = t + (i * CYCLE) / 3;
 					const at =
 						pacing === 1
@@ -99,9 +86,6 @@ const GAMUTS = ['sRGB', 'Display P3', 'Rec. 2020'];
 		};
 		const leave = [ctx.add(walk)];
 
-		/* The pill and the menu throw themselves, on the same clock the colour
-		   runs on — so a hand anywhere holds all three, and nothing changes
-		   underneath somebody who is looking at it. */
 		leave.push(
 			ctx.add({
 				at: (t) => Math.floor(t / SHOW) % 3,
@@ -118,13 +102,10 @@ const GAMUTS = ['sRGB', 'Display P3', 'Rec. 2020'];
 				at: (t) => Math.floor(t / SHOW + 0.5) % SPACES.length,
 				apply: (v) => {
 					if (mine() || rows[v]?.getAttribute('aria-checked') === 'true') return;
-					// Through the menu's own press, so it moves its knob and tells
-					// anyone listening the same way a reader's press would.
 					rows[v]?.click();
 				},
 			}),
 		);
-		// The clock is the panel's, and goes on after the page unless told.
 		signal.addEventListener('abort', () => leave.forEach((drop) => drop()), { once: true });
 
 		gamut.addEventListener('choice:input', (event) => {
@@ -164,7 +145,6 @@ const GAMUTS = ['sRGB', 'Display P3', 'Rec. 2020'];
 		color: var(--ink-300);
 	}
 
-	/* The menu, the bars and the colour they are picking, left to right. */
 	.row {
 		display: flex;
 		align-items: stretch;
@@ -172,14 +152,10 @@ const GAMUTS = ['sRGB', 'Display P3', 'Rec. 2020'];
 		block-size: 11rem;
 	}
 
-	/* Its own height, not the row's: a menu is as tall as its options, and
-	   stretching it only spreads them out. */
 	.gamut {
 		align-self: start;
 	}
 
-	/* One colour, edged in itself lifted — the same pair the bars are painted
-	   from, which is what makes it the reading rather than a decoration. */
 	.swatch {
 		flex: 1 1 6rem;
 		border-radius: var(--radius-large);

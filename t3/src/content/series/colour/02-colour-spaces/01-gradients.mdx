@@ -7,23 +7,15 @@ description: ""
 pubDate: "August 21 2026"
 ---
 
-import DeckCard from "../../../components/DeckCard.astro";
-import DeckViz from "../../../components/DeckViz.astro";
-import GradientBand from "./components/GradientBand.astro";
-import MixKnob from "./components/MixKnob.astro";
-import RgbCube from "./components/RgbCube.astro";
-import VizPhase from "../../../components/VizPhase.astro";
+import DeckCard from "../../../../components/DeckCard.astro";
+import DeckViz from "../../../../components/DeckViz.astro";
+import GradientBand from "../components/GradientBand.astro";
+import MixKnob from "../components/MixKnob.astro";
+import RgbCube from "../components/RgbCube.astro";
+import VizPhase from "../../../../components/VizPhase.astro";
 
-{/* The thing itself first, then the machinery. The band is a plain sRGB
-    gradient, which is the arithmetic card two writes out; the cube is part
-    one's, opened at the setting that post spent seven cards building up to --
-    two dots, the line between them, and a swatch that is the gradient along
-    it. The first phase listed is the one a deck opens on. */}
 <DeckViz>
   <VizPhase name="band">
-    {/* sRGB, not the component's own default of OKLCH: this band is the thing
-        the next card writes the arithmetic for, so it has to be the run that
-        arithmetic produces -- grey-brown trough in the middle and all. */}
     <GradientBand
       from="#ff8a1e"
       to="#1e5cff"
@@ -31,9 +23,6 @@ import VizPhase from "../../../components/VizPhase.astro";
       label="A gradient running from orange to blue."
     />
   </VizPhase>
-  {/* The band's own two ends, with one mixture of them pulled out and held
-      still. Same colours throughout the post, so the three phases are three
-      views of one gradient rather than three pictures. */}
   <VizPhase name="mix">
     <MixKnob from="#ff8a1e" to="#1e5cff" />
   </VizPhase>

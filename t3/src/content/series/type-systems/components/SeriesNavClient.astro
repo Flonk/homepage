@@ -88,7 +88,6 @@ const {
 				return;
 			}
 
-			// Use trimmed text content so no leading/trailing spaces end up inside the link.
 			const text = (span.textContent || '').trim();
 			const a = document.createElement('a');
 			a.href = href;

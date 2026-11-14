@@ -5,13 +5,8 @@ import { pillBox, moved, gap } from './util';
 import { arrowFootprint } from './arrowFootprint';
 import { nestedBend } from './gaps';
 
-// A box, and whether it is of the arrow into its product.
 type Footprint = Box & { arrowIn?: true };
 
-/* Squaring up strands with their children: a child its strand runs into
-   nearly level would be met by a jog too short to draw well, so the
-   parent, or else the child with all made from it, is moved up or down
-   so the strand meets it square on. */
 export const strandStraightener = ({ tree, sizes, labels, gaps, strands, contents, rulers, panels }: PlacementInputs, comeInBy: Map<Node, number>) => {
 	const { root, nodes, parent, childrenOf } = tree;
 	const { hungUnderRuler, panelContents, panelContaining, rulerAbove, busUnder, busAbove } = contents;
@@ -20,22 +15,16 @@ export const strandStraightener = ({ tree, sizes, labels, gaps, strands, content
 	const { strandYs, strandSides, jogTooShort, jogNegligible } = strands;
 	const footprintOfArrow = arrowFootprint(sizes, labels, gaps, comeInBy);
 
-	// It and all laid out under it: its branch, its ruler's lists, its panel.
 	const withAllUnder = (n: Node): Node[] => [
 		n,
 		...[...childrenOf(n), ...(hungUnderRuler.get(n) ?? []), ...(panelContents.get(n) ?? []), ...(busUnder.get(n) ?? [])].flatMap(withAllUnder),
 	];
-	/* What a product takes up where it is: its pill, the arrow into it with
-	   its label over it, and (`withTrunk`) the line out of it to its trunk
-	   and down the trunk; or the arrow down into it from a ruler. */
 	const footprint = (n: Node, withTrunk = true): Footprint[] => {
 		const boxes: Footprint[] = [moved(pillBox(n), n.y)];
-		// In a panel, only its pill; the panel is its family's.
 		if (panelContaining(n)) return boxes;
 		if (panelContents.has(n)) boxes.push(moved(panels.panelBoxRelative(n), n.y));
 		const p = parent.get(n);
 		const r = rulerAbove(n);
-		// Off a bus, the drop into it from the bus over the row.
 		if (busAbove(n)) boxes.push({ x0: n.x - lineWidth(n), x1: n.x + lineWidth(n), y0: n.y - n.h / 2 - 2 * lineWidth(n), y1: n.y - n.h / 2 });
 		else if (r) {
 			const t = rulers.rulerTickX(r, n.at!);
@@ -54,10 +43,6 @@ export const strandStraightener = ({ tree, sizes, labels, gaps, strands, content
 		}
 		return boxes;
 	};
-	/* Each footprint, with its trunk and without, kept till it changes: as it
-	   moves up or down, or its children do (its trunk runs down to them), or
-	   its ruler does (its arrow drops from it). Squaring up only moves
-	   things up and down, so nothing else changes it. */
 	const keptWith = new Map<Node, Footprint[]>();
 	const keptWithout = new Map<Node, Footprint[]>();
 	const footprintKept = (n: Node, withTrunk: boolean) => {
@@ -82,10 +67,6 @@ export const strandStraightener = ({ tree, sizes, labels, gaps, strands, content
 	const clash = (a: Box, b: Box) =>
 		a.x0 < b.x1 + gap(a, b, 0) && b.x0 < a.x1 + gap(a, b, 0) && a.y0 < b.y1 + gap(a, b, ROW_GAP) && b.y0 < a.y1 + gap(a, b, ROW_GAP);
 	const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-	/* Of `boxes`, those that could reach any of `near`: within, all round,
-	   the most room a pair of them could ask (see gap), as reckoned by
-	   `room`. Only these need be looked at one by one; the rest cannot
-	   clash with any of them, so leaving them out changes nothing. */
 	const within = (boxes: Box[], near: Box[], room: (b: Box) => number) => {
 		const x0 = Math.min(...near.map((b) => b.x0));
 		const x1 = Math.max(...near.map((b) => b.x1));
@@ -96,12 +77,9 @@ export const strandStraightener = ({ tree, sizes, labels, gaps, strands, content
 			return b.x0 < x1 + m && x0 < b.x1 + m && b.y0 < y1 + m && y0 < b.y1 + m;
 		});
 	};
-	/* Moves them by `by`, if that brings them near nothing they were not
-	   near already and puts no pill on another; else leaves them. */
 	const tryMove = (moving: Node[], by: number) => {
 		const p = parent.get(moving[0]);
 		const isMoving = new Set(moving);
-		// All else as it is before they move; not the arrows into what they make, which they are meant to meet.
 		const all = nodes.filter((n) => !isMoving.has(n)).flatMap((n) => footprintKept(n, n !== p).filter((b) => !(b.arrowIn && isMoving.has(parent.get(n)!))));
 		const before = moving.flatMap((n) => footprint(n));
 		moveBy(moving, by);
@@ -119,12 +97,6 @@ export const strandStraightener = ({ tree, sizes, labels, gaps, strands, content
 		moveBy(moving, -by);
 		return false;
 	};
-	/* Of a parent's children met by a jog too short, the thickest: the
-	   parent moved to meet it, if the parent is not itself met square that
-	   way already, so as not to undo it. Any others met short are moved
-	   level with their strands, with all made from them, where there is
-	   room; a branch point, with no pill, at least by itself. Down from
-	   milk. */
 	const squared = new Set<Node>();
 	const squareUnder = (p: Node) => {
 		if (!squared.has(p)) {
@@ -132,19 +104,13 @@ export const strandStraightener = ({ tree, sizes, labels, gaps, strands, content
 				.map(([k, y]) => ({ k, by: k.y - y }))
 				.filter(({ k, by }) => jogTooShort(k, by))
 				.sort((a, b) => lineWidth(b.k) - lineWidth(a.k) || Math.abs(a.by) - Math.abs(b.by))[0];
-			// The parent alone, where that brings it near nothing either.
 			if (thickest && tryMove([p], thickest.by)) squared.add(thickest.k);
 		}
-		/* On each side, in the order they turn: once a strand there has
-		   turned, one met short after it hugs it instead, moved just far
-		   enough off its slot to bend round it all the way and then peel off
-		   straight into its product, so no gap opens between the two. */
 		const { slots, up, down } = strandSides(p);
 		for (const [side, away] of [
 			[up, -1],
 			[down, 1],
 		] as const) {
-			// The bend of the last strand on this side that turns, and its width (see turnStrandsOf).
 			let inner = CORNER;
 			let before = 0;
 			let turned = false;

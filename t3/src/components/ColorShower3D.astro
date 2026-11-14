@@ -2,11 +2,8 @@
 import ColorShower from './ColorShower.astro';
 
 export interface Props {
-  /** Array of OKLCH swatches */
   swatches: { l: number; c: number; h: number }[];
-  /** Bar height (e.g. `30`, `"2rem"`) */
   height?: number | string;
-  /** Fixed defaults for each axis when overlaying other axes */
   defaultL?: number;
   defaultC?: number;
   defaultH?: number;
@@ -43,7 +40,6 @@ const heightCss = typeof height === 'number' ? `${height}px` : height;
 </style>
 
 <div class="grid-3d">
-  <!-- Hue axis (varies hue, fixed L/C) -->
   <div style="margin-bottom: 1rem;">
     <ColorShower
       axis="hue"

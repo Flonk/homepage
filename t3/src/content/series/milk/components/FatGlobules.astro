@@ -1,27 +1,5 @@
 ---
-/**
- * A drop of raw milk under the microscope, laid over the glass: the fat as
- * globules drifting in the water, most of them three or four micrometres
- * across, each in its own thin membrane, and between them the casein
- * micelles, some thirty times smaller, as a fine dust.
- *
- *   <DeckViz>
- *     <MilkPour />
- *     <FatGlobules />
- *   </DeckViz>
- *
- *   <DeckCard vizProps={{ overlay: 'fat' }}>…</DeckCard>   show it
- *   <DeckCard vizProps={{ overlay: null }}>…</DeckCard>    put it away
- *
- * Drawn as a light microscope shows them: the globules round drops of oil,
- * lit from one side and edged dark where they bend the light, at different
- * depths in the drop, the nearer lying in front of the rest; the microscope
- * focused on the front of the drop, so that what is there is sharp and what
- * lies further back soft and pale.
- * An overlay as <VizImage> is one; see DeckPost.
- */
 interface Props {
-	/** The name cards show it by. */
 	name?: string;
 }
 
@@ -43,7 +21,6 @@ const { name = 'fat' } = Astro.props;
 	.fat {
 		place-self: center;
 		position: relative;
-		/* Over everything the glass puts up, as <VizImage> is. */
 		z-index: 2;
 		display: flex;
 		flex-direction: column;
@@ -67,9 +44,6 @@ const { name = 'fat' } = Astro.props;
 	.fat[data-viz-active='true'] {
 		opacity: 1;
 	}
-	/* Round, as a microscope's field is, and as big as the pane allows with
-	   the key still under it. The water lit brightest in the middle, and
-	   the field darkening towards its edge, as through an eyepiece. */
 	.lens {
 		position: relative;
 		width: min(18rem, calc(100cqh - 5rem), calc(100cqw - 3rem));
@@ -109,7 +83,6 @@ const { name = 'fat' } = Astro.props;
 	}
 	.bar {
 		display: block;
-		/* Set by the script to five micrometres on the canvas. */
 		width: var(--five, 3rem);
 		height: 3px;
 		background: var(--deck-ink);

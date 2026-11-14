@@ -3,10 +3,6 @@ import { render } from 'astro:content';
 import BlogPost from '../layouts/BlogPost.astro';
 import { loadSite, newestFirst } from '../site';
 
-// Beside the list on a wide screen: the newest prose post or chapter that is
-// out by the time the site is built. A deck is a full screen of its own and
-// does not fit in half of one. A post dated later than the build is left to
-// the list, which shows it once its day comes.
 const builtAt = Date.now();
 const [latest] = (await loadSite()).pages
 	.filter((page) => !page.data.hidden && page.data.format !== 'deck')

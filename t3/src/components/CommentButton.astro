@@ -1,7 +1,4 @@
 ---
-// The way to the post's discussion, for the bottom right of its controls: a
-// speech bubble the size of the arrows beside it, out to the thread on
-// Hacker News given as `hn` in the post's frontmatter.
 interface Props {
 	href: string;
 }
@@ -16,7 +13,6 @@ const { href } = Astro.props;
 </a>
 
 <style>
-	/* The same box as the series menu's button (see SeriesMenu). */
 	.comment-btn {
 		display: flex;
 		font-size: 1.1rem;

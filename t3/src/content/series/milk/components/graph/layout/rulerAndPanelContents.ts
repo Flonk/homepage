@@ -3,11 +3,6 @@ import type { ProductTree, RulerAndPanelContents } from './types';
 import { group } from './util';
 import { BUS_LEAST, ripening } from './bus';
 
-/* Takes out of the tree's children what is laid out apart from its
-   branches, once it has counted towards the sizes: the products hung
-   under a ruler at their values, a family's cheeses in its panel, and a
-   parent's many tables set out in a row off a bus (see bus.ts).
-   Anything else made from them branches off as from any product. */
 export const takeOutRulerAndPanelContents = ({ parent, children }: ProductTree): RulerAndPanelContents => {
 	const hungUnderRuler = new Map<Node, Node[]>();
 	for (const [p, kids] of [...children])
@@ -17,7 +12,6 @@ export const takeOutRulerAndPanelContents = ({ parent, children }: ProductTree):
 			if (rest.length) children.set(p, rest);
 			else children.delete(p);
 		}
-	// A panel's cheeses: its examples. Its products stay.
 	const panelContents = new Map<Node, Node[]>();
 	for (const [p, kids] of children)
 		if (p.panel) {
@@ -26,7 +20,6 @@ export const takeOutRulerAndPanelContents = ({ parent, children }: ProductTree):
 			children.set(p, kids.filter((k) => !inPanel(k)));
 			if (!children.get(p)!.length) children.delete(p);
 		}
-	// Many tables under one parent: out of its branches, into a row, the quickest ripened first.
 	const busUnder = new Map<Node, Node[]>();
 	for (const [p, kids] of [...children]) {
 		const tables = kids.filter((k) => panelContents.has(k));
@@ -46,7 +39,6 @@ export const takeOutRulerAndPanelContents = ({ parent, children }: ProductTree):
 		},
 		panelContaining: (n) => {
 			const p = parent.get(n);
-			// A product made from it is not in its panel, only its cheeses are.
 			return p && panelContents.get(p)?.includes(n) ? p : null;
 		},
 		rulerAbove: (n) => {

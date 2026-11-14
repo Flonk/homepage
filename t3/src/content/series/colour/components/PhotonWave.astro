@@ -1,93 +1,12 @@
 ---
-/**
- * A photon oscillating up and down, drawing the sine wave it traces out
- * behind it as it goes.
- *
- * The camera travels with it, so the dot holds its place and the wave it has
- * already laid down streams away to the left. Nothing about the light differs
- * from watching the dot cross a fixed pane — it is the same motion from a
- * different seat — but it puts the thing you are meant to be looking at in one
- * place, and gets rid of the lap: the wave never has to wrap around and
- * overwrite itself at the edge.
- *
- * Everything on screen comes from two scale factors and nothing else: one for
- * space, one for time. Fix those and the wavelength, the travel speed and the
- * rate of the wiggle all follow, and they stay in step with each other the way
- * the real quantities do — light of every colour travels at the same speed, so
- * the rate the wave streams past never changes, and only the wave itself gets
- * longer or shorter.
- *
- * Along the top runs the spectrum itself, on a logarithmic axis from 1 MHz
- * to 10²¹ Hz, with a mark showing where the light being drawn sits on it. That
- * axis is the honest way to show fifteen decades at once, and it is what makes
- * the visible band come out as the two-percent slice it really is.
- *
- * The dot riding the wave is a picture, not a photon. A real photon has no
- * position wiggling about a line, and the wave is an amplitude of a field
- * rather than a displacement of anything; the height here carries no units at
- * all. What is faithful is the relationship between colour, wavelength and
- * frequency, which is the point of the card.
- */
 interface Props {
-	/**
-	 * Frequency of the light, in terahertz. Visible light runs roughly 400 THz
-	 * at the red end to 790 THz at the violet end.
-	 */
 	frequency?: number;
-	/**
-	 * Draw the wave in an approximation of the colour that light of this
-	 * frequency looks like, rather than in white. Off by default: that colour is
-	 * a claim about the eye rather than about the light, and a card is entitled
-	 * to talk about wavelength and frequency before making it.
-	 */
 	spectral?: boolean;
-	/**
-	 * Run the frequency up and down between these two, in THz, instead of
-	 * holding one — the whole spectrum going past rather than a sample of it.
-	 * Low first. The sweep is geometric and runs at a constant rate, so equal
-	 * times cover equal ratios: the mark crosses the spectrum axis at an even
-	 * speed and turns round at the ends. Linear in the frequency itself would
-	 * be no use — nine tenths of that range is above the visible band, so it
-	 * would spend nine tenths of the time up there.
-	 *
-	 * Both ends are limited by the drawing rather than by physics. At the top
-	 * the trace holds one height per pixel of travel, so the wave runs out of
-	 * samples: 6000 THz leaves 14.5 of them to a wave, which flattens a peak by
-	 * 2%, and 8000 THz leaves 10.9. At the bottom the limit is not the frequency
-	 * but the window — a wave has to fit in the pane to be seen as a wave, and
-	 * the photon has to get through a turn of it while the sweep is down there.
-	 * 120 THz is a 724px wave and a 4.2s turn, which is one whole wave on a
-	 * laptop; 80 THz is 1087px and 6.3s, which needs a wide screen; 40 THz is
-	 * 2173px and 12.5s, which no pane can hold, and which arrives as an arc
-	 * that never closes. Below that there is nothing left to see at all.
-	 *
-	 * The readout keeps saying what is actually being shown.
-	 */
 	sweep?: [number, number];
-	/** How long one round trip of the sweep takes, in seconds. */
 	sweepSeconds?: number;
-	/**
-	 * Show the spectrum axis along the top, with a mark at the light being
-	 * drawn. Not to be confused with `spectral`, which is about the colour of
-	 * the wave rather than about this bar.
-	 */
 	spectrumBar?: boolean;
-	/**
-	 * Close the spectrum axis in on the visible band, so the rainbow fills the
-	 * bar with a slice of the infrared and the ultraviolet left at the ends.
-	 * The band names go with it: once the axis is all rainbow there is nothing
-	 * left for them to tell apart.
-	 */
 	zoom?: boolean;
-	/**
-	 * Let the reader take hold of the mark on the spectrum axis and pick a
-	 * frequency for themselves. What they pick holds for `idleResume` seconds
-	 * after they last touch it, and then the wave goes back to what it was
-	 * doing — carrying on from the frequency they left it at rather than
-	 * snapping back to one.
-	 */
 	drag?: boolean;
-	/** Seconds a reader's pick is held before the wave takes over again. */
 	idleResume?: number;
 }
 
@@ -119,18 +38,7 @@ const {
 >
 	<canvas data-canvas></canvas>
 	<div class="spectrum" data-spectrum data-on={spectrumBar ? 'true' : 'false'}>
-		{/* The visible band is too narrow to letter, which is the point of it, so
-		    its name is called out above the bar on a leader instead. */}
 		<div class="spectrum-callout"><span data-spectrum-callout>Visible</span></div>
-		{/* The same bar as everywhere else in the series, with the spectrum itself
-		    as its backdrop — see VizTrack. Its thumb is a hairline standing proud
-		    of the bar at both ends, because over a rainbow anything thicker reads
-		    as one more stripe of it rather than as a mark against a scale. The
-		    little triangle is this card's own, hung on the thumb through the slot
-		    VizTrack leaves for it. */}
-		{/* No fill: the bar already has the spectrum on it, and the mark says
-		    where on it we are. The backdrop arrives at runtime, since it depends
-		    on how far the axis has closed in. */}
 		<VizTrack
 			class="spectrum-bar"
 			fill={false}
@@ -142,9 +50,6 @@ const {
 			drag={drag}
 		/>
 		<div class="spectrum-bands" data-spectrum-bands></div>
-		{/* What the rainbow runs into once the axis has closed in on it and the
-		    band names have gone. Anchored to the ends rather than to a
-		    frequency: they name what is off the bar, not what is on it. */}
 		<div class="spectrum-edges" data-spectrum-edges>
 			<span class="spectrum-edge-lo">&lsaquo; Infrared</span>
 			<span class="spectrum-edge-hi">Ultraviolet &rsaquo;</span>
@@ -164,9 +69,6 @@ const {
 		min-width: 0;
 		min-height: 0;
 		font-family: var(--font-mono);
-		/* Inherited from the deck, which knows whether this post's viz sits on
-		   the light ground or the dark one; the fallbacks are the light pair, for
-		   a use outside a deck. */
 		--ink: var(--deck-ink, #35302a);
 		--ink-dim: var(--deck-ink-dim, #7a7264);
 		color: var(--ink);
@@ -178,13 +80,7 @@ const {
 		height: 100%;
 	}
 
-	/* Laid over the canvas along the top. The wave keeps to the middle half of
-	   the pane, so the two do not meet. */
 	.spectrum {
-		/* Two things about the bar. What is behind it is painted at runtime, so
-		   it starts with nothing rather than with the grey a bar with no backdrop
-		   would show; and it carries a rule, which is a transparent border with
-		   the lifted ramp showing through it — see paintSpectrum and VizTrack. */
 		--track-rest: transparent;
 		--track-border: 1px solid transparent;
 
@@ -198,17 +94,11 @@ const {
 		text-transform: uppercase;
 	}
 
-	/* Faded rather than dropped: it is out of the flow anyway, so there is
-	   nothing for the layout to notice, and going the whole way to
-	   `visibility` keeps it off the pointer and out of the a11y tree once it
-	   has gone. That switch is held back until the fade is done on the way out,
-	   and taken immediately on the way in. */
 	.spectrum[data-on='false'] {
 		opacity: 0;
 		visibility: hidden;
 	}
 
-	/* Only once the deck has settled the opening card; see the script. */
 	.spectrum[data-anim='on'] {
 		transition:
 			opacity 0.45s ease,
@@ -242,8 +132,6 @@ const {
 		color: var(--ink);
 	}
 
-	/* A leader down to the sliver the label belongs to, which is far too narrow
-	   to letter and would be easy to mistake for a band boundary otherwise. */
 	.spectrum-callout span::after {
 		content: '';
 		position: absolute;
@@ -255,8 +143,6 @@ const {
 		opacity: 0.55;
 	}
 
-	/* The affordance, and the only part of the control that is drawn: shown
-	   only where a card has asked for one. */
 	.spectrum-knob {
 		display: none;
 		position: absolute;
@@ -282,8 +168,6 @@ const {
 		color: var(--ink-dim);
 	}
 
-	/* :global, because these labels are made by the script, and so never carry
-	   the attribute a scoped selector is compiled to look for. */
 	.spectrum-bands :global(span) {
 		position: absolute;
 		top: 0;
@@ -291,7 +175,6 @@ const {
 		white-space: nowrap;
 	}
 
-	/* Laid over the row the band names use, so the two swap without moving. */
 	.spectrum-edges {
 		position: absolute;
 		left: 0;
@@ -359,57 +242,20 @@ const {
 	import { eachPage } from '../../../../lib/page';
 	import { pixelRatio } from '../../../../lib/canvas';
 
-	/* ---- the two scales -------------------------------------------------
-	   Space: how many screen pixels stand for a nanometre. Time: how much
-	   slower than life this runs. Everything else is worked out from them, so
-	   the picture stays self-consistent whatever frequency it is showing.
-
-	   The slowdown is the number it is because of what it has to achieve.
-	   Green light oscillates about 545 million million times a second; to see
-	   that as a wiggle roughly once a second, the factor has to be around ten
-	   to the fourteenth. Nothing smaller is in the running — at a factor of a
-	   thousand it would still be flickering 545 billion times a second. */
 	const SLOWDOWN = 5e14;
 	const PX_PER_NM = 0.29;
 
-	/* How much of the trace behind the dot is lit, and how finely that fade is
-	   stepped. A couple of wavelengths' worth: enough to read as a trail, short
-	   enough that it is clearly the dot dragging it. */
 	const TAIL_PX = 280;
 	const TAIL_STEP = 10;
 
-	/* Where along the pane the photon sits. Off to the right, so that nearly all
-	   of the width is given to the wave streaming back from it, with enough room
-	   ahead for its glow. */
 	const HEAD_FRAC = 0.72;
 
-	/** How the slowdown is written out, once, rather than derived by eye. */
 	const SLOWDOWN_TEXT = '5 × 10¹⁴';
 
 
-	/* ---- the spectrum axis ----------------------------------------------
-	   Fifteen decades, so the axis has to be logarithmic; a linear one would
-	   put everything below X-rays in the first pixel. The ends are chosen to
-	   take in what the card talks about — AM radio at the bottom, gamma at the
-	   top — and the visible band comes out as the two percent of it that it
-	   really is, which is worth more than any amount of saying so.
-
-	   Boundaries between bands are conventional rather than physical: nothing
-	   happens to the light at 300 GHz. The visible band is the exception, and
-	   it is set to 380–780nm, which is the range the colour approximation
-	   above is defined over — so the rainbow runs to the ends of the band
-	   rather than stopping short of them or running past into black.
-
-	   The unlit bands are tinted rather than coloured, and the two either side
-	   of the rainbow lean warm and cool: infrared is beyond red, ultraviolet is
-	   beyond violet, and the names are only worth so much. */
 	const SPECTRUM_FULL: [number, number] = [1e6, 1e21];
 
-	/* Where the axis goes when a card asks to be shown the visible band: it and
-	   about an eighth of the bar at each end, so what it sits between is still
-	   in the picture. Worked out from the band itself rather than written down,
-	   so the two cannot drift apart. */
-	const ZOOM_SHARE = 0.76; // of the bar the visible band should fill
+	const ZOOM_SHARE = 0.76;
 	const BANDS: { name: string; to: number; tint: string | null }[] = [
 		{ name: 'Radio', to: 3e8, tint: '#39404a' },
 		{ name: 'Microwave', to: 3e11, tint: '#454d5a' },
@@ -424,10 +270,6 @@ const {
 	const VISIBLE_AT = BANDS.indexOf(VISIBLE);
 	const VISIBLE_FROM = BANDS[VISIBLE_AT - 1].to;
 
-	/* How much of each end of the rainbow settles into the band beyond it, as a
-	   share of the band's width. The eye's own response runs out at both ends of
-	   the visible range rather than stopping, so red and violet should arrive
-	   and leave rather than butt up against their neighbours. */
 	const EDGE_FADE = 0.12;
 	const hexRgb = (hex: string): [number, number, number] => [
 		parseInt(hex.slice(1, 3), 16),
@@ -437,7 +279,6 @@ const {
 	const BELOW_RED = hexRgb(BANDS[VISIBLE_AT - 1].tint!);
 	const ABOVE_VIOLET = hexRgb(BANDS[VISIBLE_AT + 1].tint!);
 
-	/** 1 across the middle of the band, easing to 0 at either end of it. */
 	const rainbowInk = (t: number) => {
 		const d = Math.min(t, 1 - t) / EDGE_FADE;
 		return d >= 1 ? 1 : d * d * (3 - 2 * d);
@@ -447,21 +288,9 @@ const {
 		return [VISIBLE_FROM / margin, VISIBLE.to * margin];
 	})();
 
-	/** Where a frequency in Hz falls along the axis, as a fraction of its width. */
 	const spectrumPos = (hz: number, [lo, hi]: [number, number]) =>
 		Math.log(hz / lo) / Math.log(hi / lo);
 
-	/* The axis between its two settings. A zoom is about a point, so this is
-	   built from one: the width shrinks geometrically, which is what makes the
-	   magnification climb at a steady rate, and the point being zoomed into is
-	   held at a known fraction of the bar the whole way — where it already
-	   happens to sit, easing to the middle.
-
-	   Interpolating the centre and the width separately, which is the obvious
-	   thing to do, does not work. The full axis is centred down in the radio
-	   band, so a centre creeping up while the width collapses sweeps the
-	   visible band out to the right-hand edge and back: two thirds of the way
-	   through it is 1.4% from falling off the bar. */
 	const spectrumWindow = (z: number): [number, number] => {
 		const logSpan = (w: [number, number]) => Math.log(w[1]) - Math.log(w[0]);
 		const focus = (Math.log(SPECTRUM_ZOOMED[0]) + Math.log(SPECTRUM_ZOOMED[1])) / 2;
@@ -472,7 +301,6 @@ const {
 		return [Math.exp(lo), Math.exp(lo + span)];
 	};
 
-	/** A pair of frequencies in THz, low first, or null for anything else. */
 	function parseSweep(v: unknown): [number, number] | null {
 		const raw = typeof v === 'string' ? v.split(/[\s,]+/) : Array.isArray(v) ? v : null;
 		if (!raw || raw.length !== 2) return null;
@@ -506,8 +334,6 @@ const {
 
 		const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-		/* One label per named band, made once; where they sit is a matter of
-		   which window the axis is showing, so that is settled in paintSpectrum. */
 		const bandLabels = BANDS.filter((b) => b.tint).map((band) => {
 			const el = document.createElement('span');
 			el.textContent = band.name;
@@ -515,23 +341,9 @@ const {
 			return { band, el };
 		});
 
-		/* Redrawn whenever the window moves, which during a zoom is every frame.
-		   Rebuilt rather than scaled: a gradient stretched by a transform is
-		   rasterised at the size it was laid out, and the rainbow is two percent
-		   of the bar to begin with — magnifying that raster forty times would
-		   show every one of its pixels. Rebuilding costs a string and a style
-		   write, and stays sharp at any magnification. */
 		const paintSpectrum = (win: [number, number], zoom: number) => {
-			/* Kept as numbers rather than as strings, because the bar is painted
-			   twice from them: once as itself, and once lifted a fifth of the way
-			   to white for the rule around it — the same edge the cube's channel
-			   bars carry, which cannot be a border because it has to follow what
-			   it is edging. See lighten in lib/oklch and --track-edge. */
 			const stops: { rgb: Rgb; at: number }[] = [];
 			const pct = (hz: number) => spectrumPos(hz, win) * 100;
-			// Stops far outside the bar are pulled in: a gradient reaches its edge
-			// colour outwards anyway, and at full zoom the far bands would
-			// otherwise be placed thousands of percent away.
 			const clamp = (v: number) => Math.min(140, Math.max(-40, v));
 			let from = SPECTRUM_FULL[0];
 			let labelAt = 0;
@@ -539,23 +351,18 @@ const {
 				const a = pct(from);
 				const z = pct(band.to);
 				if (band.tint) {
-					// Hard stops at both edges, so the bands read as bands.
 					if (z > -40 && a < 140) {
 						const tint = parseHex(band.tint)!;
 						stops.push({ rgb: tint, at: clamp(a) }, { rgb: tint, at: clamp(z) });
 					}
 					bandLabels[labelAt++].el.style.left = `${(a + z) / 2}%`;
 				} else {
-					// Sampled geometrically, matching the axis, so the rainbow is not
-					// bunched towards one end of its own band.
 					const STEPS = 32;
 					for (let i = 0; i <= STEPS; i++) {
 						const t = i / STEPS;
 						const hz = from * Math.pow(band.to / from, t);
 						const nm = Math.min(780, Math.max(380, C_NM_PER_S / hz));
 						const [r, g, b] = wavelengthRgb(nm);
-						// Carried into the band on the far side rather than cut off at
-						// the boundary.
 						const [nr, ng, nb] = t < 0.5 ? BELOW_RED : ABOVE_VIOLET;
 						const k = rainbowInk(t);
 						const mix = (edge: number, lit: number) => Math.round(edge + (lit - edge) * k);
@@ -574,22 +381,13 @@ const {
 					.join(', ')})`;
 			barEl.track.backdrop(ramp(0));
 			barEl.track.edge(ramp(0.2));
-			/* The lettering goes early in the zoom and comes back late. Once the
-			   axis is a rainbow filling the bar there is nothing left for a name
-			   to distinguish, and the names that would still be true are sliding
-			   off the ends. */
 			const ink = Math.max(0, 1 - zoom / 0.4);
 			bandsEl.style.opacity = `${ink}`;
 			calloutEl.style.opacity = `${ink}`;
-			/* And the two that survive the zoom arrive after they have gone, once
-			   the slivers at the ends are wide enough to be worth naming. */
 			const edge = Math.max(0, (zoom - 0.55) / 0.45);
 			edgesEl.style.opacity = `${edge * edge * (3 - 2 * edge)}`;
 		};
 
-		/* Parameters arrive at the stage, or at the phase of it this belongs to;
-		   see DeckViz. A card's set is complete rather than a patch, so anything
-		   it leaves out goes back to how this was authored. */
 		const host =
 			root.closest<HTMLElement>('[data-viz-phase]') ??
 			root.closest<HTMLElement>('[data-viz-stage]');
@@ -608,17 +406,10 @@ const {
 		let showBar = AUTHORED_BAR;
 		let canDrag = AUTHORED_DRAG;
 
-		/* ---- the reader's hand ----------------------------------------------
-		   A pick holds for as long as it is warm and then lets go. The wave does
-		   not jump back: it re-enters its sweep at the frequency it was left at,
-		   so what the reader chose is where it carries on from. */
 		let manual = false;
 		let manualUntil = 0;
 		const RANGE_STEPS = 1000;
 
-		/* ---- the zoom -------------------------------------------------------
-		   Timed and eased at both ends rather than chased exponentially: this is
-		   a move the reader is meant to watch land, not a value settling. */
 		const ZOOM_SECS = 1.14;
 		let zoomWanted = AUTHORED_ZOOM ? 1 : 0;
 		let zoomAt = zoomWanted;
@@ -632,8 +423,6 @@ const {
 			paintSpectrum(win, z);
 		};
 		let win = spectrumWindow(easeZoom(zoomAt));
-		// Settled now rather than on the next frame: a pane that is not animating
-		// still has to show the axis.
 		const applyBar = () => {
 			spectrumEl.dataset.on = showBar ? 'true' : 'false';
 			spectrumEl.dataset.drag = canDrag ? 'true' : 'false';
@@ -647,43 +436,21 @@ const {
 			const nm = C_NM_PER_S / (freqThz * 1e12);
 			const text = `${Math.round(nm)} nm · ${Math.round(freqThz)} THz`;
 			setText(outLight, text);
-			// The same words the readout is showing, for anyone working the axis
-			// without seeing it. Set here rather than in the frame so it cannot
-			// fall behind the value it is describing.
 			if (canDrag) rangeEl.setAttribute('aria-valuetext', text);
 		};
 		applyBar();
 		repaint();
-		// Eased rather than jumped, so a card changing the colour shows the wave
-		// stretching into its new shape instead of cutting to it.
 		let freqThz = AUTHORED;
 
-		/* ---- the sweep ------------------------------------------------------
-		   A round trip low → high → low at a constant rate, driven by a clock of
-		   its own: a triangle in the exponent, so the frequency multiplies by
-		   the same factor every second and the mark on the axis above moves at
-		   an even speed rather than easing in and out of the turns.
-
-		   The low end still gets the longer look, but out of the length of the
-		   loop rather than out of any bend in it — the bottom of the range needs
-		   seconds to show what it is, because the photon has to travel most of
-		   the pane before there is a whole wave to see. */
 		let sweeping: [number, number] | null = null;
 		let sweepT = 0;
 
 		const sweepAt = (t: number, [lo, hi]: [number, number]) =>
 			lo * Math.pow(hi / lo, shuttleAt(t, { seconds: SWEEP_SECS }));
 
-		/* Where to start that clock so the sweep is passing through `f` on its
-		   way up: the wave then carries on from whatever it was already doing
-		   instead of snapping to the bottom of the range. */
 		const sweepEntry = (f: number, [lo, hi]: [number, number]) =>
 			shuttleEntry(Math.log(f / lo) / Math.log(hi / lo), { seconds: SWEEP_SECS });
 
-		/* The axis is logarithmic, so the control is too: the same distance
-		   dragged is the same ratio in frequency wherever it is dragged, and the
-		   thumb sits under the mark by construction rather than by arithmetic
-		   that has to be kept in step with it. */
 		const freqFromRange = (v: number) =>
 			(win[0] * Math.pow(win[1] / win[0], v / RANGE_STEPS)) / 1e12;
 		const rangeFromFreq = (thz: number) =>
@@ -693,21 +460,11 @@ const {
 			manual = true;
 			manualUntil = performance.now() + RESUME_MS;
 		};
-		// Touching it is enough to stop the wave wandering out from under the
-		// hand that is reaching for it.
 		rangeEl.addEventListener('pointerdown', hold);
 		rangeEl.addEventListener('input', () => {
 			hold();
-			/* Bounded by the axis, not by a number of its own: the window reaches
-			   down to 1 MHz when it is showing the whole spectrum, and a floor of
-			   1 THz would take a press a quarter of the way along the bar and put
-			   it two fifths of the way instead. */
 			const v = Math.min(RANGE_STEPS, Math.max(0, Number(rangeEl.value) || 0));
 			freqThz = freqFromRange(v);
-			/* Answered here rather than left to the next frame. The wave itself
-			   has to wait for one — it is drawn on a canvas — but the mark and the
-			   readout are the parts the hand is actually moving, and they should
-			   not lag behind it or stall if frames are being withheld. */
 			placeMark();
 			showLight();
 		});
@@ -731,36 +488,25 @@ const {
 			showBar = 'spectrumBar' in p ? Boolean(p.spectrumBar) : AUTHORED_BAR;
 			canDrag = 'drag' in p ? Boolean(p.drag) : AUTHORED_DRAG;
 			zoomWanted = ('zoom' in p ? Boolean(p.zoom) : AUTHORED_ZOOM) ? 1 : 0;
-			// A pick belongs to the card it was made on.
 			manual = false;
 			applyBar();
-			/* The deck sets the opening card's parameters as the page loads, and
-			   that first setting must not animate — otherwise a deck whose first
-			   card has no axis is greeted by one fading away. Reading a layout
-			   property commits the state above before transitions are turned on,
-			   so only card changes from here on fade. */
 			if (spectrumEl.dataset.anim !== 'on') {
 				void spectrumEl.offsetWidth;
 				spectrumEl.dataset.anim = 'on';
 			}
 		});
 
-		/* ---- the trace ------------------------------------------------------
-		   One height per column, written as the dot goes past. Kept rather than
-		   recomputed so that changing the frequency leaves the wave already
-		   drawn alone, and the new shape grows out of the old one. */
 		let w = 0;
 		let h = 0;
 		let dpr = 1;
 		let trace = new Float32Array(8);
-		let headX = 0; // the photon's column, fixed
-		let dist = 0; // total distance travelled, in css pixels
+		let headX = 0;
+		let dist = 0;
 		let phase = 0;
 
 		const amplitude = () => h * 0.24;
 		const lambdaPx = () => (C_NM_PER_S / (freqThz * 1e12)) * PX_PER_NM;
 
-		/** Height the dot had, or would have had, at column `d` of its travel. */
 		const heightAt = (d: number) =>
 			amplitude() * Math.sin(phase - (2 * Math.PI * (dist - d)) / lambdaPx());
 
@@ -779,12 +525,7 @@ const {
 			canvas.width = Math.max(1, Math.round(w * dpr));
 			canvas.height = Math.max(1, Math.round(h * dpr));
 			headX = Math.round(w * HEAD_FRAC);
-			// One slot per column behind the photon, and a few spare: the wave is
-			// read a column early for the sub-pixel offset, and one column past
-			// the head keeps the ring's ends from meeting on a visible sample.
 			trace = new Float32Array(Math.max(8, headX + 4));
-			// Lay down a full wave straight away, so the pane is never blank; the
-			// dot's first pass then just runs along what is already there.
 			writeSpan(dist - trace.length, dist);
 		};
 		const sizing = new ResizeObserver(resize);
@@ -798,7 +539,6 @@ const {
 		});
 
 		function frame(now: number) {
-			// The page it was drawing for has gone, and the loop goes with it.
 			if (signal.aborted) return;
 			requestAnimationFrame(frame);
 			if (gate && gate.dataset.vizActive === 'false') return;
@@ -809,19 +549,14 @@ const {
 
 			if (manual && now >= manualUntil) {
 				manual = false;
-				// Picked up where the reader left it, not where it would have got
-				// to: no jump, and the pick is what the sweep continues from.
 				if (sweeping) sweepT = sweepEntry(freqThz, sweeping);
 			}
 
 			if (manual) {
-				// Held exactly where it was put.
 			} else if (sweeping && !reduceMotion) {
 				sweepT += dt;
 				freqThz = sweepAt(sweepT, sweeping);
 			} else if (freqThz !== wanted) {
-				// Not while sweeping: the sweep is the frequency, and easing towards
-				// a resting value at the same time would only drag against it.
 				const k = 1 - Math.exp(-3 * dt);
 				freqThz += (wanted - freqThz) * k;
 				if (Math.abs(wanted - freqThz) < 0.01) freqThz = wanted;
@@ -832,9 +567,6 @@ const {
 			const colour = spectral ? rgbCss(r, g, b) : '#ffffff';
 
 			if (!reduceMotion) {
-				// Both follow from the scales: the wave streams past at a slowed,
-				// magnified speed of light, and the photon turns over once per
-				// wavelength that goes by.
 				const speed = (C_NM_PER_S * PX_PER_NM) / SLOWDOWN;
 				const was = dist;
 				dist += speed * dt;
@@ -845,11 +577,6 @@ const {
 			const L = trace.length;
 			const cy = h / 2;
 
-			/* Screen column i shows the height the photon had `headX - i` pixels
-			   of travel ago, so the whole wave slides left as `dist` grows. The
-			   trace is written at whole pixels of travel; the fraction left over
-			   is carried by shifting the drawn path, so the wave streams smoothly
-			   rather than in pixel steps. */
 			const D = Math.floor(dist);
 			const sub = dist - D;
 			const dotY = cy + amplitude() * Math.sin(phase);
@@ -873,32 +600,22 @@ const {
 					if (i === from) ctx.moveTo(x, y);
 					else ctx.lineTo(x, y);
 				}
-				// The trace is sampled at whole pixels of travel, so its last
-				// sample is up to a pixel short of where the photon actually is.
-				// Finish at the photon itself rather than near it.
 				if (to === headX) ctx.lineTo(headX, dotY);
 				ctx.stroke();
 			};
 
-			/* The whole wave at one strength, then a tail brightening into the
-			   photon, which is what carries the sense of a trace being laid down.
-			   The wave is drawn one column past its left edge so that the sub-pixel
-			   shift cannot open a gap there. */
 			ctx.globalAlpha = 0.45;
 			stroke(-1, headX);
 
 			for (let s = 0; s < TAIL_PX; s += TAIL_STEP) {
 				const from = headX - s - TAIL_STEP;
 				if (from < -1) break;
-				// Squared, so it leans bright near the dot and tails off gently.
 				const t = 1 - s / TAIL_PX;
 				ctx.globalAlpha = 0.45 + 0.55 * t * t;
 				stroke(from, headX - s);
 			}
 			ctx.globalAlpha = 1;
 
-			// The photon, with a glow of its own colour. shadowBlur is in device
-			// pixels and ignores the transform, so it is scaled by hand.
 			ctx.save();
 			ctx.shadowColor = colour;
 			ctx.shadowBlur = 16 * dpr;

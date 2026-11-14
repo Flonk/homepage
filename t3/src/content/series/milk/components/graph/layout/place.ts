@@ -12,7 +12,6 @@ import type {
 import { branchPacker } from './packing';
 import { strandStraightener } from './straighten';
 
-// What placing the nodes goes by.
 export interface PlacementInputs {
 	tree: ProductTree;
 	sizes: NodeSizes;
@@ -24,17 +23,6 @@ export interface PlacementInputs {
 	panels: CheesePanels;
 }
 
-/* Every node placed, its x and y set; returns how far each child came in
-   from past its parent's trunk.
-
-   A parent's arrows all turn in its trunk, but each turns where its own
-   strand is, not at the trunk's far side: so each branch comes in to just
-   past where its own arrow turned. The outermost strands turn first (see
-   arrows.ts): above the parent the topmost first, below it the lowest;
-   one level with its strand does not turn, nor comes in; nor does one not
-   clear of the band of arrows out of its parent, which it would come in
-   over. How far is known only once all is placed, so it is all placed
-   twice, the second time with each coming in as far as the first said. */
 export const placeNodes = (inputs: PlacementInputs): Map<Node, number> => {
 	const { root } = inputs.tree;
 	const { lineWidth } = inputs.sizes;
@@ -79,9 +67,6 @@ export const placeNodes = (inputs: PlacementInputs): Map<Node, number> => {
 	placeAll();
 	for (const [k, by] of wantedComeIn()) comeInBy.set(k, by);
 	placeAll();
-	/* Placed again, an arrow may turn a little later than it did: a branch
-	   that would come in past where its arrow now turns goes back out to
-	   it, with all under it, rather than placing all once more. */
 	const want = wantedComeIn();
 	for (const [k, by] of [...comeInBy]) {
 		const back = by - (want.get(k) ?? 0);

@@ -1,22 +1,8 @@
 ---
-// Import the global.css file here so that it is included on
-// all pages through the use of the <BaseHead /> component.
 import type { ImageMetadata } from 'astro';
 import { ClientRouter } from 'astro:transitions';
 import AeStorm from './memes/AeStorm.astro';
 import { SITE_TITLE } from '../consts';
-// Self-hosted prose face (see --font-prose). Bundled by Vite, so no CDN
-// request and no dependency on whatever font the OS happens to default to.
-//
-// Declared here rather than through fontsource's own stylesheets, so that the
-// latin files can be preloaded: fetched before anything is laid out, so that
-// on most loads the faces are there for the first paint. `swap` for when they
-// are not: drawn in the fallback first and redrawn once the face arrives.
-// `optional` was tried, to stop every click redrawing the type when every
-// click loaded a page; but a browser a beat slow with the file kept the
-// fallback for good, and here the fallback is a monospace. Pages are swapped
-// in place now (see ClientRouter below), so the faces load once a visit and
-// the swap, if there is one, happens once.
 import latin400 from '@fontsource/source-serif-4/files/source-serif-4-latin-400-normal.woff2?url';
 import latin400i from '@fontsource/source-serif-4/files/source-serif-4-latin-400-italic.woff2?url';
 import latin700 from '@fontsource/source-serif-4/files/source-serif-4-latin-700-normal.woff2?url';
@@ -25,17 +11,10 @@ import ext400 from '@fontsource/source-serif-4/files/source-serif-4-latin-ext-40
 import ext400i from '@fontsource/source-serif-4/files/source-serif-4-latin-ext-400-italic.woff2?url';
 import ext700 from '@fontsource/source-serif-4/files/source-serif-4-latin-ext-700-normal.woff2?url';
 import ext700i from '@fontsource/source-serif-4/files/source-serif-4-latin-ext-700-italic.woff2?url';
-// The post tree's sans, Source Serif's companion, loaded the same way.
 import sans400 from '@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2?url';
 import sans700 from '@fontsource/source-sans-3/files/source-sans-3-latin-700-normal.woff2?url';
 import sansExt400 from '@fontsource/source-sans-3/files/source-sans-3-latin-ext-400-normal.woff2?url';
 import sansExt700 from '@fontsource/source-sans-3/files/source-sans-3-latin-ext-700-normal.woff2?url';
-// The code face, the third of the family, loaded the same way. Without it
-// code fell to whatever monospace the OS had: SF Mono on a Mac, Consolas on
-// Windows, and on Linux DejaVu Sans Mono, wide and heavy enough to look a size
-// up from the prose at the same x-height. Italic too, which the highlighting
-// theme uses; only the upright regular is preloaded, as the one every block
-// needs.
 import mono400 from '@fontsource/source-code-pro/files/source-code-pro-latin-400-normal.woff2?url';
 import mono400i from '@fontsource/source-code-pro/files/source-code-pro-latin-400-italic.woff2?url';
 import mono700 from '@fontsource/source-code-pro/files/source-code-pro-latin-700-normal.woff2?url';
@@ -87,7 +66,6 @@ const fontFaces = faces
 	.join('\n');
 ---
 
-<!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 {
@@ -97,12 +75,8 @@ const fontFaces = faces
 }
 <style is:inline set:html={fontFaces} />
 
-<!-- Pages are swapped in place rather than loaded, so the post tree and the
-     header stay put between them. Every scripted component sets up through
-     lib/page.ts because of it. -->
 <ClientRouter />
 
-<!-- Press ä, anywhere. -->
 <AeStorm />
 <link rel="icon" href="/favicon-32x32.png" />
 <link rel="sitemap" href="/sitemap-index.xml" />
@@ -114,21 +88,17 @@ const fontFaces = faces
 />
 <meta name="generator" content={Astro.generator} />
 
-<!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
 
-<!-- Primary Meta Tags -->
 <title>{title}</title>
 <meta name="title" content={title} />
 <meta name="description" content={description} />
 
-<!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
 <meta property="og:url" content={Astro.url} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 
-<!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:url" content={Astro.url} />
 <meta property="twitter:title" content={title} />

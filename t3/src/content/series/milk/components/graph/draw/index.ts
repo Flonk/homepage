@@ -19,15 +19,9 @@ import { makeBubbles } from './bubbles';
 import { makeCheeseList } from './cheeseList';
 import { linked } from './link';
 
-/* Draws the graph given, the whole of it or what an animal filter left of
-   it, into the figure's canvas, until `signal` aborts. Each part of the
-   drawing is made in turn and added to it (see Drawing): a part uses the
-   parts made before it as it is made, and any of them once running. */
 export function draw(figure: HTMLElement, signal: AbortSignal, data: Graph, filtered = false) {
-	// As the words in it are spaced (see measure).
 	setSpacing(parseFloat(getComputedStyle(figure).letterSpacing) || 0);
 	const G = { figure, signal, data, filtered, layout: layout(data) } as Drawing;
-	// Those with a story, each rendered into the page in a template of its own (see MilkGraph.astro).
 	const told = new Set([...figure.querySelectorAll<HTMLTemplateElement>('template[data-milk-story]')].map((t) => t.dataset.milkStory));
 	for (const n of G.layout.nodes) if (told.has(n.id)) n.story = true;
 	G.bubbles = makeBubbles(G);
@@ -51,8 +45,6 @@ export function draw(figure: HTMLElement, signal: AbortSignal, data: Graph, filt
 	G.frames.resizeObserver.observe(G.viewport.canvas);
 	G.frames.paintNow();
 	G.frames.buildOverview();
-	/* Opened on the product in the address (see link.ts), lit; else on the
-	   deck card's product. Unless filtered, which is framed whole. */
 	const link = linked();
 	const open = link ? G.layout.nodes.find((n) => n.id === link) : undefined;
 	if (link && !open) console.warn(`MilkGraph: no node ${link} to open on`);

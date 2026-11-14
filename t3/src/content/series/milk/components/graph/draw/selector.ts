@@ -4,9 +4,6 @@ import type { Drawing, Selector } from './types';
 import { focusOf } from './page';
 import { keepLinked } from './link';
 
-/* A product, an example or a step picked out: its arrows lit, and a
-   product kept in the address (see link.ts). What is said of it is in its
-   bubbles (see bubbles.ts), not here. */
 export const makeSelector = (G: Drawing): Selector => {
 	const { layout, highlight, camera, search } = G;
 
@@ -15,20 +12,17 @@ export const makeSelector = (G: Drawing): Selector => {
 		highlight.lightArrowsOf(n);
 		if (n) keepLinked(n.id);
 	};
-	// Let go of, and the step picked out with it.
 	const close = () => {
 		select(null);
 		highlight.selectedStep = null;
 		highlight.inkStep(null);
 	};
-	// The arrow into it, inked, and what it is made from and into lit.
 	const selectStep = (n: Node) => {
 		highlight.selected = n;
 		highlight.lightArrowsOf(n);
 		highlight.selectedStep = n;
 		highlight.inkStep(n);
 	};
-	// A product named in the words beside it, pressed (see MilkLink).
 	document.addEventListener(
 		'milk:go',
 		(e) => {
@@ -41,7 +35,6 @@ export const makeSelector = (G: Drawing): Selector => {
 	);
 	document.addEventListener('keydown', (e) => e.key === 'Escape' && highlight.selected && !G.overlay.shown && e.target !== search.field && close(), { signal: G.signal });
 
-	// Framed with everything made from it, with a margin, and selected.
 	const focusOn = (id: string | null, glide: boolean) => {
 		const n = id ? layout.nodes.find((n) => n.id === id) : null;
 		if (id && !n) console.warn(`MilkGraph: no product ${id} to focus on`);
@@ -62,10 +55,8 @@ export const makeSelector = (G: Drawing): Selector => {
 		}
 		highlight.selected = n;
 		highlight.lightArrowsOf(n);
-		// Nothing made from it: into it alone, as a link to it goes.
 		camera.glideTo(madeFromIt.size === 1 ? search.zoomToRead(n) : camera.framing([...madeFromIt], 0.5), glide);
 	};
-	// Asked by a card of the deck to focus on another product, or the whole.
 	const host = G.figure.closest<HTMLElement>('[data-viz-phase]') ?? G.figure.closest<HTMLElement>('[data-viz-stage]');
 	host?.addEventListener(
 		'viz:props',

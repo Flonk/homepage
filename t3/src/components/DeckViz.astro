@@ -1,51 +1,4 @@
 ---
-/**
- * The visualization pane of a deck: declared once, shared by every card.
- *
- * Cards deliberately do not own their viz. If they did, two cards showing the
- * same thing would be two separate instances, and moving between them could
- * only ever cross-fade one into the other — never carry the same one across
- * with its state intact, and never hand it new parameters. So the viz lives
- * out here, and a card says only how it should be set up while that card is on
- * screen. Parameters are the whole interface:
- *
- *   <DeckViz><RgbCube /></DeckViz>
- *
- *   <DeckCard vizProps={{ lock: [1, 0, 0] }}>…</DeckCard>   reconfigure it
- *   <DeckCard>…</DeckCard>                                  change nothing
- *
- * Showing a different component is the same move, not a second mechanism: wrap
- * each one in a <VizPhase> and switch with the reserved `phase` parameter,
- * which is the one key DeckPost keeps for itself. Everything else is forwarded
- * to whatever is on stage.
- *
- *   <DeckViz>
- *     <VizPhase name="cube"><RgbCube /></VizPhase>
- *     <VizPhase name="gamut"><GamutSlice /></VizPhase>
- *   </DeckViz>
- *
- *   <DeckCard vizProps={{ phase: 'gamut' }}>…</DeckCard>    cross-fades
- *
- * A picture that belongs over the viz rather than instead of it is a third
- * thing again — see <VizImage>, switched with the reserved `overlay`.
- *
- * Whatever is on stage is capped at `--viz-max` and centred, so no picture
- * runs the whole width of a large screen. A visualization that genuinely needs
- * more room raises the property on itself rather than setting its own width;
- * that way the cap stays one number in one place. See the style below.
- *
- * A visualization is handed its parameters as the `detail` of a `viz:props`
- * event, and hears `viz:enter` / `viz:exit` as its phase comes and goes. All
- * three fire on the enclosing <VizPhase>, or on this element when there are
- * none — so a stage holding several pieces reaches all of them at once.
- *
- * The stage is set in a frame, so the line between it and the text is plain
- * to see: a gutter of the dark ground round a rounded panel a shade lighter
- * than the deck's ground, as the page is a frame round its content. On the
- * stage rather than round each phase, so the frame holds still while the
- * phases cross-fade inside it; and on every deck, so no picture brings a
- * frame of its own.
- */
 ---
 
 <div class="deck-viz" data-viz-stage>
@@ -57,34 +10,13 @@
 		grid-area: viz;
 		min-width: 0;
 		min-height: 0;
-		/* How wide any one visualization may get, however much monitor there is.
-		   The pane is a wide, shallow band, and a picture stretched the whole way
-		   across a large screen stops being one thing to look at: the eye has to
-		   travel to take it in, and every square viz — the cube, the wheel — is
-		   left as an island in the middle of it anyway, because a square in a
-		   shallow band is capped by the band's height whatever the width.
-
-		   Set here rather than in each visualization so they all agree without
-		   having to know about each other, and as a custom property so one that
-		   genuinely needs more room can raise it on itself. */
 		--viz-max: 42rem;
-		/* A size container, so a visualization can lay itself out from the shape
-		   of its own pane rather than the viewport. `size` rather than
-		   `inline-size` because whether the pane is portrait or landscape is
-		   the interesting question, and that needs both axes. */
 		container: viz / size;
-		/* One cell, so phases stack and can cross-fade. A lone visualization
-		   simply fills it. */
 		display: grid;
 		grid-template: 'pane' minmax(0, 1fr) / minmax(0, 1fr);
 		overflow: hidden;
-		/* The frame: a gutter as wide as the page's own frame, and the panel
-		   drawn under the phases inside it, its corners a pixel tighter than
-		   the page's, which what is drawn into them can follow; the pictures
-		   running out to the panel's edges, as the cube's ground does. */
 		--frame: var(--page-border, 4px);
 		--pane-corner: calc(var(--content-radius, 13px) - 1px);
-		/* What is drawn into its corners follows them two pixels tighter. */
 		--viz-corner: calc(var(--pane-corner) - 2px);
 		position: relative;
 		isolation: isolate;
@@ -97,15 +29,8 @@
 		inset: var(--frame);
 		z-index: -1;
 		border-radius: var(--pane-corner);
-		/* The deck's ground, four percent toward white. */
 		background: color-mix(in oklab, var(--deck-ground), white 4%);
 	}
-	/* And the frame again over the pictures, so that what runs out past the
-	   panel, as the cube's ground does, is hidden under it: the gutter as a
-	   spread of the dark ground out from the panel's round edge, and the
-	   edge's line. Painted over them rather than clipping them, which would
-	   repaint every picture every frame the pane changes size, as it does
-	   while the posts beside it fold away; and never in the pointer's way. */
 	.deck-viz::after {
 		content: '';
 		position: absolute;
@@ -118,26 +43,12 @@
 		pointer-events: none;
 	}
 
-	/* :global, because slotted children carry the caller's scope, not ours. */
 	.deck-viz > :global(*) {
 		grid-area: pane;
 		min-width: 0;
 		min-height: 0;
 	}
 
-	/* The cap, and the column it leaves centred in the pane. `width: 100%` with
-	   auto margins rather than `justify-self: center`, which would shrink-wrap
-	   the child instead of capping it — and a box sized to its contents, whose
-	   contents are sized to it, has nothing to resolve against.
-
-	   It lands on the visualization itself, never on a wrapper: a phase is
-	   skipped here and caps its own child instead (see VizPhase), so that the
-	   one box carrying the cap is the one that can lift it, by declaring
-	   `--viz-max` on itself. A cap on the wrapper would be out of that reach.
-
-	   Overlays are left out on purpose: <VizImage> shrink-wraps its picture and
-	   centres itself, because the frame it draws has to be the picture's own
-	   edge. It is already capped against the pane in `cq` units. */
 	.deck-viz > :global(*:not([data-viz-overlay]):not([data-viz-phase])) {
 		width: 100%;
 		max-width: var(--viz-max);

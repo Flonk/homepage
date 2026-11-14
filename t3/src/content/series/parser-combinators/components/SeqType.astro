@@ -1,30 +1,9 @@
 ---
-/**
- * What a combinator makes of its parsers' types: the call on the left, the
- * type of what it returns on the right, an arrow between.
- *
- *   pSeq(                     Parser<[
- *     pHello,                   string,
- *     pIgnoreWhitespace,   ⇒    null,
- *     pInteger                  number
- *   )                         ]>
- *
- * Each parser and its piece of the tuple are in the same colour, line for
- * line, so the eye can see the tuple is just the parsers' Ts in order. Static,
- * like the deck's first picture, which it is laid out after: the slide before
- * already showed the parse running, and this one is about the shape.
- */
 import { vizHue } from '../../../../lib/vizHue';
 
 interface Props {
-	/** The combinator. */
 	name?: string;
-	/** The parsers it is given, each with its T. */
 	parts?: { p: string; t: string }[];
-	/**
-	 * A size down and closer set, for sharing the pane with other pictures in
-	 * a VizStack rather than having it to itself.
-	 */
 	compact?: boolean;
 }
 
@@ -52,8 +31,6 @@ const last = parts.length - 1;
 			))}
 			{'\n)'}
 		</code>
-		{/* Double: what is on the right is the type the left returns, not the
-		    value it is turned into, as slide one's single arrow means. */}
 		<span class="to" aria-hidden="true">⇒</span>
 		<code class="side">
 			<span class="dim">Parser&lt;[</span>
@@ -80,7 +57,6 @@ const last = parts.length - 1;
 		min-height: 0;
 		margin: 0 0 1em;
 		font-family: var(--font-code);
-		/* Sized from its own width, not the pane's: the pane runs past the cap. */
 		container: seq-type / inline-size;
 	}
 
@@ -93,12 +69,7 @@ const last = parts.length - 1;
 		justify-content: center;
 		gap: 1.6em;
 		padding: 1em;
-		/* Straight on the deck's dark ground: no plate of its own. */
 		color: var(--deck-ink, #e6e9ef);
-		/* About 26em of row at full width: both sides, the arrow, the padding.
-		   Side by side even on a phone: stacked, the two are ten lines, more
-		   than a phone's shallow viz pane has room for, while side by side they
-		   still fit its width at a readable size. */
 		font-size: min(1.3rem, 100cqi / 26);
 	}
 
@@ -116,7 +87,6 @@ const last = parts.length - 1;
 		border: 0;
 		font-size: inherit;
 		color: inherit;
-		/* Laid out on lines of their own, the way they would be written. */
 		white-space: pre;
 	}
 

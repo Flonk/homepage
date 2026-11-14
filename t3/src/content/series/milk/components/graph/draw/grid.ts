@@ -1,12 +1,7 @@
 import type { Box } from '../layout';
 
-// How many cells across and down the picture is cut into, at most.
 const CELLS = 96;
 
-/* A grid over the picture, of things with boxes: what lies over a box is
-   found by the cells it covers, not by looking at everything, which for a
-   graph many times this one's size is too much to do for every tile. In
-   the order given, so what is drawn over what stays so. */
 export const makeGrid = <T,>(items: T[], boxOf: (t: T) => Box, bounds: Box) => {
 	const w = bounds.x1 - bounds.x0;
 	const h = bounds.y1 - bounds.y0;
@@ -20,7 +15,6 @@ export const makeGrid = <T,>(items: T[], boxOf: (t: T) => Box, bounds: Box) => {
 	boxes.forEach((b, i) => {
 		for (let r = row(b.y0); r <= row(b.y1); r++) for (let c = column(b.x0); c <= column(b.x1); c++) cells[r * across + c].push(i);
 	});
-	// Those over `b`, each once, in the order given.
 	const over = (b: Box): T[] => {
 		const found = new Set<number>();
 		for (let r = row(b.y0); r <= row(b.y1); r++)

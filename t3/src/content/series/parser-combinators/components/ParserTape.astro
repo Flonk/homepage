@@ -1,44 +1,6 @@
 ---
-/**
- * A string, a row of parsers, and what they make of it.
- *
- *   pString("Hello") → pWhitespace → pDigits          the parsers
- *   ███Hello███ ░420                                  the input, eaten
- *   T  ["Hello", " ", "420"]     string  ""           the tuple so far
- *
- * The deck's whole subject is one type, `(input) => [T, string]`, and this is
- * that type with the clock running: each parser takes its bite off the front
- * of the tape, the bite turns into a token on the left of the tuple, and
- * whatever is left over is the right of it and the next parser's input. The
- * tint a bite is drawn in is its parser's, so after a run the tape is a map of
- * who consumed what.
- *
- * The matching is real. Every step is a regex, run sticky at the cursor —
- * which is `^` against the rest of the string, the trick pRegex plays — so a
- * card cannot claim a parse the parser would not make, and a step that does
- * not match fails the way the code on the card throws.
- *
- * Everything is set from the card, through `viz:props` (see DeckViz):
- *
- *   input   the string, or several, taken in turn on successive runs — so one
- *           card can show the parse that works and then the one that throws
- *   skip    a regex consumed silently first, drawn as already read, for a card
- *           that picks up part-way through a larger input
- *   steps   [{ p, re, map?, repeat? }] — p is the chip's label, re the regex;
- *           map 'number' turns the match into one, named groups turn it into
- *           an object; repeat applies it until it fails, like pRepeat
- *   group   { name?, as?, keys? } — draws the steps as one combinator, `name`
- *           around them (pSeq), and `as` with `keys` maps the tuple into a
- *           named record the way pMap does on the card
- *
- * It runs by itself, a step at a time, holds on the result, then starts over;
- * a click starts it over at once. The clock stops while its phase is off
- * stage, and under reduced motion it shows the finished parse and stays put.
- */
 interface Props {
-	/** Time per step, in milliseconds. */
 	stepMs?: number;
-	/** How long a finished run is held before the next, in milliseconds. */
 	holdMs?: number;
 }
 
@@ -72,8 +34,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 		height: 100%;
 		min-width: 0;
 		min-height: 0;
-		/* The pane has no bottom padding of its own; the air below is taken here,
-		   the same measure the other deck plates take. */
 		margin: 0 0 1em;
 		font-family: var(--font-code);
 	}
@@ -86,20 +46,15 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 		min-height: 0;
 		display: flex;
 		flex-direction: column;
-		/* The parsers, the input and the tuple as one block, centred: whatever
-		   room is over goes above and below it, not between its parts. */
 		justify-content: center;
 		gap: 0.8rem;
 		padding: 1em;
-		/* Straight on the deck's dark ground, in its own inks: no plate of its own. */
 		--ink: var(--deck-ink, #e6e9ef);
 		--ink-dim: var(--deck-ink-dim, #8891a0);
 		--fail: oklch(0.68 0.2 25);
 		color: var(--ink);
 		cursor: pointer;
 	}
-
-	/* ---- the parsers ----------------------------------------------------- */
 
 	.parsers {
 		flex: none;
@@ -145,22 +100,11 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 		opacity: 0.8;
 	}
 
-	/* The combinator around the steps, as punctuation rather than a chip: it is
-	   not a parser that eats anything itself, it is the shape the others are
-	   put together in. */
 	.parsers :global(.paren) {
 		color: var(--ink-dim);
 		white-space: nowrap;
 	}
 
-	/* ---- the input ------------------------------------------------------- */
-
-	/* Sized by the longest line and the number of them, so a one-liner is big
-	   and the ping output still fits a phone's width and a desktop's shallow
-	   pane: --cols and --rows are set by the script, and a monospace character
-	   is a little over half its font size wide. */
-	/* Its own height, not the room that is over: the script sizes the type to
-	   fit that room (see fit), so the block can be centred as a whole. */
 	.input {
 		flex: none;
 		min-height: 0;
@@ -168,8 +112,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 		container-type: inline-size;
 	}
 
-	/* A div rather than a pre: the site paints every pre as a code block,
-	   background !important and all, and this sits straight on the ground. */
 	.input .text {
 		margin: 0;
 		padding: 0;
@@ -177,7 +119,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 		background: none;
 		border: 0;
 		overflow: visible;
-		/* By width here; the script also caps it by the height there is. */
 		font-size: min(1.6rem, calc(100cqi / (var(--cols, 20) * 0.66)));
 		line-height: 1.45;
 		white-space: pre;
@@ -190,7 +131,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 		border-radius: 2px;
 	}
 
-	/* The bite being taken right now is the brightest thing on the plate. */
 	.input :global(.eaten.now) {
 		background: color-mix(in oklab, var(--hue) 55%, transparent);
 		color: var(--ink);
@@ -200,7 +140,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 		color: var(--ink-dim);
 	}
 
-	/* Where the next parser will start: the front of the rest. */
 	.input :global(.caret) {
 		display: inline-block;
 		width: 0;
@@ -221,9 +160,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 		}
 	}
 
-	/* ---- the tuple ------------------------------------------------------- */
-
-	/* Its own display would otherwise win over the attribute. */
 	.tuple[hidden] {
 		display: none;
 	}
@@ -305,13 +241,9 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 		skip?: string;
 		steps?: Step[];
 		group?: Group | null;
-		/** false to leave out the [T, string] boxes: just the parsers and the input. */
 		tuple?: boolean;
 	};
 
-	/* One moment of a run: how far the cursor is, who ate which stretch, and
-	   what the tuple holds. A run is worked out whole up front and then played,
-	   so the clock only ever chooses which frame to draw. */
 	type Bite = { from: number; to: number; step: number };
 	type Frame = {
 		live: number;
@@ -324,11 +256,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 		done: boolean;
 	};
 
-	/* A colour per parser, not per step: a parser used twice, like pWhitespace
-	   in a header, is the same colour both times. With up to three or four of
-	   them the viz palette's band holds them apart (see lib/vizHue); past that
-	   it cannot, and they go the whole way round the wheel instead, evenly,
-	   from --ink-viz, at its lightness and colourfulness. */
 	let hue = (i: number): string => vizHue(i);
 	function colourParsers(steps: Step[]) {
 		const names = [...new Set(steps.map((s) => s.p))];
@@ -350,8 +277,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 		return step.map === 'number' ? Number(m[0]) : m[0];
 	};
 
-	/* What eat hands back when its parser does not match. Not null, which is a
-	   token a parser can make: pIgnoreWhitespace makes nothing else. */
 	const MISS = Symbol('miss');
 
 	function run(input: string, skip: string | undefined, steps: Step[]): Frame[] {
@@ -384,7 +309,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 			const eat = () => {
 				re.lastIndex = pos;
 				const m = re.exec(input);
-				// An empty match is not progress: pRepeat would loop for ever on it.
 				if (!m || (step.repeat && m[0].length === 0)) return MISS;
 				bites.push({ from: pos, to: pos + m[0].length, step: i });
 				pos += m[0].length;
@@ -398,7 +322,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 					list.push(t);
 					snap(i);
 				}
-				// The failure pRepeat swallows: shown, briefly, then carried past.
 				snap(i, { missed: true });
 			} else {
 				const t = eat();
@@ -414,8 +337,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 		return frames;
 	}
 
-	/* Compact enough for a line or three, so a run of seven packets shows as
-	   one entry and a count rather than pushing everything else off the plate. */
 	function show(v: unknown, depth = 0): string {
 		if (typeof v === 'string') return JSON.stringify(v);
 		if (typeof v === 'number') return String(v);
@@ -473,8 +394,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 						`<span class="chip" data-chip style="--hue: ${hue(i)}">${esc(s.p)}<span class="count" data-count></span></span>`,
 				)
 				.join('');
-			// Only the combinator round the parsers: a pMap into a record (`as`)
-			// is the card's code to show, and written out here it reads as noise.
 			const open = g?.name ? `${g.name}(` : '';
 			const close = g?.name ? ')' : '';
 			parsersEl.innerHTML =
@@ -502,8 +421,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 			const input = inputs[which % inputs.length];
 			const start = frames[0].pos;
 
-			// The tape: what was skipped, each bite in its parser's tint, the
-			// caret, and the rest as it stands.
 			let html = start > 0 ? `<span class="read">${esc(input.slice(0, start))}</span>` : '';
 			f.bites.forEach((b, i) => {
 				const now = i === f.bites.length - 1 && !f.done && !f.missed && f.live === b.step;
@@ -548,10 +465,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 			fit();
 		}
 
-		/* The input's type, as big as fits: its longest line across the width,
-		   all its lines down the height the parsers and the tuple leave over.
-		   Worked out here rather than in the stylesheet so that the input can be
-		   its own height, and the block it is part of centred as a whole. */
 		const inputBox = root.querySelector<HTMLElement>('.input')!;
 		function fit() {
 			const cols = Number(text.style.getPropertyValue('--cols')) || 20;
@@ -580,7 +493,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 			timer = undefined;
 		}
 
-		/* One frame per tick, a longer hold on the last, then the next input. */
 		function tick() {
 			stop();
 			if (still || !onStage) return;
@@ -607,8 +519,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 		}
 
 		host?.addEventListener('viz:props', (e) => {
-			// Props only ever go to the phase on stage — and the phase a deck opens
-			// on is put there without a `viz:enter`.
 			onStage = true;
 			const p = ((e as CustomEvent).detail ?? {}) as Props;
 			props = p;
@@ -626,7 +536,6 @@ const { stepMs = 900, holdMs = 3200 } = Astro.props;
 			stop();
 		});
 		plate.addEventListener('click', restart);
-		// The page going is the phase going, as far as the clock is concerned.
 		signal.addEventListener('abort', stop);
 
 		chips();

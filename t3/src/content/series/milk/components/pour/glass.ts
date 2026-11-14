@@ -1,14 +1,9 @@
 import { HEIGHT, CURVE, FLOOR, FOOT, FOOT_WIDTH, WALL, FILLET, walls, OUTER, FOOT_YS, FOOT_WIDTHS } from './shape';
 import type { Pour } from './state';
 
-/* ---- drawing -------------------------------------------------------
-   From the side, flat as the liquid is, the glass made round only by
-   how it is lit and the liquid by how it darkens towards the glass.
-   The glass on its own canvas, gctx; the liquid see liquid.ts. */
 export function glassDrawing(state: Pour, gctx: CanvasRenderingContext2D) {
 	const { root, sx, sy } = state;
 
-	// The inside of the bowl, its corner rounded (see FILLET).
 	const traceGlass = (ctx: CanvasRenderingContext2D, fresh = true) => {
 		if (fresh) ctx.beginPath();
 		const [x0, y0] = walls[walls.length - 1];
@@ -20,9 +15,6 @@ export function glassDrawing(state: Pour, gctx: CanvasRenderingContext2D) {
 		ctx.quadraticCurveTo(sx(FLOOR), sy(0), sx(walls[0][0]), sy(walls[0][1]));
 		for (const [x, y] of walls) ctx.lineTo(sx(x), sy(y));
 	};
-	/* The outside of the whole glass: from the lip, rounded over the wall,
-	   down the curve, across the foot's bottom, back up the other side and
-	   over the other lip. */
 	const traceOutside = (ctx: CanvasRenderingContext2D) => {
 		const { scale } = state;
 		const mouth = CURVE[CURVE.length - 1][0];
@@ -48,7 +40,6 @@ export function glassDrawing(state: Pour, gctx: CanvasRenderingContext2D) {
 		const line = Math.max(1, 0.012 * scale);
 		const mouth = CURVE[CURVE.length - 1][0];
 
-		// Its shadow on what it stands on.
 		const shadow = g.createRadialGradient(sx(0), sy(-FOOT), 0, sx(0), sy(-FOOT), FOOT_WIDTH * 1.3 * scale);
 		shadow.addColorStop(0, 'rgb(0 0 0 / 0.18)');
 		shadow.addColorStop(1, 'rgb(0 0 0 / 0)');
@@ -60,7 +51,6 @@ export function glassDrawing(state: Pour, gctx: CanvasRenderingContext2D) {
 		g.fillRect(0, sy(-FOOT) - FOOT_WIDTH * 1.3 * scale, w, FOOT_WIDTH * 2.6 * scale);
 		g.restore();
 
-		// The glass itself, faintly, over all it holds, and its thickness more so.
 		traceOutside(g);
 		g.fillStyle = tint;
 		g.fill();
@@ -71,13 +61,6 @@ export function glassDrawing(state: Pour, gctx: CanvasRenderingContext2D) {
 		g.closePath();
 		g.fill('evenodd');
 		g.restore();
-		/* The solid bottom, stem and foot, thick glass and round: lit as a
-		   cylinder is, from the left, a bright stripe a fifth of the way in
-		   and its edges darker. In strips running down it, each at its share
-		   of the way across, so that the light follows the shape however it
-		   curves; opaque, worked out over the ground behind, so that where
-		   two meet no seam shows. */
-		// The ground: the nearest painted, a frame's card (its ::before, see DeckViz) before the frame.
 		const groundColour = (() => {
 			for (let el: Element | null = root; el; el = el.parentElement)
 				for (const pseudo of ['::before', null]) {
@@ -119,14 +102,12 @@ export function glassDrawing(state: Pour, gctx: CanvasRenderingContext2D) {
 			for (let k = FOOT_YS.length - 1; k >= 0; k--) g.lineTo(ox + (2 * Math.min(1, u1) - 1) * FOOT_WIDTHS[k] * scale, sy(FOOT_YS[k]));
 			g.fill();
 		}
-		// Under the bowl darker, seen through the glass above it.
 		const under = g.createLinearGradient(0, sy(0.02), 0, sy(-0.24));
 		under.addColorStop(0, 'rgb(0 0 0 / 0.32)');
 		under.addColorStop(1, 'rgb(0 0 0 / 0)');
 		g.fillStyle = under;
 		g.fillRect(0, sy(0.02), w, 0.26 * scale);
 		g.restore();
-		// The light along the top of the foot, just inside its curve where it flares out.
 		g.strokeStyle = shine;
 		g.lineWidth = Math.max(1, 0.01 * scale);
 		const flare = OUTER.filter(([x, y]) => y < -0.25 && x < FOOT_WIDTH - 0.04 && y > -FOOT + 0.03);
@@ -138,7 +119,6 @@ export function glassDrawing(state: Pour, gctx: CanvasRenderingContext2D) {
 		}
 		g.globalAlpha = 1;
 
-		// Its edges: the outside firm, the inside fainter.
 		g.strokeStyle = edge;
 		g.lineWidth = line;
 		traceOutside(g);
@@ -148,8 +128,6 @@ export function glassDrawing(state: Pour, gctx: CanvasRenderingContext2D) {
 		g.stroke();
 		g.globalAlpha = 1;
 
-		/* The light caught down the bowl: a long streak in its left wall,
-		   following it, brightest at the bowl's widest, and a thin one right. */
 		const streak = (side: number, inset: number, width: number, from: number, to: number) => {
 			const along = g.createLinearGradient(0, sy(to), 0, sy(from));
 			along.addColorStop(0, 'rgb(255 255 255 / 0)');

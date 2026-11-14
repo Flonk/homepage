@@ -1,79 +1,77 @@
 import { type CollectionEntry, getCollection } from 'astro:content';
 
-/**
- * Where everything lives, worked out once from the content collections (see
- * content.config.ts), so that the routes, the tree, the feed and the home
- * page all agree on it:
- *
- *   /blog/<post>/                a post
- *   /blog/<series>/<chapter>/    a chapter of a series, from NN-<chapter>.md(x)
- *   /blog/<series>/              the series' index.md(x) if it has one, which
- *                                is how a single deck is a series of one;
- *                                otherwise a redirect to its first chapter
- *
- * Anything that would put two things at one address, or that this cannot
- * place, stops the build rather than going missing from the site.
- */
-
 export type Post = CollectionEntry<'posts'>;
 export type Chapter = CollectionEntry<'chapters'>;
 
-/** A page of writing: a post, or a chapter of a series. */
 export type Page = {
 	href: string;
 	entry: Post | Chapter;
 	data: Post['data'];
-	/** For a chapter: its series. */
 	series?: Series;
-	/**
-	 * For a numbered chapter: which part it is, as the series names it. Its
-	 * place in the running order, from one, unless its frontmatter says
-	 * otherwise (`part`). A series' index has none.
-	 */
+	book?: Book;
 	part?: string;
-	/**
-	 * The title to show where the page stands alone, in a browser tab or the
-	 * feed: a numbered chapter's with its series and number before it,
-	 * "Colour #1: The RGB Cube". On the page itself the series and number are
-	 * said once, over the title.
-	 */
 	fullTitle: string;
+};
+
+export type Book = {
+	slug: string;
+	href: string;
+	title: string;
+	number: number;
+	chapters: Page[];
 };
 
 export type Series = {
 	slug: string;
 	href: string;
 	data: CollectionEntry<'series'>['data'];
-	/** In running order: the index first, then by number. */
 	chapters: Page[];
-	/** Whether a chapter sits at the series' own address. */
 	hasIndex: boolean;
+	books: Book[];
 };
 
-export type Site = {
+type Site = {
 	posts: Page[];
 	series: Series[];
-	/** Every post and chapter. */
 	pages: Page[];
 };
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** "type-systems/01-utlc" → its series, its place in it, and its slug. */
-export function placeChapter(id: string): { series: string; order: number; slug: string | null } {
-	const [series, file] = id.split('/');
-	if (file === 'index') return { series, order: 0, slug: null };
-	const m = file?.match(/^(\d+)-(.+)$/);
-	if (!m || !SLUG.test(m[2]))
-		throw new Error(`series/${id}: a chapter is index.md(x) or NN-<slug>.md(x)`);
-	return { series, order: Number(m[1]), slug: m[2] };
+type Placed = {
+	series: string;
+	book: { folder: string; order: number; slug: string } | null;
+	order: number;
+	slug: string | null;
+};
+
+const numbered = (id: string, name: string, what: string) => {
+	const m = name.match(/^(\d+)-(.+)$/);
+	if (!m || !SLUG.test(m[2])) throw new Error(`series/${id}: ${what}`);
+	return { order: Number(m[1]), slug: m[2] };
+};
+
+function placeChapter(id: string): Placed {
+	const parts = id.split('/');
+	const series = parts[0];
+	const file = parts.at(-1)!;
+	const book =
+		parts.length === 3
+			? { folder: parts[1], ...numbered(id, parts[1], 'a book is a folder NN-<slug>') }
+			: null;
+	if (file === 'index') {
+		if (book) throw new Error(`series/${id}: a book has no index`);
+		return { series, book, order: 0, slug: null };
+	}
+	return { series, book, ...numbered(id, file, 'a chapter is index.md(x) or NN-<slug>.md(x)') };
 }
 
 export async function loadSite(): Promise<Site> {
-	const [postEntries, chapterEntries, seriesEntries] = await Promise.all([
+	const [postEntries, chapterEntries, seriesEntries, bookEntries] = await Promise.all([
 		getCollection('posts'),
 		getCollection('chapters'),
 		getCollection('series'),
+		getCollection('books'),
 	]);
 
 	const posts: Page[] = postEntries.map((entry) => {
@@ -85,29 +83,65 @@ export async function loadSite(): Promise<Site> {
 	const series: Series[] = seriesEntries.map(({ id: slug, data }) => {
 		const own = placed
 			.filter((c) => c.series === slug)
-			.sort((a, b) => a.order - b.order);
+			.sort((a, b) => (a.book?.order ?? 0) - (b.book?.order ?? 0) || a.order - b.order);
 		if (!own.length) throw new Error(`series/${slug}: no chapters`);
-		const seen = new Set<number>();
+		const inBooks = own.some((c) => c.book);
+		const seen = new Set<string>();
 		for (const c of own) {
-			if (seen.has(c.order)) throw new Error(`series/${slug}: two chapters numbered ${c.order}`);
-			seen.add(c.order);
+			if (inBooks && !c.book && c.slug !== null)
+				throw new Error(`series/${c.entry.id}: its series is in books, and this is in none`);
+			const at = c.book ? `${c.book.order}.${c.order}` : String(c.order);
+			if (seen.has(at)) throw new Error(`series/${slug}: two chapters numbered ${at}`);
+			seen.add(at);
 		}
-		const s: Series = { slug, href: `/blog/${slug}/`, data, chapters: [], hasIndex: own[0].slug === null };
+		const s: Series = {
+			slug,
+			href: `/blog/${slug}/`,
+			data,
+			chapters: [],
+			hasIndex: own[0].slug === null,
+			books: [],
+		};
+		const books = new Map<string, Book>();
+		const bookOf = ({ book: placed }: Placed): Book | undefined => {
+			if (!placed) return undefined;
+			let book = books.get(placed.folder);
+			if (!book) {
+				const meta = bookEntries.find((b) => b.id === `${slug}/${placed.folder}`);
+				if (!meta) throw new Error(`series/${slug}/${placed.folder}: no book.json`);
+				if (s.books.some((b) => b.slug === placed.slug))
+					throw new Error(`series/${slug}: two books called ${placed.slug}`);
+				book = {
+					slug: placed.slug,
+					href: `${s.href}${placed.slug}/`,
+					title: meta.data.title,
+					number: s.books.length + 1,
+					chapters: [],
+				};
+				books.set(placed.folder, book);
+				s.books.push(book);
+			}
+			return book;
+		};
 		s.chapters = own.map((c, i) => {
 			const { title, part: named } = c.entry.data;
-			// A hidden series' every chapter hidden with it.
 			const chapterData = data.hidden ? { ...c.entry.data, hidden: true } : c.entry.data;
 			if (c.slug === null)
 				return { href: s.href, entry: c.entry, data: chapterData, series: s, fullTitle: title };
-			const part = named ?? String(i + 1);
-			return {
-				href: `/blog/${slug}/${c.slug}/`,
+			const book = bookOf(c);
+			const part =
+				named ?? (book ? `${book.number}.${book.chapters.length + 1}` : String(i + 1));
+			const page: Page = {
+				href: `${book?.href ?? s.href}${c.slug}/`,
 				entry: c.entry,
 				data: chapterData,
 				series: s,
+				book,
 				part,
 				fullTitle: `${data.title} #${part}${title ? `: ${title}` : ''}`,
 			};
+			book?.chapters.push(page);
+			return page;
 		});
 		return s;
 	});
@@ -117,8 +151,6 @@ export async function loadSite(): Promise<Site> {
 			throw new Error(`series/${c.series}: chapters but no series.json`);
 
 	const pages = [...posts, ...series.flatMap((s) => s.chapters)];
-	// Every address once: a post's, a series' own (its index's, if it has
-	// one), and every other chapter's.
 	const taken = new Map<string, string>();
 	const claim = (href: string, what: string) => {
 		const was = taken.get(href);
@@ -128,11 +160,11 @@ export async function loadSite(): Promise<Site> {
 	for (const p of posts) claim(p.href, `posts/${p.entry.id}`);
 	for (const s of series) {
 		claim(s.href, `series/${s.slug}`);
+		for (const b of s.books) claim(b.href, `series/${s.slug}/${b.slug}`);
 		for (const c of s.chapters) if (c.href !== s.href) claim(c.href, `series/${c.entry.id}`);
 	}
 
 	return { posts, series, pages };
 }
 
-/** Newest first, by date. */
 export const newestFirst = (a: Page, b: Page) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf();

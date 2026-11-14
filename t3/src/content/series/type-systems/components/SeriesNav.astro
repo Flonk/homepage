@@ -12,8 +12,6 @@ interface Props {
 
 const { seriesName, currentPart, prevPart, nextPart, position = 'header' } = Astro.props;
 
-// The neighbouring parts by the number the series gives them (see `part` in
-// src/site.ts), "1.6" as much as "7".
 const series = (await loadSite()).series.find(
   (s) => s.data.title.toLowerCase() === seriesName.toLowerCase(),
 );

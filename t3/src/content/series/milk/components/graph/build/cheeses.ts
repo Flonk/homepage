@@ -1,9 +1,5 @@
 import type * as S from '../schema';
 
-/* The world's cheeses, each with the product it is of: the one naming it,
-   else its family. A cheese no product names is drawn under its family;
-   but where the family names some and has too many more to draw, only
-   those named are drawn, and the rest only found by the search. */
 const CROWDED = 8;
 
 export const cheesesOf = (nodes: Record<string, S.Node>, ofProduct: Map<string, string>, cheesy: (id: string) => boolean) => {

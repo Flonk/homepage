@@ -11,9 +11,6 @@ export async function getStaticPaths() {
 	const link = (p: Page | undefined): SeriesLink | undefined =>
 		p && { href: p.href, part: p.part ?? '', title: p.data.title, pubDate: p.data.pubDate.valueOf() };
 
-	/* A chapter's neighbours in its series, so a deck can offer the next part
-	   when the reader reaches its last card. Worked out here because this is
-	   where the whole site is in hand; the layout only ever sees one page. */
 	const pages = site.pages.map((page) => {
 		const run = page.series?.chapters ?? [];
 		const at = run.indexOf(page);
@@ -23,19 +20,19 @@ export async function getStaticPaths() {
 				page,
 				prevPart: link(run[at - 1]),
 				nextPart: link(run[at + 1]),
-				// Every part, for the series menu; a hidden one only on its own page, unless the whole series is hidden.
 				seriesParts: run.flatMap((p) => (!p.data.hidden || p === page || page.series?.data.hidden ? [link(p)!] : [])),
 			},
 		};
 	});
-	// A series with no index of its own opens at its first chapter.
 	const roots = site.series
 		.filter((s) => !s.hasIndex)
 		.map((s) => ({ params: { slug: s.slug }, props: { to: s.chapters[0].href } }));
-	return [...pages, ...roots];
+	const books = site.series.flatMap((s) =>
+		s.books.map((b) => ({ params: { slug: slug(b.href) }, props: { to: b.chapters[0].href } })),
+	);
+	return [...pages, ...roots, ...books];
 }
 
-// A page, or where a series without an index sends its reader on to.
 type Props = {
 	page?: Page;
 	prevPart?: SeriesLink;
@@ -45,11 +42,8 @@ type Props = {
 };
 
 const { page, prevPart, nextPart, seriesParts, to } = Astro.props;
-// Sent on at once, as Astro's own redirects are; Astro.redirect in a static
-// build would show its notice for two seconds first.
 const Content = page && (await render(page.entry)).Content;
 
-// `format` in the frontmatter picks the layout; see content.config.ts.
 const Layout = page?.data.format === 'deck' ? DeckPost : BlogPost;
 ---
 

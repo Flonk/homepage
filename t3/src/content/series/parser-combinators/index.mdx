@@ -23,10 +23,6 @@ import VizStack from "./components/VizStack.astro";
 import VizStill from "../../../components/VizStill.astro";
 import VizText from "./components/VizText.astro";
 
-{/* The ping output and the regexes the tape runs over it, kept up here so the
-    cards below read as which parsers, not as escaped backslashes. Each regex is
-    the parser of the same name in the card's code, run sticky at the cursor --
-    see ParserTape. Named groups stand in for a pMap into a record. */}
 export const PING = `PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.
 64 bytes from 1.1.1.1: icmp_seq=1 ttl=52 time=389 ms
 64 bytes from 1.1.1.1: icmp_seq=2 ttl=52 time=68.7 ms
@@ -39,8 +35,6 @@ export const PING = `PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.
 8 packets transmitted, 7 received, 12.5% packet loss, time 7008ms
 rtt min/avg/max/mdev = 47.129/115.880/388.750/112.515 ms`;
 
-{/* What pPingSummary makes of PING, from running the post's own code on it;
-    one packet a line, so it fits the pane. */}
 export const PING_RESULT = `{
   header: { targetIp: "1.1.1.1", resolvedIp: "1.1.1.1", icmpPayloadSize: 56, totalPacketSize: 84 },
   packets: [
@@ -88,21 +82,15 @@ export const USELESS = "---[^\\n]+---\\s*";
     />
   </VizPhase>
   <VizPhase name="chain-one">
-    {/* The chain of the slide before, wrapped up as one parser: one row, one
-        cut, and a tuple for its token. */}
     <ParserChain
       input="Hello 100"
       steps={[{ p: "pHello100", re: "Hello\\s+\\d+", shows: '["Hello", null, 100]' }]}
     />
   </VizPhase>
   <VizPhase name="seq-type">
-    {/* pSeq's shape, and then slide 4's parser rebuilt with it and run again:
-        the same cut, the same tuple, without writing the chain by hand. */}
     <VizStack>
       <SeqType compact />
       <hr />
-      {/* A string, so the three dots stay three dots and are not set as an
-          ellipsis. */}
       <code>{"const pHello100 = pSeq(...)"}</code>
       <code>{'const result = pHello100("Hello 100")'}</code>
       <ParserChain
@@ -112,8 +100,6 @@ export const USELESS = "---[^\\n]+---\\s*";
     </VizStack>
   </VizPhase>
   <VizPhase name="map">
-    {/* Slide 4's parser once more, with pMap over it: the same cut and the
-        same tuple, which then becomes the record, while the rest stays put. */}
     <ParserChain
       input="Hello 100"
       steps={[{
@@ -126,9 +112,6 @@ export const USELESS = "---[^\\n]+---\\s*";
     />
   </VizPhase>
   <VizPhase name="repeat">
-    {/* The same parser round and round, one row a pass, each on the rest of
-        the last, in the same colour every time because it is the same
-        parser: pSeq(pNumber, pSemicolon), named as the slide names it. */}
     <ParserChain
       input="10;20;30;"
       steps={[

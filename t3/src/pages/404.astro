@@ -1,7 +1,4 @@
 ---
-// The page for a link that goes nowhere: nothing but the site's chrome, the
-// whole window of it, with the mark cut out of a black disc as the way home,
-// and the number and a line under it, in black as the header's type is.
 import BaseHead from '../components/BaseHead.astro';
 import T3Mark from '../components/T3Mark.astro';
 import { SITE_TITLE } from '../consts';
@@ -12,8 +9,6 @@ import { SITE_TITLE } from '../consts';
 		<BaseHead title={`Not found · ${SITE_TITLE}`} description="There is no page here." />
 		<meta name="robots" content="noindex" />
 		<style>
-			/* The chrome is the root's own background (see :root in global.css);
-			   with nothing over it, it is the page. */
 			.lost {
 				box-sizing: border-box;
 				min-height: calc(100dvh - var(--page-border) - var(--frame-bottom));

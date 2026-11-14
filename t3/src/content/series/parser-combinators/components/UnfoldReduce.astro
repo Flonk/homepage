@@ -1,27 +1,6 @@
 ---
-/**
- * Fold and unfold side by side in code, on the post's own data: one turns the
- * list into the string, the other the string into the list.
- *
- *   FOLD
- *   const result = list.reduce((acc, n) => acc + n)
- *   ["Hello", " ", 100]  →  "Hello 100"
- *
- *              ──────────
- *
- *   UNFOLD
- *   const result = pSeq(...)("Hello 100")
- *   "Hello 100"  →  ["Hello", " ", 100]
- *
- * An aside rather than part of the thread: the code sits on a card of the
- * deck's ground in the middle of the pane, set off from it by its edge and
- * shadow.
- */
-
 interface Props {
-	/** The list, as written in code. */
 	list?: string;
-	/** The string, as written in code. */
 	text?: string;
 }
 
@@ -38,7 +17,6 @@ const { list = '["Hello", " ", 100]', text = '"Hello 100"' } = Astro.props;
 		<hr />
 		<section>
 			<span class="label">Unfold</span>
-			{/* A string, so the three dots stay three dots. */}
 			<code class="how">{`const result = pSeq(...)(${text})`}</code>
 			<code class="what">{text} <span class="to">→</span> {list}</code>
 		</section>
@@ -60,8 +38,6 @@ const { list = '["Hello", " ", 100]', text = '"Hello 100"' } = Astro.props;
 		container: aside / inline-size;
 	}
 
-	/* The code on a card of the deck's own ground, edged in the groove, so it
-	   reads on the chrome. */
 	.body {
 		max-width: calc(100% - 2.5rem);
 		box-sizing: border-box;
@@ -76,8 +52,6 @@ const { list = '["Hello", " ", 100]', text = '"Hello 100"' } = Astro.props;
 		align-items: center;
 		gap: 0.8em;
 		padding: 1.6em 2.2em;
-		/* About 29em across: the longest of the main lines, the card's padding
-		   and room round the card. */
 		font-size: min(1.25rem, 100cqi / 29);
 	}
 
@@ -88,14 +62,12 @@ const { list = '["Hello", " ", 100]', text = '"Hello 100"' } = Astro.props;
 		gap: 0.2em;
 	}
 
-	/* The site's voice for the labels, not code's. */
 	.label {
 		font-family: var(--font-mono);
 		font-size: 0.5em;
 		font-weight: 700;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
-		/* The viz ink, both alike: headings in the picture, not the page's. */
 		color: var(--ink-viz, #9d8cf0);
 	}
 
@@ -120,7 +92,6 @@ const { list = '["Hello", " ", 100]', text = '"Hello 100"' } = Astro.props;
 		color: var(--dim);
 	}
 
-	/* The groove, half the width, between the two. */
 	hr {
 		align-self: stretch;
 		width: 50%;

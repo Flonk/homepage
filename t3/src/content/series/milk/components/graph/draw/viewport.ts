@@ -3,10 +3,6 @@ import { select } from 'd3-selection';
 import { zoomIdentity } from 'd3-zoom';
 import type { Drawing, Viewport } from './types';
 
-/* The canvas, and the picture fitted into it: the whole framed and
-   centred, as a viewBox would, with a margin round it as wide on the
-   screen as the frame's gutter is, however big the pane. The zoom is in
-   the pane's pixels on top of that. */
 export const makeViewport = ({ figure, layout }: Drawing): Viewport => {
 	const canvas = figure.querySelector<HTMLCanvasElement>('canvas.milk-canvas')!;
 	const { bounds } = layout;
@@ -45,7 +41,6 @@ export const makeViewport = ({ figure, layout }: Drawing): Viewport => {
 			return zoomIdentity.translate(cx - k * px, cy - k * py).scale(k);
 		},
 	};
-	// Unzoomed: where a point of the picture is in the pane.
 	const toPane = (x: number, y: number) => [view.fitScale * x + view.fitOffsetX, view.fitScale * y + view.fitOffsetY] as const;
 	view.refit();
 	return view;

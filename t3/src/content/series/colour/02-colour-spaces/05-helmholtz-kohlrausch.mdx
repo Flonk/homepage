@@ -1,0 +1,25 @@
+---
+title: "The Helmholtz–Kohlrausch Effect"
+accent: "oklch(0.5 0.172 305)"
+chromeShift: -24
+format: "deck"
+ground: "dark"
+description: ""
+pubDate: "November 14 2026"
+---
+
+import DeckCard from "../../../../components/DeckCard.astro";
+import DeckViz from "../../../../components/DeckViz.astro";
+import HKRing from "../components/HKRing.astro";
+
+<DeckViz>
+  <HKRing />
+</DeckViz>
+
+<DeckCard>
+  ## OKLCH isn't perfect either
+
+  I'm kidding, OKLCH is awesome. But the human brain works in mysterious ways, and one of them is the Helmholtz–Kohlrausch effect: saturated colours appear brighter than less saturated ones. OKLCH's lightness doesn't account for this, so a palette with equal L can still look uneven when its chroma varies.
+
+  Look at the colors above, which looks brightest to you?
+</DeckCard>

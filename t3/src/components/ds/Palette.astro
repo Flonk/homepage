@@ -1,16 +1,8 @@
 ---
-// Every colour the stylesheet names, by family, each family one strip. Derive,
-// never transcribe: the families are read out of global.css by name, and each
-// cell is painted with the token itself rather than a hex copied from it, so
-// the accent's strip is whatever accent the page is wearing. What each one
-// comes to is read off the painted cell in the browser (below).
 import css from '../../styles/global.css?raw';
 
 const declared = new Set([...css.matchAll(/^\s*--([a-z0-9-]+):/gm)].map(([, name]) => name));
 
-// Touching cells are a ladder, read as one thing going in steps; cells apart
-// are things side by side, each ringed in its own FLB. A ladder holds its
-// chroma and hue and steps only its lightness, so that is all its cells say.
 const FAMILIES = [
 	{ label: 'accent', match: /^accent(-\d00)?$/, apart: false, ladder: false },
 	{ label: 'ink', match: /^ink-\d00$/, apart: false, ladder: true },
@@ -18,10 +10,6 @@ const FAMILIES = [
 	{ label: 'ground', match: /^ground-\d00$/, apart: false, ladder: true },
 ];
 
-// How often each is used, counted where it is written as RadiusScale counts
-// corners, the workbench's own components left out. A line declaring a token
-// of the stylesheet's own (each rung from the first, each edge from its
-// ground) is the palette working itself out, not a use.
 const sheets = import.meta.glob('../../{components,layouts,pages,styles}/**/*.{astro,css}', {
 	query: '?raw',
 	import: 'default',
@@ -44,8 +32,6 @@ const rows = FAMILIES.map((f) => ({
 		.filter((name) => f.match.test(name))
 		.map((name) => {
 			const count = uses.get(name) ?? 0;
-			// On the cell, only what tells it from the rest of its row; the
-			// whole name is its title.
 			const short = name.replace(/^(ink|ground|accent)-/, '');
 			return { name, short, uses: `${count} ${count === 1 ? 'use' : 'uses'}` };
 		}),
@@ -98,8 +84,6 @@ const rows = FAMILIES.map((f) => ({
 		list-style: none;
 	}
 
-	/* The words on a cell go black on a light one and white on a dark one,
-	   switched at 0.6 lightness: the clamp is 0 or 1 and nothing between. */
 	.cell {
 		display: flex;
 		flex-direction: column;
@@ -113,7 +97,6 @@ const rows = FAMILIES.map((f) => ({
 		border-block: 1px solid var(--flb);
 	}
 
-	/* A ladder: one FLB round the whole strip, not one each. */
 	.strip:not(.apart) li:first-child .cell {
 		border-inline-start: 1px solid var(--flb);
 		border-start-start-radius: var(--radius-small);
@@ -126,8 +109,6 @@ const rows = FAMILIES.map((f) => ({
 		border-end-end-radius: var(--radius-small);
 	}
 
-	/* Apart: each its own flat colour, so each its own real border, itself a
-	   fifth of the way to white. */
 	.apart {
 		gap: 0.5rem;
 	}
@@ -168,8 +149,6 @@ const rows = FAMILIES.map((f) => ({
 <script>
 	import { converter, parse } from 'culori';
 
-	// What each cell comes to, as the browser painted it: for the accent's
-	// family that is this post's accent, which no build could know.
 	const toOklch = converter('oklch');
 	function fill() {
 		for (const cell of document.querySelectorAll<HTMLElement>('[data-palette] .cell')) {

@@ -1,31 +1,9 @@
 ---
-/**
- * The same two colours, run through more than one space, one above the other.
- *
- * A gradient's ends are given; the whole question is the route between them,
- * and a space is an answer to that question. Set two answers side by side and
- * the difference is the argument — which is why they stack rather than
- * appearing on separate cards. Two routes a reader has to remember between
- * slides is not a comparison, it is a memory test.
- *
- * Each band is a <GradientBand>, so the framing, the fallback for a browser
- * that cannot parse the interpolation syntax, the ends and the name set into
- * the corner all behave the same way as everywhere else in the series. What
- * this adds is only the stack, and which name goes on which band — a band
- * that does not say which space it is is half a picture.
- */
 import GradientBand from './GradientBand.astro';
 
 interface Props {
-	/** The colour every band starts at. */
 	from?: string;
-	/** The colour they all end at. */
 	to?: string;
-	/**
-	 * One band per entry, top to bottom: the CSS interpolation syntax and what
-	 * to call it. The route a card is complaining about above the one it is
-	 * recommending, which is the order a reader reads an argument in.
-	 */
 	spaces?: { space: string; name: string }[];
 }
 

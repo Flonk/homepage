@@ -2,27 +2,16 @@ import * as S from '../schema';
 import { ROOT } from '../client/base';
 import { WORLD_MILK } from '../../../data/world';
 
-/*
- * The herd as the page has it (see schemas/animal.ts): the animals milk
- * comes from, a tree of their own converging on milk, laid out on its
- * left (see layoutWithHerd). Each by its id with "animal:" before it, so
- * none is taken for a product. A group, species or type carries its share
- * of the world's milk, by which its arrow is as wide as a product's of the
- * same share; a breed is a leaf. What is told of each, its figures, on its
- * card as rows.
- */
-export const ANIMAL = 'animal:';
+const ANIMAL = 'animal:';
 const idOf = (id: string) => (id === 'milk' ? ROOT : ANIMAL + id);
 
 const number = (n: number) =>
 	n >= 1e9 ? `${+(n / 1e9).toFixed(2)} billion` : n >= 1e6 ? `${+(n / 1e6).toFixed(1)} million` : n >= 1e4 ? `${Math.round(n / 1e3)} thousand` : n.toLocaleString('en');
-// A range as it is said: "4–5", "about 4", "at least 4".
 const range = ({ min, max, about }: S.Range, unit = '') => {
 	const said = min !== undefined && max !== undefined ? (min === max ? `${min}` : `${min}–${max}`) : min !== undefined ? `at least ${min}` : `up to ${max}`;
 	return `${about ? 'about ' : ''}${said}${unit}`;
 };
 
-// Its figures, each a row of its card.
 const rowsOf = (a: S.Animal): S.PageNode['facts'] => {
 	const rows: { k: string; v: string }[] = [];
 	if (a.milk) rows.push({ k: 'Milk', v: `${a.milk.mt} Mt a year (${a.milk.year}${a.milk.estimated ? ', estimated' : ''})` });
@@ -50,7 +39,6 @@ const rowsOf = (a: S.Animal): S.PageNode['facts'] => {
 };
 
 export const herdOf = (animals: Record<string, S.Animal>) => {
-	// Only those whose way to milk is all there: one whose parent is not written yet waits for it.
 	const reaches = (id: string, seen = new Set<string>()): boolean => {
 		if (seen.has(id)) return false;
 		seen.add(id);
@@ -59,7 +47,6 @@ export const herdOf = (animals: Record<string, S.Animal>) => {
 	};
 	const kept = Object.entries(animals).filter(([id]) => reaches(id));
 	const kids = (id: string) => kept.filter(([, a]) => a.parent === id).map(([k]) => k);
-	// A group's milk, its species' together; a species' its own, else its types'.
 	const mtOf = (id: string): number | undefined => {
 		const a = animals[id];
 		if (a.milk) return a.milk.mt;

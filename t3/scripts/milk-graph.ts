@@ -1,22 +1,3 @@
-/*
- * The milk graph's command line: `npm run milk:graph -- <command>`.
- *
- *   build                       the tree from the data, into series/milk/data/built/graph.json
- *   watch                       build, and again on every change to the data
- *   in <node>                   the arrows into a node, best ranked first (an id, or a pattern on ids and labels)
- *   out <node>                  the arrows out of it
- *   check <id or file>...       those processes, nodes (nodes/<id>) or animals (animals/<id>), alone against the schema, writing nothing
- *   rate <node> <way> <share>   how much of a node is made one way, in percent ("-" unrates);
- *                               the way by its process id or what it is made from
- *     --why <text>                     the reasoning from the sources to the figure (needed)
- *     --source <url> [--name <name>]   a source it rests on, as many as there are, each
- *                                      with its name; none, and it is kept as unsourced
- *   reconcile plan [<node or process>...]   the drawn arrows to reconcile, as JSON by how far down they are, each
- *                                           with its chain: those into the nodes named and above, else all
- *     --all                                 not only the stale ones
- *   reconcile stamp [<process>...]          those reconciled, or each written since, stamped with its chain's hash
- *   notes                                   every step note that does not read as "The X is …", one per line
- */
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -44,8 +25,6 @@ const option = (name: string) => {
 	return i < 0 ? undefined : args.splice(i, 2)[1];
 };
 
-/* ---- Building ---- */
-
 const build = async () => {
 	const { graph, herd } = await import('../src/content/series/milk/components/graph/build');
 	fs.mkdirSync(path.dirname(BUILT), { recursive: true });
@@ -53,7 +32,6 @@ const build = async () => {
 	console.log(`${dim(new Date().toLocaleTimeString())} built ${graph.nodes.length} nodes, ${graph.links.length} arrows drawn`);
 };
 
-// Each build in a process of its own, so a change to the code is built with too.
 const watch = () => {
 	let running = false;
 	let again = false;
@@ -75,10 +53,6 @@ const watch = () => {
 		clearTimeout(timer);
 		timer = setTimeout(run, 150);
 	};
-	/* Each folder watched, not each file: a file saved by replacing it, as
-	   editors and sed -i do, is a new file, which a watch on the old one
-	   never hears of. A folder made since (rankings/) watched once it is.
-	   The data and the graph's code both, but not what the build writes. */
 	const watched = new Set<string>();
 	const watchAll = (root: string) => {
 		const dirs = [root, ...fs.readdirSync(root, { recursive: true, withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => path.join(d.parentPath, d.name))];
@@ -95,8 +69,6 @@ const watch = () => {
 	run();
 };
 
-/* ---- Looking ---- */
-
 const data = () => {
 	try {
 		return load();
@@ -105,7 +77,6 @@ const data = () => {
 	}
 };
 
-// The nodes a query names: the one by that id, else every one whose id or label it matches.
 const find = (nodes: Record<string, S.Node>, query: string) => {
 	if (!query) fail('which node? an id, or a pattern on ids and labels');
 	if (query in nodes) return [query];
@@ -132,18 +103,12 @@ const look = (direction: 'in' | 'out') => {
 			const share = direction === 'in' && list.length > 1 ? (rated?.share !== undefined ? `${rated.share}%`.padStart(5) : dim('   –%')) : '';
 			console.log(`  ${mark} ${share} ${ends.map(name).join(' + ')}  ${step ? `"${step}"` : dim('no step')}  ${dim([`${steps} steps`, ...tags].join(', '))}`);
 			console.log(`        ${dim(w)}`);
-			// Where its share is from: the reasoning, and its links, or that it has none yet.
 			if (rated?.sources) console.log(`        ${dim(`${'unsourced' in rated.sources ? 'unsourced' : rated.sources.links.map((l) => l.name).join(', ')}: ${rated.sources.text}`)}`);
 		});
 		if (direction === 'in' && ways.unranked(id).length) console.log(dim(`  not in rankings/${id}.json yet: ${ways.unranked(id).join(', ')}`));
 	}
 };
 
-/* ---- Checking ---- */
-
-/* Only the processes named, each against its schema, named for its ends,
-   from and to nodes that are there: for one working on a few while others
-   work on the rest, whose files may be half written. */
 const check = () => {
 	if (!args.length) fail('which processes or nodes? their ids, or their files');
 	const nodes = new Set(fs.readdirSync(path.join(DIR, 'nodes')).map((f) => f.slice(0, -'.json'.length)));
@@ -152,7 +117,6 @@ const check = () => {
 		const id = path.basename(arg).replace(/\.json$/, '');
 		const before = wrong;
 		const said = (why: string) => (wrong++, console.log(red(`${id}: ${why}`)));
-		// An animal of the herd: against its schema, and what it is of there.
 		if (/(^|\/)animals\//.test(arg)) {
 			let animal: unknown;
 			try {
@@ -163,12 +127,10 @@ const check = () => {
 			}
 			const a = S.Animal.safeParse(animal);
 			if (!a.success) for (const x of a.error.issues) said(`at ${x.path.join('.') || 'top'}: ${x.message}`);
-			// Its parent may be being written alongside it: said, not counted wrong.
 			else if (a.data.parent !== 'milk' && !fs.existsSync(path.join(DIR, 'animals', `${a.data.parent}.json`))) console.log(dim(`${id}: its parent ${a.data.parent} is not written yet`));
 			if (wrong === before) console.log(`${id}: ok`);
 			continue;
 		}
-		// A node: against its schema, and every node it names there.
 		if (/(^|\/)nodes\//.test(arg)) {
 			let node: unknown;
 			try {
@@ -202,9 +164,6 @@ const check = () => {
 	if (wrong) process.exit(1);
 };
 
-/* ---- Rating ---- */
-
-// Each --source, named by the --name after it, else by its address.
 const links = () => {
 	const found: S.Sources['links'] = [];
 	for (let i = args.indexOf('--source'); i >= 0; i = args.indexOf('--source')) {
@@ -224,15 +183,12 @@ const rate = () => {
 	if (!(node in nodes)) fail(`no node is ${node}`);
 	const ways = waysOf(processes, rankings);
 	const into = ways.ranked(node);
-	// The way: its id, or the one into it from what it names.
 	const matches = into.filter((w) => w === way || processes[w].from.includes(way));
 	if (matches.length !== 1) fail(matches.length ? `${way} names ${matches.length} ways into ${node}: ${matches.join(', ')}` : `no way into ${node} is ${way}; its ways: ${into.join(', ')}`);
 	const share = said === '-' ? undefined : Number(said);
 	if (share !== undefined && !(share >= 0 && share <= 100)) fail(`a share is a percent, 0 to 100, or "-"`);
 	if (share !== undefined && !why) fail('a share needs --why: the reasoning from its sources to the figure');
-	// Its sources: the links and the reasoning, or the reasoning alone, unsourced.
 	const sources: S.Sourcing | undefined = share === undefined ? undefined : found.length ? { links: found, text: why! } : { unsourced: true, text: why! };
-	// Every way in listed, the rated by share, most first, then the rest as they were.
 	const listed: S.RankedWay[] = into.map((w) => rankings[node]?.ways.find((r) => r.process === w) ?? { process: w });
 	const rated = listed.map((r) => (r.process !== matches[0] ? r : { process: r.process, ...(share !== undefined && { share, sources }) }));
 	const order = [...rated.filter((r) => r.share !== undefined).sort((a, b) => b.share! - a.share!), ...rated.filter((r) => r.share === undefined)];
@@ -244,12 +200,6 @@ const rate = () => {
 };
 
 
-/* ---- Reconciling ---- */
-
-/* The drawn arrows to reconcile (see schemas/reconciled.ts), as JSON, by
-   how far down from milk they are, the nearest first, as they are to be
-   done: each with the chain down to it. Those named, or the arrows into
-   the nodes named and all above them; else every stale one. */
 const plan = () => {
 	const all = args.includes('--all') && !!args.splice(args.indexOf('--all'), 1);
 	const { nodes, processes, rankings } = withoutMinorBrands(data());
@@ -264,9 +214,6 @@ const plan = () => {
 	console.error(dim(`${picked.length} arrows, ${stale.size} of ${chains.drawn.length} drawn stale`));
 };
 
-/* Each reconciling written since (one with no hash), or those named,
-   stamped with its chain's hash as it is now: once all above it are done,
-   so their changes are in it. */
 const stamp = () => {
 	const { processes, rankings } = withoutMinorBrands(data());
 	const chains = chainsOf(processes, waysOf(processes, rankings));
@@ -281,20 +228,11 @@ const stamp = () => {
 };
 
 
-/* ---- Notes ---- */
-
-/* A step's note as the cards want it (see research/prompts/steps.md): a
-   whole sentence, saying what is done to what, "The cheese is put into
-   brine.", "Annatto, a seed dye, is added to the milk." So: its subject
-   first, then "is" or "are" before any colon or semicolon, within its
-   first thirty words, not begun with a word that leaves the subject out ("In",
-   "With", "Up to", "This", "It"). */
 const NOT_A_SUBJECT = /^(In|With|Without|Up|By|At|For|From|To|Until|Under|Over|After|Before|Then|This|These|It|Its|Here|Only|Usually|Often|Traditionally|Industrially|Sometimes|Also|Or|And|Where|When|If|As|About|Around|Most)\b/;
 const noteReads = (note: string) => {
 	const head = note.split(/[;:]/)[0].split(/\s+/).slice(0, 30).join(' ');
 	return /^[A-Z]/.test(note) && !NOT_A_SUBJECT.test(note) && /\b(is|are|undergoes|undergo|(may|can|must)( also)? be)\b/.test(head);
 };
-// Every note that does not read so, by its process: "<process>\t<step>\t<note>".
 const notes = () => {
 	const { processes } = data();
 	let bad = 0;

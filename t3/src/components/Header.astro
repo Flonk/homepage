@@ -7,10 +7,6 @@ import T3Mark from './T3Mark.astro';
 		<h1>
 			<a href="/"><span class="sr-only">T3 Blog</span><T3Mark inverted class="name-mark" /></a>
 		</h1>
-		{/* What is open and what it belongs to, where the page says so
-		    (data-page-title, data-page-meta): filled in by the script below on
-		    every page, because this header is kept from one page to the next and
-		    so cannot be written with any one page's. */}
 		<span class="page-meta" data-page-meta-slot></span>
 		<span class="page-title" data-page-title-slot></span>
 		<div class="social-links">
@@ -47,17 +43,9 @@ import T3Mark from './T3Mark.astro';
 <style>
 	header {
 		view-transition-name: site-header;
-		/* Out over the frame at the top and both sides, so the bar runs to the
-		   edge of the window and the frame only goes round the page below. As
-		   much taller as it is raised, and padded down by the same, so the page
-		   under it and everything in it stays where it was. */
 		margin: calc(-1 * var(--page-border)) calc(-1 * var(--page-border)) 0;
 		padding: var(--page-border) calc(1em + var(--page-border)) 0;
 		color: #000;
-		/* Clear: the chrome is painted behind the whole page (see --chrome in
-		   global.css, its grain and all), so the bar is the chrome showing
-		   through. */
-		/* Same height as a deck post's T3 square. */
 		height: calc(var(--header-height) + var(--page-border));
 		display: flex;
 		align-items: center;
@@ -71,34 +59,22 @@ import T3Mark from './T3Mark.astro';
 	h1 {
 		display: flex;
 		margin: 0;
-		/* What 1em came to before the body went to tesbota's smaller size, in
-		   rem so that it follows the reader's own text size as the rest does. */
 		font-size: 0.875rem;
 	}
-	/* Fading with the page, for a change of shape (see the script below). */
 	header[data-fading] {
 		view-transition-name: none;
 	}
-	/* The mark stands in the middle of the bar, whatever is at either end of
-	   it; on a narrow screen with a page's title beside it, it keeps to the
-	   left instead (below). */
 	h1 {
 		position: absolute;
 		left: 50%;
 		transform: translateX(-50%);
 	}
 
-	/* The site's mark for its name, a round button home: T3 cut out of a black
-	   disc with the chrome showing through the letters (see T3Mark). */
 	nav :global(.name-mark) {
 		width: 2.1rem;
-		/* A pixel above true centre, where it looks centred. */
 		translate: 0 -1px;
 	}
 
-	/* The open page's title and what it belongs to, where the page has them:
-	   on a narrow screen the title beside the mark, on a wide one the two
-	   either side of it, the mark between them in the middle of the bar. */
 	.page-meta {
 		display: none;
 	}
@@ -117,15 +93,11 @@ import T3Mark from './T3Mark.astro';
 			font-size: 0.875rem;
 			font-weight: 700;
 		}
-		/* With a title beside it, on the left rather than in the middle, and its
-		   room to press kept short of the title. */
 		nav:has(.page-title:not(:empty)) h1 {
 			position: static;
 			transform: none;
 		}
 		nav:has(.page-title:not(:empty)) h1 a {
-			/* Room to press round the disc, out to the edge of the bar and short of
-			   the title, which keeps a rem clear of the disc. */
 			margin: -0.75rem;
 			padding: 0.75rem;
 		}
@@ -160,12 +132,8 @@ import T3Mark from './T3Mark.astro';
 	nav h1 a,
 	nav h1 a.active {
 		text-decoration: none;
-		/* A box round the mark and nothing else, so it centres on the bar as the
-		   title beside it does rather than sitting on a line of text. */
 		display: flex;
 		border-bottom: 0;
-		/* A wide target round a short name: padded out over the bar and pulled
-		   back by as much, so the name stays put and the space round it clicks. */
 		padding: 1rem 12.8rem;
 		margin: -1rem -12.8rem;
 	}
@@ -188,8 +156,6 @@ import T3Mark from './T3Mark.astro';
 		margin-left: auto;
 		align-items: center;
 	}
-	/* The name and the links grow a little under the pointer or the keyboard;
-	   the links are a touch faded until then, the name never is. */
 	h1 a,
 	.social-links a {
 		transition:
@@ -215,12 +181,6 @@ import T3Mark from './T3Mark.astro';
 <script>
 	import { keepOnRoot } from '../lib/page';
 
-	/* The chrome's glow goes to the pointer while it is over the header,
-	   and drifts back to its round when it leaves: this only says where the
-	   pointer is and how hard to pull, and global.css eases the rest (see
-	   --glow-pull). A mouse only, and not where motion is asked to be kept
-	   down. Listened for on the document, because the header is kept from one
-	   page to the next but a full load brings a new one. */
 	const style = document.documentElement.style;
 	const still = matchMedia('(prefers-reduced-motion: reduce)');
 	const PULL = 1;
@@ -254,14 +214,8 @@ import T3Mark from './T3Mark.astro';
 		frame ||= requestAnimationFrame(write);
 	});
 
-	// Over a click in the header, the pointer is still there when the next page
-	// is in: the glow stays with it, rather than easing off and coming back.
 	keepOnRoot('--glow-pull', '--pointer-x', '--pointer-y');
 
-	/* Idle: half a minute with nothing from the reader, not a move, a key, a
-	   wheel or a scroll, and the chrome holds still, the turn and the grain
-	   both, until the next sign of them. It costs nothing while it waits, and
-	   a laptop left on the page is not kept awake by a gradient. */
 	const IDLE_AFTER = 30_000;
 	let idle = 0;
 	let lastSeen = 0;
@@ -278,11 +232,8 @@ import T3Mark from './T3Mark.astro';
 		addEventListener(type, seen, { passive: true });
 	}
 	document.addEventListener('scroll', seen, { capture: true, passive: true });
-	// A page swapped in starts awake: the swap takes the root's class with it.
 	document.addEventListener('astro:page-load', seen);
 
-	// The open page's title and what it belongs to into the header, or nothing
-	// where it has none.
 	const fillSlots = () => {
 		const slot = document.querySelector('[data-page-title-slot]');
 		if (slot) slot.textContent = document.querySelector('[data-page-title]')?.textContent?.trim() ?? '';
@@ -290,20 +241,11 @@ import T3Mark from './T3Mark.astro';
 		const parts = document.querySelector('[data-page-meta]')?.children ?? [];
 		if (meta) meta.textContent = [...parts].map((part) => part.textContent?.trim()).filter(Boolean).join(' · ');
 	};
-	// As soon as the page is in, so the header changes with the page rather
-	// than after it; and on the page landed on.
 	document.addEventListener('astro:after-swap', fillSlots);
 	document.addEventListener('astro:page-load', fillSlots);
 
-	/* The header is kept out of the page's cross-fade and simply changes with
-	   it (see View transitions in global.css), which is right while it keeps
-	   its shape. Between a page with a title and one without, though, the mark
-	   moves and the title goes at once, ahead of the page still fading under
-	   it, and the bar jumps. So for that change it is let go with the rest of
-	   the page, the old header fading into the new, and named again after. */
 	const header = document.querySelector<HTMLElement>('header');
 	const hasTitle = (doc: Document) => !!doc.querySelector('[data-page-title]')?.textContent?.trim();
-	// Once the next page is loaded and before the picture of this one is taken.
 	document.addEventListener('astro:before-preparation', (e) => {
 		const load = e.loader;
 		e.loader = async () => {

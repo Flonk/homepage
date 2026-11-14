@@ -1,16 +1,5 @@
 import type * as S from '../components/graph/schema';
 
-/**
- * The families, each given its own slice of the circle round milk, in the
- * order milk flows through them: the milks themselves, what is skimmed off
- * them, what is boiled down, soured, distilled, curdled, and what is left of
- * the curd, out to what industry, the workshop and medicine make of that,
- * and round again to colostrum beside the milks. Every product but milk is
- * in exactly one.
- *
- * Its own slice and colour only: what is drawn together within it is
- * what starts out made the same way (see the layout's sort of siblings).
- */
 export const GROUPS: S.Group[] = [
 	{
 		name: 'Milks',
@@ -57,5 +46,4 @@ export const GROUPS: S.Group[] = [
 	{ name: 'Colostrum', ids: ['colostrum', 'colostrumPudding', 'colostrumPowder'] },
 ];
 
-// What a light step counts for, against 1 for any other (see light in the schema's Node).
 export const LIGHT = 0.4;

@@ -7,16 +7,12 @@ export function initFat(root: HTMLElement, signal: AbortSignal) {
 	const lens = root.querySelector<HTMLElement>('.lens')!;
 	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-	/* The far ones first, so the near ones lie over them. */
 	const globules: Globule[] = Array.from({ length: GLOBULES }, () => ({
 		x: random(0, FIELD),
 		y: random(0, FIELD),
 		r: diameter() / 2,
 		depth: Math.random(),
 	}))
-		/* And one of the largest, fourteen micrometres across, always there
-		   just off the field to the upper right, only an edge of it in view,
-		   to show how large they get. It holds still: too big to be jostled. */
 		.concat({ ...BIG })
 		.sort((a, b) => b.depth - a.depth);
 	const micelles: Micelle[] = Array.from({ length: MICELLES }, () => ({
@@ -30,18 +26,12 @@ export function initFat(root: HTMLElement, signal: AbortSignal) {
 	let dpr = 1;
 	let px = 1;
 	const pad = () => Math.ceil(SOFTEST * px * 2.5 + 4);
-	/* A drop of oil as the light comes through it: brightest a little up
-	   and left of its middle, deepening to its colour, edged dark where it
-	   bends the light away, a glint of the lamp on it and the membrane a
-	   fine darker line. Out of focus, soft and faint. Drawn once and
-	   stamped, as blurring it afresh every frame is far too slow. */
 	const paint = (g: Globule) => {
 		const r = g.r * px;
 		const size = Math.ceil((r + pad()) * 2);
 		const m = size / 2;
 		const a = defocus(g.depth);
 		const blur = a * a * SOFTEST * px;
-		// Soft ones need no more pixels than the screen's own.
 		const res = a > 0.3 ? 1 : dpr;
 		const sprite = g.sprite ?? document.createElement('canvas');
 		sprite.width = sprite.height = Math.ceil(size * res);
@@ -61,7 +51,6 @@ export function initFat(root: HTMLElement, signal: AbortSignal) {
 		c.strokeStyle = 'oklch(0.45 0.07 70 / 0.8)';
 		c.lineWidth = Math.max(0.8, 0.1 * px);
 		c.stroke();
-		// The glint, in focus only.
 		if (a < 0.35) {
 			c.fillStyle = `rgb(255 255 255 / ${0.7 * (1 - a / 0.35)})`;
 			c.beginPath();
@@ -81,8 +70,6 @@ export function initFat(root: HTMLElement, signal: AbortSignal) {
 		draw();
 	};
 
-	/* Jostled by the water, the small more than the large, as Brownian
-	   motion goes, and round again at the edges. */
 	const wrap = (v: number, r: number) => {
 		const span = FIELD + 2 * r;
 		return ((((v + r) % span) + span) % span) - r;
@@ -93,9 +80,6 @@ export function initFat(root: HTMLElement, signal: AbortSignal) {
 		b.y = wrap(b.y + random(-s, s), b.r);
 	};
 
-	/* The micelles in a few layers of depth, each drawn at once: in focus
-	   fine dark points, out of it larger and fainter, till they are gone
-	   into the water. */
 	const LAYERS = 6;
 	const draw = () => {
 		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

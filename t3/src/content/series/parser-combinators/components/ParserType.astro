@@ -1,33 +1,9 @@
 ---
-/**
- * The type the whole deck is about, and one parse played out under it.
- *
- *   type Parser<T> = (input: string) => [T, string]
- *
- *          pInteger
- *   "10 20 30"   →   "10│ 20 30"   →   [10, " 20 30"]
- *        seek            cut              token
- *
- * A line carrying the parser's name sweeps once across the string and back,
- * looking for where the parser will cut. It settles after the digits, which
- * light up as claimed. Then the string comes apart there, and
- * the piece that was cut off loses its quotes and turns into a number token:
- * the `T`. What is left keeps its quotes: that is the `string`. The two halves
- * of the result are coloured the same as the two halves of the tuple in the
- * type above, so the eye can match them up.
- *
- * Runs by itself in a loop, the same as every other deck viz. The clock stops
- * while its phase is off stage, and under reduced motion it shows the finished
- * tuple and stays put.
- */
 import { vizHue } from '../../../../lib/vizHue';
 
 interface Props {
-	/** The parser's name, shown over what it claims. */
 	parser?: string;
-	/** The string being parsed. */
 	input?: string;
-	/** Where the parser cuts it: the length of the token off the front. */
 	cut?: number;
 }
 
@@ -53,9 +29,6 @@ const tail = input.slice(cut);
 			>]</span>
 		</code>
 
-		{/* The string, in pieces that each grow or shrink as the stages go by.
-		    Everything that is not there at the start is width zero rather than
-		    absent, so the line can be measured in characters from the left. */}
 		<div class="stage">
 			<code class="strip">
 				<span class="bit open">[</span><span class="bit q-head">"</span><span class="head"
@@ -84,7 +57,6 @@ const tail = input.slice(cut);
 		min-height: 0;
 		margin: 0 0 1em;
 		font-family: var(--font-code);
-		/* Sized from its own width, not the pane's: the pane runs past the cap. */
 		container: type / inline-size;
 	}
 
@@ -98,11 +70,8 @@ const tail = input.slice(cut);
 		justify-content: center;
 		gap: 2.6em;
 		padding: 1em;
-		/* Straight on the deck's dark ground: no plate of its own. */
 		color: var(--deck-ink, #e6e9ef);
 		--dim: var(--deck-ink-dim, #8891a0);
-		/* About 26em across: the type on one line at its smaller size, with the
-		   padding. */
 		font-size: min(1.3rem, 100cqi / 26);
 	}
 
@@ -113,11 +82,9 @@ const tail = input.slice(cut);
 		border: 0;
 		font-size: inherit;
 		color: inherit;
-		/* nowrap, not pre: the markup's own indentation is not part of the code. */
 		white-space: nowrap;
 	}
 
-	/* The type is the caption; the parse under it is the picture. */
 	.def {
 		font-size: 0.8em;
 	}
@@ -138,11 +105,7 @@ const tail = input.slice(cut);
 		display: none;
 	}
 
-	/* ---- the parse --------------------------------------------------------- */
-
 	.stage {
-		/* Room above for the labels over the string, and below for the ones
-		   under it. */
 		padding: 1.8em 0 1.4em;
 	}
 
@@ -152,8 +115,6 @@ const tail = input.slice(cut);
 		font-size: 1.9em;
 	}
 
-	/* The pieces that come and go. Each has a natural width in characters,
-	   set below, and is folded to nothing when it is not wanted. */
 	.bit {
 		display: inline-block;
 		overflow: hidden;
@@ -176,7 +137,6 @@ const tail = input.slice(cut);
 		--w: 3ch;
 	}
 
-	/* Not there until the cut opens. */
 	.open,
 	.close,
 	.gap {
@@ -188,8 +148,6 @@ const tail = input.slice(cut);
 	.tail {
 		position: relative;
 		display: inline-block;
-		/* The rest starts with a space, and an inline-block drops leading
-		   whitespace unless told to keep it. */
 		white-space: pre;
 		border-radius: var(--radius-medium);
 		transition:
@@ -199,8 +157,6 @@ const tail = input.slice(cut);
 			margin 0.4s ease;
 	}
 
-	/* The labels over and under the halves: the parser's name over what it
-	   claims, and the type each half comes out as under it. */
 	.claim,
 	.as {
 		position: absolute;
@@ -230,8 +186,6 @@ const tail = input.slice(cut);
 		color: var(--rest);
 	}
 
-	/* The line: positioned in characters from the left edge of the string,
-	   which is the opening quote while the bracket before it is folded away. */
 	.cutter {
 		position: absolute;
 		top: -0.25em;
@@ -254,9 +208,6 @@ const tail = input.slice(cut);
 		transition: opacity 0.4s ease;
 	}
 
-	/* found: the line has settled, and the parser claims what is before it.
-	   The line goes in the same moment the claim lights up, and the parser's
-	   name passes from the line to what it claimed, to stay there. */
 	[data-stage='found'] .head,
 	[data-stage='cut'] .head {
 		color: var(--t);
@@ -275,8 +226,6 @@ const tail = input.slice(cut);
 		opacity: 1;
 	}
 
-	/* cut: the string comes apart where the line was. The gap opens as plain
-	   space first. */
 	[data-stage='cut'] .gap,
 	[data-stage='token'] .gap {
 		max-width: var(--w);
@@ -285,9 +234,6 @@ const tail = input.slice(cut);
 	[data-stage='cut'] .gap {
 		color: transparent;
 	}
-
-	/* token: the cut piece drops its quotes and becomes a number; the rest
-	   keeps them and is the string; brackets close round the pair. */
 
 	[data-stage='token'] .q-head {
 		max-width: 0;
@@ -308,14 +254,12 @@ const tail = input.slice(cut);
 	}
 
 	[data-stage='token'] .head {
-		/* Clear of the bracket and the comma, which its pill would cover. */
 		margin-inline: 0.2em;
 		color: var(--deck-ground, #14110d);
 		background: var(--t);
 		box-shadow: 0 0 0 0.15em var(--t);
 	}
 
-	/* The rest and its quotes; the comma between the two halves stays plain. */
 	[data-stage='token'] .tail,
 	[data-stage='token'] .q-end,
 	[data-stage='token'] .q-mid {
@@ -326,8 +270,6 @@ const tail = input.slice(cut);
 		opacity: 1;
 	}
 
-	/* A narrow panel: the type breaks after its `=`, so it can stay a readable
-	   size rather than shrinking to fit one line. */
 	@container type (width < 32rem) {
 		.plate {
 			font-size: min(1.3rem, 100cqi / 22);
@@ -338,7 +280,6 @@ const tail = input.slice(cut);
 			height: 0.4em;
 		}
 
-		/* Indented as the continuation it is. */
 		.tail-def {
 			padding-left: 2ch;
 		}
@@ -369,9 +310,6 @@ const tail = input.slice(cut);
 <script>
 	import { eachPage } from '../../../../lib/page';
 
-	/* The line's path while seeking, in characters from the left edge of the
-	   string (the opening quote is 0 to 1): once across, and then back
-	   to where the parser cuts. */
 	const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 	function initType(root: HTMLElement, signal: AbortSignal) {
@@ -383,7 +321,6 @@ const tail = input.slice(cut);
 		const len = Number(root.dataset.len);
 		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-		// Characters from the left: 1 is just inside the opening quote.
 		const at = (i: number) => 1 + i;
 		const path = [at(0), at(len), at(cut)];
 		const legMs = 1600;
@@ -423,8 +360,6 @@ const tail = input.slice(cut);
 					frame = requestAnimationFrame(step);
 					return;
 				}
-				// Settled: the parser claims, the string comes apart, the cut
-				// piece becomes a token, and after a while it all goes round again.
 				stage('found');
 				later(1100, () => {
 					stage('cut');
@@ -438,8 +373,6 @@ const tail = input.slice(cut);
 		}
 
 		host?.addEventListener('viz:enter', play);
-		// The phase a deck opens on is put on stage without a `viz:enter`; the
-		// props that follow it are the sign that it is showing.
 		host?.addEventListener('viz:props', play);
 		host?.addEventListener('viz:exit', stop);
 		root.addEventListener('click', play);

@@ -1,10 +1,4 @@
 ---
-// A deck's cards in the tree, hung under its post as the pages of it: each
-// one's number and title, and a link to it (the first is the post itself, the
-// rest #2, #3 and on, as the deck has them in its address). Shown only under
-// the open post, and the card on screen marked, by the tree's script and the
-// deck's (see PostIndex and DeckPost). Clicking the open post again folds
-// them away and back (data-folded on its row).
 interface Props {
 	href: string;
 	titles: string[];
@@ -27,15 +21,8 @@ const { href, titles } = Astro.props;
 </ul>
 
 <style>
-	/* Only under the post that is open; every deck has its list in the tree,
-	   since the tree is kept from page to page and not drawn again. Folded
-	   and unfolded as a series' folder is, easing between nothing and its own
-	   height (the tree allows animating to auto, see PostIndex); hidden once
-	   shut, so its links are out of the tab order. */
 	.slides {
 		list-style: none;
-		/* Its guide a short way in, or straight down from the middle of its
-		   part's icon inside a series (--slides-at, see PostIndex). */
 		margin: 0.1rem 0 0.3rem var(--slides-at, 0.75rem);
 		padding: 0;
 		block-size: auto;
@@ -58,7 +45,6 @@ const { href, titles } = Astro.props;
 	}
 
 	.slides {
-		/* The guide down the open post's pages, the tree's groove on its side. */
 		border-left: 1px solid var(--groove-cut);
 		box-shadow: inset 1px 0 0 var(--groove-edge);
 	}
@@ -95,8 +81,6 @@ const { href, titles } = Astro.props;
 		text-overflow: ellipsis;
 	}
 
-	/* The card on screen, as the open file is marked: a flat panel, and the
-	   accent down its far edge. */
 	li[aria-current='step'] > .slide {
 		background: var(--index-panel, var(--ground-200));
 		box-shadow: inset -2px 0 0 var(--ink-accent);

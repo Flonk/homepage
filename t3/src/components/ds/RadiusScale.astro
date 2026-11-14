@@ -1,10 +1,4 @@
 ---
-/* Every corner the site rounds, counted where it is written, so this is also
-   the check that the scale holds: anything that turns up here and is not one
-   of the tokens is a corner somebody typed instead of choosing.
-
-   The workbench's own components are left out. A workbench is not the site,
-   and its corners should not be counted as if they were. */
 const sheets = import.meta.glob('../../{components,layouts,pages,styles}/**/*.{astro,css}', {
 	query: '?raw',
 	import: 'default',
@@ -19,7 +13,6 @@ for (const [file, text] of Object.entries(sheets)) {
 		if (counts.has(name)) counts.set(name, counts.get(name)! + 1);
 	}
 }
-// In scale order, not by how popular each turned out to be.
 const RADII = STEPS.map((n) => [`--radius-${n}`, counts.get(n)!] as const);
 ---
 
@@ -38,8 +31,6 @@ const RADII = STEPS.map((n) => [`--radius-${n}`, counts.get(n)!] as const);
 </ul>
 
 <style>
-	/* At the size the corners are written for: small enough that 2px and 4px
-	   are still telling apart. */
 	.radii {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));

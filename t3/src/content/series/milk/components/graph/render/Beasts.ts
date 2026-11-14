@@ -1,10 +1,5 @@
 import type { Beast } from '../schema';
 
-/*
- * An animal milked, in the forms it is shown in: its mark, on a pill's
- * corner and on the filter's button; the word for its milk, a mare's and
- * not a horse's; and what pointing at a product's marks says.
- */
 export const MARK: Record<Beast, string> = {
 	cow: '🐄',
 	sheep: '🐑',
@@ -30,5 +25,4 @@ export const MILK: Record<Beast, string> = {
 	human: 'human',
 };
 export const said = (beasts: Beast[]) => `From ${beasts.map((b) => MILK[b]).join(' and ')} milk`;
-// Its filter button's title, "Mare milk".
 export const titled = (b: Beast) => `${MILK[b][0].toUpperCase()}${MILK[b].slice(1)} milk`;

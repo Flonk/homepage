@@ -1,34 +1,13 @@
-/**
- * The chrome's grain, drawn: the two tiles global.css lays over the chrome
- * (see Grain there). Run from the project root with `npm run textures`; it
- * writes public/assets/chrome-dots.png and public/assets/chrome-noise.png,
- * the same files every time.
- *
- * Plain Node and nothing else, PNG writer included, so that the tiles can be
- * drawn again on any machine that can build the site.
- */
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-/* Both tiles are drawn four times over, four pixels to the CSS pixel, and
-   laid at their CSS size, so they are sharp on any screen there is. */
 const S = 4;
 
-/* ---- the dots ------------------------------------------------------------
-   A grid of dots turned a little off square, as the chrome's grain always
-   was. A turned grid repeats only at a slope of whole numbers, and three in
-   ten (16.7°) is the nearest to the 17° it was drawn at by hand: the grid
-   through (10, 3) and (-3, 10), which comes round on itself every 26px
-   across and down, with 109 dots in the square. Its pitch, 26/√109, is
-   2.49px, against the 2.5px it had. */
 const TILE = 26;
 const DOTS = 109;
 
-/* Each dot as the hand-drawn one: white at 0.55 out to 0.4px from its
-   middle, fading to nothing at 0.7px. */
 const dotAlpha = (r) => (r <= 0.4 ? 0.55 : r >= 0.7 ? 0 : (0.55 * (0.7 - r)) / 0.3);
 
-/* `strength` scales every dot: 1 for the chrome, less for the code tiles. */
 function drawDots(strength = 1) {
 	const size = TILE * S;
 	const points = [];
@@ -38,8 +17,6 @@ function drawDots(strength = 1) {
 	const pixels = Buffer.alloc(size * size * 4);
 	for (let y = 0; y < size; y++) {
 		for (let x = 0; x < size; x++) {
-			// The middle of the pixel, in CSS pixels, against the nearest dot,
-			// counting the ones over the edge in the next tile round.
 			const px = (x + 0.5) / S;
 			const py = (y + 0.5) / S;
 			let nearest = Infinity;
@@ -56,11 +33,6 @@ function drawDots(strength = 1) {
 	return png(size, size, 6, pixels);
 }
 
-/* ---- the noise -----------------------------------------------------------
-   A 128px tile of grey, every CSS pixel its own value and all of them as
-   likely, laid on at 0.4: a block of S by S for each, so it stays a block on
-   a dense screen rather than being smoothed into a blur. The same values
-   every time, from a fixed seed. */
 const NOISE = 128;
 
 function drawNoise(opacity = 0.4) {
@@ -79,7 +51,6 @@ function drawNoise(opacity = 0.4) {
 	return png(size, size, 4, pixels);
 }
 
-/* A small seeded generator, so the noise is the same on every run. */
 function mulberry32(seed) {
 	return () => {
 		seed = (seed + 0x6d2b79f5) | 0;
@@ -89,9 +60,6 @@ function mulberry32(seed) {
 	};
 }
 
-/* ---- PNG -----------------------------------------------------------------
-   Eight bits a channel, grey and alpha (4) or colour and alpha (6), every row
-   unfiltered and the whole of it deflated. */
 function png(width, height, colourType, pixels) {
 	const channels = colourType === 6 ? 4 : 2;
 	const stride = width * channels;
@@ -131,10 +99,6 @@ function crc32(bytes) {
 	return (c ^ 0xffffffff) >>> 0;
 }
 
-/* The same grain, set back, for code (see global.css). The chrome's tiles are
-   blended into a bright ground; over a near-black one a blend has next to
-   nothing to work with, so these are laid on plainly and carry their
-   strength in their alpha instead. */
 writeFileSync('public/assets/chrome-dots.png', drawDots());
 writeFileSync('public/assets/chrome-noise.png', drawNoise());
 writeFileSync('public/assets/code-dots.png', drawDots(0.16));

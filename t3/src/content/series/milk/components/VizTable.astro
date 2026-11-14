@@ -1,32 +1,5 @@
 ---
-/**
- * A table laid over a deck's visualization, for a card whose numbers are
- * worth seeing all at once: a column of names, columns of figures, and
- * where the figures come from under it.
- *
- *   <DeckViz>
- *     <MilkPour />
- *     <VizTable
- *       name="proteins"
- *       columns={['Protein', 'g/L', 'of protein']}
- *       rows={[
- *         { cells: ['Caseins (total)', '28', '~82 %'], total: true },
- *         { cells: ['β-casein', '10.1', '~30 %'], sub: true },
- *       ]}
- *       sources={[{ label: 'Wu et al. 2016, table 3', href: '…' }]}
- *     />
- *   </DeckViz>
- *
- *   <DeckCard vizProps={{ overlay: 'proteins' }}>…</DeckCard>   show it
- *   <DeckCard vizProps={{ overlay: null }}>…</DeckCard>         put it away
- *
- * An overlay as <VizImage> is one: `overlay` is the deck's (see DeckPost),
- * and whatever is underneath keeps running. A `total` row is set bold, a
- * `sub` row in under the total above it. The type is sized to the pane, so
- * the whole table fits on a phone's too.
- */
 interface Props {
-	/** The name cards show it by. */
 	name: string;
 	columns: string[];
 	rows: { cells: string[]; total?: boolean; sub?: boolean }[];
@@ -74,13 +47,10 @@ const { name, columns, rows, sources = [] } = Astro.props;
 	.viz-table {
 		place-self: center;
 		position: relative;
-		/* Over everything the viz puts up, as <VizImage> is. */
 		z-index: 2;
 		width: min(26rem, calc(100cqw - 1rem));
 		margin: 0;
 		padding: 0.6em 0.9em 0.7em;
-		/* Sized to the pane rather than the page, so the whole table fits a
-		   phone's shallow pane as it does a desktop's. */
 		font-family: var(--font-sans);
 		font-size: clamp(0.5rem, 3.1cqh, 0.85rem);
 		line-height: 1.25;
@@ -118,7 +88,6 @@ const { name, columns, rows, sources = [] } = Astro.props;
 		font-weight: 600;
 		border-bottom-color: color-mix(in oklab, var(--deck-ink) 30%, transparent);
 	}
-	/* The figures to the right, so their places line up. */
 	td,
 	thead th:not(:first-child) {
 		text-align: right;
@@ -129,7 +98,6 @@ const { name, columns, rows, sources = [] } = Astro.props;
 	tbody th {
 		width: 100%;
 	}
-	/* What a total is made of, set in under it. */
 	.sub th {
 		padding-left: 1.4em;
 	}
@@ -150,7 +118,6 @@ const { name, columns, rows, sources = [] } = Astro.props;
 		font-size: 0.85em;
 		color: var(--deck-ink-dim);
 	}
-	/* The one thing on it to click, and only while it is shown. */
 	figcaption a {
 		color: inherit;
 		pointer-events: auto;

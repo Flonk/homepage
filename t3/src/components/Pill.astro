@@ -1,20 +1,7 @@
 ---
-/**
- * The switch the vizzes carry: a pill with a knob that slides under whichever
- * side is on, on a pane of the same glass everything else in a visualization
- * sits on. Two sides or more — a press takes the next one, and the last wraps.
- *
- * Which side is on is `data-at`, an index, and a host that moves it moves that.
- * Two sides also get `role="switch"` and `aria-checked`, because that is what a
- * two-state control is to a screen reader; more than two is a button that
- * says what it is on, since a switch is not a thing with three positions.
- */
 interface Props {
-	/** The labels, in the order they sit. Two or more. */
 	sides: string[];
-	/** Which one is on to begin with, as an index. */
 	at?: number;
-	/** What the switch does, for a reader who cannot see which side is lit. */
 	label: string;
 	class?: string;
 }
@@ -69,8 +56,6 @@ const two = sides.length === 2;
 		transition: transform 0.35s cubic-bezier(0.35, 0.1, 0.2, 1);
 	}
 
-	/* Written out rather than worked out: a translate cannot read an attribute,
-	   and six is more sides than a pill this size has room for anyway. */
 	.pill[data-at='1'] .knob {
 		transform: translateX(100%);
 	}
@@ -98,9 +83,6 @@ const two = sides.length === 2;
 		transition: color 0.35s ease;
 	}
 
-	/* Only the side that is on is lit; the rest stay the colour they inherit.
-	   Numbered rather than counted: :nth-of-type counts spans, and the knob is
-	   a span and comes first, so counting puts every side one place out. */
 	.pill[data-at='0'] .side[data-at='0'],
 	.pill[data-at='1'] .side[data-at='1'],
 	.pill[data-at='2'] .side[data-at='2'],

@@ -13,9 +13,8 @@ import { placeNodes } from './place';
 import { routeArrows } from './arrows';
 import { placeStepLabels } from './labelPlacement';
 
-export type { Box, Bounds, Point, Panel, GraphLayout, CardChainPlacement } from './types';
+export type { Box, GraphLayout } from './types';
 
-// A pill and its shadow, which reaches a quarter of its height round it.
 const pillShadowBox = (n: Node): Box => {
 	const s = n.h * 0.25;
 	return { x0: n.x - n.w / 2 - s, x1: n.x + n.w / 2 + s, y0: n.y - n.h / 2 - s, y1: n.y + n.h / 2 + s };
@@ -26,10 +25,6 @@ const boundsOf = (boxes: Box[]): Bounds => {
 	return { x, y, width: Math.max(...boxes.map((b) => b.x1)) - x, height: Math.max(...boxes.map((b) => b.y1)) - y };
 };
 
-/* The graph laid out: from the data, how big each node is and where, and
-   the shape of every arrow, before anything is drawn (see draw/). The same
-   for a filtered copy of the data as for the whole. Sets each node's x, y,
-   w and h. */
 export function layout(data: Graph, opts: LayoutOptions = {}): GraphLayout {
 	const tree = buildProductTree(data);
 	const sizes = measureNodeSizes(tree, opts);
@@ -48,8 +43,6 @@ export function layout(data: Graph, opts: LayoutOptions = {}): GraphLayout {
 	const stepLabelled = new Set(labels.nodesWithStepLabel);
 	const cardChained = new Set(labels.nodesWithCardChain);
 
-	/* Framed whole: the great branch points read from there, and the rest
-	   is a zoom away. */
 	const bounds = boundsOf([
 		...pills.nodesWithPills.map(pillShadowBox),
 		...arrows.arrowBox.values(),

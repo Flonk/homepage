@@ -1,9 +1,5 @@
 import type { load } from '../source';
 
-/* A brand of no place in a food culture is not drawn, nor the variant arrow
-   to it: its names go to what it is an example of, so the search still
-   finds that, and it is taken out of the examples there. Why each is drawn
-   or not is in its file. */
 export const withoutMinorBrands = ({ nodes, processes, rankings }: ReturnType<typeof load>) => {
 	const kept = { ...nodes };
 	const ways = { ...processes };

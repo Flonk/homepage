@@ -1,16 +1,3 @@
-/**
- * What the three colour models look like as a set of bars.
- *
- * The bars themselves are the same everywhere — an axis with a ramp painted
- * along it and a lifted edge round it — but what the ramp *shows* is the
- * model's business, and in two of the three it depends on where the other two
- * channels currently are. A lightness ramp is only true for the hue it was
- * drawn at, so the ramps are a function of the colour rather than a constant.
- *
- * Lives here rather than in the component because it is needed twice: once at
- * build time so the bars arrive with the right thing on them, and again on
- * every move.
- */
 import { maxChroma, oklchCss as spaceCss, type Space } from './gamut';
 import { lighten, lightenRgb } from './oklch';
 import { rgbCss, type Rgb } from './rgb';
@@ -18,23 +5,18 @@ import { rgbCss, type Rgb } from './rgb';
 export type { Space };
 
 export type Model = 'rgb' | 'hsl' | 'oklch';
-/** A colour in whatever units its model counts in. */
 export type Triple = [number, number, number];
 
-export type Channel = {
-	/** The full name, for a reader who is listening. */
+type Channel = {
 	name: string;
-	/** The one letter under the bar. */
 	letter: string;
 	min: number;
 	max: number;
 	step: number;
 };
 
-/** A fifth of the way to white, which is what an FLB is. */
 const LIFT = 0.2;
 
-/* HSL to sRGB, the formula CSS's own is written from. */
 const hslRgb = (h: number, s: number, l: number): Rgb => {
 	const f = (n: number) => {
 		const k = (n + h / 30) % 12;
@@ -44,9 +26,6 @@ const hslRgb = (h: number, s: number, l: number): Rgb => {
 	return [f(0), f(8), f(4)];
 };
 
-/* The channels' own tints, for the one model whose bars do not depend on the
-   colour: a red bar is red whatever green and blue are doing, and showing it
-   the mixture instead would make three bars that all go grey together. */
 const RGB_TINT = ['#f16d6d', '#7bd88f', '#6d9bf1'];
 
 export const CHANNELS: Record<Model, Channel[]> = {
@@ -67,24 +46,15 @@ export const CHANNELS: Record<Model, Channel[]> = {
 	],
 };
 
-/** A gradient from stops a walk along the channel produces. */
 const gradient = (stops: number, at: (t: number) => string) =>
 	`linear-gradient(to top, ${Array.from({ length: stops + 1 }, (_, i) => at(i / stops)).join(', ')})`;
 
-/**
- * The same walk, lifted, which is the edge that goes round it — and the top of
- * that walk on its own, which is the channel at its loudest and is what a
- * thumb on this bar is ringed in.
- */
 const pair = (stops: number, at: (t: number, lift: number) => string) => ({
 	backdrop: gradient(stops, (t) => at(t, 0)),
 	edge: gradient(stops, (t) => at(t, LIFT)),
 	lit: at(1, LIFT),
 });
 
-/* Clamped to the gamut being talked about, which is what makes the chroma
-   bar go flat past its own limit rather than carrying on into colours the
-   screen does not have. The flat part is the bar saying it has run out. */
 const oklchStop = (space: Space, l: number, c: number, h: number, lift: number) => {
 	const lit = l + lift * (1 - l);
 	return spaceCss(space, 'srgb', lit, Math.min(c, maxChroma(space, lit, h)), h);
@@ -93,11 +63,6 @@ const oklchStop = (space: Space, l: number, c: number, h: number, lift: number) 
 const hslStop = (h: number, s: number, l: number, lift: number) =>
 	rgbCss(lift ? lightenRgb(hslRgb(h, s, l), lift) : hslRgb(h, s, l));
 
-/**
- * What each bar should be painted, for a colour. Two of the three models
- * answer differently every time the colour moves; `rgb` answers the same thing
- * always, and is only a function for the sake of one signature.
- */
 export function ramps(
 	model: Model,
 	[a, b, c]: Triple,
@@ -114,7 +79,6 @@ export function ramps(
 	if (model === 'hsl') {
 		const [h, s, l] = [a, b, c];
 		return [
-			// The wheel, which is the one bar in this model that stands still.
 			pair(24, (t, lift) => hslStop(t * 360, 100, 50, lift)),
 			pair(12, (t, lift) => hslStop(h, t * 100, l, lift)),
 			pair(12, (t, lift) => hslStop(h, s, t * 100, lift)),
@@ -129,24 +93,10 @@ export function ramps(
 	];
 }
 
-/**
- * Where the chroma bar runs out, for the colour it is currently showing.
- *
- * Worth a mark of its own because it is the one limit on these bars that
- * moves: a bar's ends are the model's and stand still, but how much chroma a
- * screen has left at a given lightness and hue is a different number at every
- * point on the other two bars — and past it the bar is flat, which tells a
- * reader there is nothing there but not where the nothing began.
- */
 export function chromaLimit([L, , H]: Triple, space: Space = 'srgb'): number {
 	return maxChroma(space, L, H);
 }
 
-/**
- * A colour and the edge that goes round it: the colour itself, and the same
- * lifted. What a swatch of one colour is made of, and the same pair the bars
- * are painted from.
- */
 export function swatchCss([L, C, H]: Triple, space: Space = 'srgb') {
 	return {
 		fill: oklchStop(space, L, C, H, 0),
@@ -154,13 +104,6 @@ export function swatchCss([L, C, H]: Triple, space: Space = 'srgb') {
 	};
 }
 
-/**
- * Black or white, whichever can be seen on the ramp the mark is standing on.
- *
- * Chroma does not move lightness in OKLCH, so every colour along the chroma
- * bar has the lightness the bar is set to — which makes the colour under the
- * mark a known quantity rather than something to sample.
- */
 export function markInk([L]: Triple): string {
 	return L > 0.6 ? '#000000' : '#ffffff';
 }

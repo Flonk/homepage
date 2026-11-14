@@ -1,9 +1,4 @@
 ---
-// The way into the rest of a series from inside one of its parts, on a screen
-// too narrow for the post tree: a button for the bottom left of a post's
-// controls, opening a sheet with every part in order and the way back out to
-// the list of posts. A popover, so the browser does the opening, the closing
-// on a tap outside or Escape, and the focus, with no script of ours.
 import type { SeriesLink } from '../series';
 import T3Mark from './T3Mark.astro';
 
@@ -49,9 +44,6 @@ const { series, parts, current } = Astro.props;
 </div>
 
 <style>
-	/* The same box as the arrows beside it: their type size and padding, with
-	   the icon a square em in place of a glyph, its sides trimmed so the
-	   button comes out as wide as an arrow's. */
 	.series-menu-btn {
 		display: flex;
 		font-size: 1.1rem;
@@ -80,9 +72,6 @@ const { series, parts, current } = Astro.props;
 		stroke-linecap: round;
 	}
 
-	/* Up out of the bottom left, over the controls it was opened from. The
-	   top layer is placed against the window, so the frame's foot is
-	   allowed for by hand. */
 	.series-menu {
 		position: fixed;
 		inset: auto auto calc(var(--frame-bottom) + var(--page-border) + 3.75rem) 0.75rem;
@@ -92,9 +81,6 @@ const { series, parts, current } = Astro.props;
 		padding: 0;
 		overflow: hidden;
 		color: var(--ink-100);
-		/* The side panel's paint (see .split-list in SplitPane, and pre in
-		   global.css): its dots and its grain over its ground, raised off the
-		   page as the home page's series shelf is. */
 		background-color: var(--ground-300);
 		background-image:
 			radial-gradient(circle, rgb(255 255 255 / 0.05) 0.4px, transparent 0.7px),
@@ -105,9 +91,6 @@ const { series, parts, current } = Astro.props;
 		border-radius: var(--radius-medium);
 		box-shadow: 0 6px 16px -4px rgb(0 0 0 / 0.6), 0 18px 40px rgb(0 0 0 / 0.45);
 	}
-	/* Its FLB, laid over the edge rather than round it, as the series shelf's
-	   is: so it is the chrome lifted along the head and the panel lifted
-	   below, the one edge over both. */
 	.series-menu::after {
 		content: '';
 		position: absolute;
@@ -117,8 +100,6 @@ const { series, parts, current } = Astro.props;
 		border-radius: inherit;
 		pointer-events: none;
 	}
-	/* Laid out once open: [popover] hides itself with display:none, which
-	   anything setting display here would overrule. */
 	.series-menu:popover-open {
 		display: flex;
 		flex-direction: column;
@@ -130,12 +111,6 @@ const { series, parts, current } = Astro.props;
 		background: rgb(0 0 0 / 0.4);
 	}
 
-	/* The head, as the site's header is on a narrow screen: the chrome, with
-	   the T3 disc home at the left and the series' name beside it in black.
-	   The chrome is painted here rather than shown through, since the panel
-	   is over the page: its gradient and grain from global.css, held still
-	   at the turn it starts on (the body keeps the turning to the root), and
-	   fixed to the window as the real one is, so the two would line up. */
 	.series-menu-head {
 		flex: none;
 		display: flex;
@@ -150,12 +125,9 @@ const { series, parts, current } = Astro.props;
 			linear-gradient(110deg, var(--accent), var(--accent-200), var(--accent));
 		background-attachment: fixed;
 		background-blend-mode: soft-light, overlay, normal;
-		/* Where the chrome meets the panel, its FLB, as where it meets the page. */
 		border-bottom: 1px solid var(--flb);
 	}
 
-	/* The site header's round button home, with the same room round it to
-	   press. */
 	.series-menu-home {
 		display: flex;
 		margin: -0.75rem;
@@ -183,7 +155,6 @@ const { series, parts, current } = Astro.props;
 		font-weight: 700;
 	}
 
-	/* A part's number in the dateline's voice: mono, small, tracked. */
 	.series-menu-part {
 		font-family: var(--font-mono);
 		font-size: calc(var(--type-label) + 1px);
@@ -202,7 +173,6 @@ const { series, parts, current } = Astro.props;
 	.series-menu li[hidden] {
 		display: none;
 	}
-	/* One row per part, edge to edge, told apart by the tree's groove. */
 	.series-menu li + li {
 		border-top: 1px solid var(--groove-cut);
 		box-shadow: inset 0 1px 0 var(--groove-edge);
@@ -223,8 +193,6 @@ const { series, parts, current } = Astro.props;
 	.series-menu li a:focus-visible {
 		background: color-mix(in oklab, var(--ground-200) 70%, transparent);
 	}
-	/* The open part as the tree marks the open file: a flat panel, and the
-	   accent down its far edge. */
 	.series-menu li a[aria-current='page'] {
 		background: var(--ground-200);
 		box-shadow: inset -2px 0 0 var(--ink-accent);
@@ -243,7 +211,6 @@ const { series, parts, current } = Astro.props;
 <script>
 	import { eachPage } from '../lib/page';
 
-	// A part dated after today is not out yet, as in the post tree.
 	eachPage(() => {
 		const now = new Date();
 		const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();

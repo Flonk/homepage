@@ -1,0 +1,151 @@
+---
+import VizTrack from '../../../../components/VizTrack.astro';
+import { NEUTRAL_KELVIN } from '../../../../lib/blackbody';
+
+interface Props {
+	src: string;
+	alt: string;
+	position?: string;
+}
+
+const { src, alt, position = '50% 50%' } = Astro.props;
+
+const MIN_K = 2000;
+const MAX_K = 12000;
+const filterId = `wb-${Math.random().toString(36).slice(2, 9)}`;
+const TEMP_RAMP = 'linear-gradient(to right, #3d7bd9, #9cc2ef, #f2efe6, #f3c27a, #e08a2c)';
+---
+
+<div class="editor" data-photo-editor data-no-swipe>
+	<svg class="defs" aria-hidden="true">
+		<filter id={filterId} color-interpolation-filters="linearRGB">
+			<feColorMatrix data-wb type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" />
+		</filter>
+	</svg>
+
+	<img class="photo" src={src} alt={alt} style={`filter: url(#${filterId}); object-position: ${position}`} />
+
+	<section class="tools" aria-label="Tools" data-anim-context>
+		<div class="tool">
+			<div class="tool-head">
+				<span>White balance</span>
+				<span class="tool-value" data-wb-value>{NEUTRAL_KELVIN} K</span>
+			</div>
+			<VizTrack
+				backdrop={TEMP_RAMP}
+				values={[NEUTRAL_KELVIN]}
+				min={MIN_K}
+				max={MAX_K}
+				step={50}
+				labels={['White balance, in kelvin']}
+				motion="shuttle"
+				sweepSeconds={14}
+				size="1.1rem"
+				data-wb-track
+			/>
+			<div class="tool-ends" aria-hidden="true">
+				<span>{MIN_K} K</span>
+				<span>{MAX_K} K</span>
+			</div>
+		</div>
+	</section>
+</div>
+
+<style>
+	.editor {
+		--viz-max: none;
+		position: relative;
+		width: 100%;
+		height: 100%;
+		min-width: 0;
+		min-height: 0;
+		overflow: hidden;
+		font-family: var(--font-mono);
+	}
+
+	.defs {
+		position: absolute;
+		width: 0;
+		height: 0;
+	}
+
+	.photo {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.tools {
+		position: absolute;
+		left: 1rem;
+		bottom: 1rem;
+		z-index: 1;
+		width: min(16rem, calc(100% - 2rem));
+		box-sizing: border-box;
+		padding: 0.8rem 0.9rem 0.7rem;
+		border-radius: var(--radius-large);
+		background: rgb(14 13 11 / 0.55);
+		box-shadow:
+			inset 0 0 0 1px rgb(255 255 255 / 0.1),
+			0 4px 16px rgb(0 0 0 / 0.25);
+		backdrop-filter: blur(10px);
+		color: #eceff4;
+	}
+
+
+	.tool {
+		display: grid;
+		gap: 0.45rem;
+		--track-radius: 999px;
+		--track-border: 1px solid rgb(255 255 255 / 0.15);
+	}
+
+	.tool-head {
+		display: flex;
+		justify-content: space-between;
+		font-size: 0.75rem;
+	}
+
+	.tool-value {
+		font-variant-numeric: tabular-nums;
+		color: #f2efe6;
+	}
+
+	.tool-ends {
+		display: flex;
+		justify-content: space-between;
+		font-size: 0.55rem;
+		letter-spacing: 0.06em;
+		color: #8d8676;
+	}
+
+	@container viz (max-width: 30rem) {
+		.tools {
+			left: 0.6rem;
+			bottom: 0.6rem;
+			padding: 0.6rem 0.7rem 0.55rem;
+		}
+	}
+</style>
+
+<script>
+	import { eachPage } from '../../../../lib/page';
+	import { whiteBalanceGains } from '../../../../lib/blackbody';
+
+	eachPage(() => {
+		for (const root of document.querySelectorAll<HTMLElement>('[data-photo-editor]')) {
+			if (root.dataset.ready === 'true') continue;
+			root.dataset.ready = 'true';
+			const matrix = root.querySelector<SVGFEColorMatrixElement>('[data-wb]')!;
+			const label = root.querySelector<HTMLElement>('[data-wb-value]')!;
+			const apply = (kelvin: number) => {
+				const [r, g, b] = whiteBalanceGains(kelvin).map((v) => v.toFixed(4));
+				matrix.setAttribute('values', `${r} 0 0 0 0  0 ${g} 0 0 0  0 0 ${b} 0 0  0 0 0 1 0`);
+				label.textContent = `${Math.round(kelvin / 50) * 50} K`;
+			};
+			root.addEventListener('track:input', (e) => apply((e as CustomEvent).detail.value));
+		}
+	});
+</script>

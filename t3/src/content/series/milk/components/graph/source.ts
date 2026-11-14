@@ -3,16 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as S from './schema';
 
-/*
- * The graph's data as it is on disk, each folder a file per record by its
- * id, read and checked against its schema: the nodes, the processes (the
- * arrows between them) and the rankings of the ways into a node. For the
- * build step and the command line, in Node (see scripts/milk-graph.ts).
- */
-
-// The data, apart from the code that reads it: series/milk/data.
 export const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data');
-// The graph's code, rebuilt with when it changes (see watch in scripts/milk-graph.ts).
 export const CODE = path.dirname(fileURLToPath(import.meta.url));
 export const FOLDERS = ['nodes', 'processes', 'rankings', 'reconciled'] as const;
 
@@ -33,7 +24,6 @@ const read = (folder: string) => {
 	);
 };
 
-// Checked against its schema, a mistake said with the file it is in.
 const parsed = <T,>(folder: string, schema: { safeParse: (x: unknown) => { success: true; data: T } | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } } }) => {
 	const r = schema.safeParse(read(folder));
 	if (r.success) return r.data;
@@ -46,12 +36,8 @@ export const load = () => ({
 	processes: parsed('processes', S.Processes) as Record<string, S.Process>,
 	rankings: parsed('rankings', S.Rankings) as Record<string, S.Ranking>,
 });
-// Which drawn arrows have been reconciled, and as what (see schemas/reconciled.ts).
 export const loadReconciled = () => parsed('reconciled', S.Reconciliations) as Record<string, S.Reconciled>;
 
-/* The herd (see schemas/animal.ts): each animal checked on its own, one
-   that is wrong left out and said, not the whole stopped, as the herd is
-   written a record at a time. */
 export const loadAnimals = () => {
 	const all = read('animals') as Record<string, unknown>;
 	const animals: Record<string, S.Animal> = {};
@@ -63,7 +49,7 @@ export const loadAnimals = () => {
 	return animals;
 };
 
-export const json = (x: unknown) => JSON.stringify(x, null, '\t') + '\n';
+const json = (x: unknown) => JSON.stringify(x, null, '\t') + '\n';
 export const write = (folder: (typeof FOLDERS)[number], id: string, x: unknown) => {
 	fs.mkdirSync(path.join(DIR, folder), { recursive: true });
 	fs.writeFileSync(path.join(DIR, folder, `${id}.json`), json(x));

@@ -1,0 +1,23 @@
+---
+interface Props {
+	color: string;
+}
+
+const { color } = Astro.props;
+---
+
+<span class="swatch" style={`--swatch: ${color}`} aria-hidden="true"></span>
+
+<style>
+	.swatch {
+		display: inline-block;
+		inline-size: 0.8em;
+		block-size: 0.8em;
+		margin-inline: 0.15em;
+		vertical-align: -0.05em;
+		box-sizing: border-box;
+		border: 0.12em solid color-mix(in oklab, var(--swatch), white 20%);
+		border-radius: 0.2em;
+		background: var(--swatch);
+	}
+</style>

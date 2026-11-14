@@ -1,19 +1,5 @@
 ---
-/**
- * One alternative inside a <DeckViz>: the way a deck shows a different
- * component without that being a different mechanism from changing a
- * parameter. Cards switch between phases with `vizProps={{ phase: 'name' }}`,
- * and DeckPost cross-fades them.
- *
- * Every phase is rendered up front and only revealed on demand — Astro
- * components are built on the server, so there is nothing to instantiate
- * later. Keep that in mind before putting anything expensive in one: a phase
- * that is never shown still costs whatever its markup and scripts cost. Each
- * WebGL viz, for instance, holds a context, and browsers keep only around a
- * dozen and a half of those alive at once.
- */
 interface Props {
-	/** The name cards switch to with `vizProps={{ phase: '…' }}`. */
 	name: string;
 }
 
@@ -40,16 +26,10 @@ const { name } = Astro.props;
 		opacity: 1;
 		pointer-events: auto;
 	}
-	/* Out of sight and faded out: nothing in it laid out, painted or resized
-	   (see DeckPost), though still there to be measured if asked. */
 	.viz-phase[data-viz-asleep] {
 		content-visibility: hidden;
 	}
 
-	/* DeckViz's cap, applied here rather than to the phase itself: the phase is
-	   a wrapper, and a visualization that needs the whole pane lifts the cap by
-	   declaring `--viz-max` on itself — which it can only do to a rule that
-	   lands on it. Centring is the flex box above. */
 	.viz-phase > :global(*) {
 		width: 100%;
 		height: 100%;

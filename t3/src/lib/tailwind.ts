@@ -1,34 +1,12 @@
-/**
- * Tailwind's default palette, as it is actually written down.
- *
- * Since version 4 every colour in it is an `oklch()` triple rather than a hex
- * value — which is the reason it is worth putting in a post about OKLCH at
- * all: this is not a palette converted into the space for the sake of an
- * illustration, it is a palette that ships in it, on a very large number of
- * sites. Lifted from tailwindcss/theme.css (MIT) rather than retyped, because
- * a page arguing about colour accuracy cannot afford approximate swatches.
- *
- * Worth knowing before drawing conclusions from it: a step is not a lightness.
- * At 500, yellow sits at L 80% and mauve at 54% — a 26-point spread — because
- * a 500 is meant to be a usable mid-tone of its own hue rather than a rung
- * on a shared ladder. OKLCH makes aligning them possible; Tailwind chose not
- * to, and a yellow held down to blue's lightness would look like mud.
- */
-
 export type Shade = {
-	/** 50 through 950, the way a class name says it. */
 	step: number;
-	/** OKLCH lightness, 0 to 1. */
 	l: number;
-	/** Chroma. Some of these are past what sRGB holds; see the component. */
 	c: number;
-	/** Hue angle in degrees. */
 	h: number;
 };
 
 export type Family = { name: string; shades: Shade[] };
 
-/** The eleven steps every family carries. */
 export const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 
 export const TAILWIND: Family[] = [
@@ -450,5 +428,4 @@ export const TAILWIND: Family[] = [
 	},
 ];
 
-/** `oklch(63.7% 0.237 25.331)` — the colour as the stylesheet states it. */
 export const oklch = (s: Shade) => `oklch(${(s.l * 100).toFixed(1)}% ${s.c} ${s.h})`;

@@ -1,11 +1,6 @@
 import type { Node } from '../client/base';
 import type { Box, NodeSizes, StepLabelSizes, ParentToChildGaps } from './types';
 
-/* What the arrow into a product takes up, relative to the product's
-   middle: its line, all along from `fromX`, keeping its thickness clear
-   round it; and, only where they sit on its last stretch, its step label
-   over it and its card chain on it, keeping the chain's height clear.
-   `labelHeight` is how far above the line the label reaches. */
 export const arrowFootprint =
 	({ lineWidth }: NodeSizes, labels: StepLabelSizes, gaps: ParentToChildGaps, comeInBy: Map<Node, number>) =>
 	(n: Node, fromX: number, labelHeight: number): Box[] => {

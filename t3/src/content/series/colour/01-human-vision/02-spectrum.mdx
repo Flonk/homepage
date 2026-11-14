@@ -8,21 +8,14 @@ description: ""
 pubDate: "August 21 2026"
 ---
 
-import DeckCard from "../../../components/DeckCard.astro";
-import DeckViz from "../../../components/DeckViz.astro";
-import PhotonWave from "./components/PhotonWave.astro";
+import DeckCard from "../../../../components/DeckCard.astro";
+import DeckViz from "../../../../components/DeckViz.astro";
+import PhotonWave from "../components/PhotonWave.astro";
 
-{/* The viz goes here, and every card shares this one instance. Add a
-    <VizPhase name="..."> around each alternative if this post needs to switch
-    between different components, or a <VizImage name="..." /> alongside for a
-    picture laid over the top. Cards drive whatever is in here with vizProps —
-    see DeckViz for the whole contract. */}
 <DeckViz>
   <PhotonWave />
 </DeckViz>
 
-{/* Just the one photon to look at here. The spectrum turns up on the next
-    card, which is where it is the subject. */}
 <DeckCard vizProps={{ spectrumBar: false }}>
   ## Colour starts as light
 
@@ -33,11 +26,6 @@ import PhotonWave from "./components/PhotonWave.astro";
   The sun happens to emit a literal bajillion of them every second, and they love bouncing off of things, which is why many animals have evolved eyes to catch them.
 </DeckCard>
 
-{/* The card is about the range, so the wave runs the range: mid infrared up
-    to the near end of X-rays and back. The bottom is past where the drawing
-    can keep up — a wave down there is wider than the pane, and only ever
-    arrives as an arc — which is fair enough on a card about how much
-    spectrum there is, and how little of it we are built for. */}
 <DeckCard vizProps={{ sweep: [40, 6000], spectrumBar: true }}>
   ## There are many kinds of light
 
@@ -49,12 +37,6 @@ import PhotonWave from "./components/PhotonWave.astro";
   of people's organs literally melting after being exposed to radioactive gamma rays, because the photons are so high in energy that they are ripping your cells apart -- it's safe to say that evolution hasn't equipped us to deal with that part of the spectrum. However, it's probably good that our eyes can't detect the low-energy radio waves, otherwise we'd be constantly blinded by the Wi-Fi signals in our homes.
 </DeckCard>
 
-{/* The axis closes in on the visible band, and the sweep closes in with it —
-    otherwise the mark would spend most of its loop pinned to one end of a bar
-    it has left behind. 371 to 817 THz overshoots the band by the same ratio at
-    both ends: far enough out that the light is all but gone at the turns, and
-    the mark is a little way into the infrared and the ultraviolet when it
-    happens. */}
 <DeckCard vizProps={{ sweep: [373, 820], spectrumBar: true, zoom: true, spectral: true, drag: true }}>
   ## The spectral rainbow
 

@@ -7,9 +7,6 @@ import Pill from '../Pill.astro';
 </div>
 
 <script>
-	// A switch that nobody has wired to anything still has to throw, or the
-	// specimen is a picture of a switch. A press takes the next side and the
-	// last one wraps, which is what a host with more than two of them does.
 	for (const pill of document.querySelectorAll<HTMLElement>('[data-pill-demo] .pill')) {
 		const sides = pill.querySelectorAll('.side').length;
 		pill.addEventListener('click', () => {

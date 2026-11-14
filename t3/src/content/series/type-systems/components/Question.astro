@@ -48,12 +48,8 @@ if (multiline && lang) {
 
 <style>
   .qa-wrapper {
-    /* One padding value for both halves, so the question and the revealed
-       solution share a left edge. */
     --qa-pad: 1rem;
 
-    /* Vertical margin only — a horizontal one would inset the box relative to
-       the surrounding prose column and read as accidentally centred. */
     margin: 1.75em 0;
     border: 1px solid var(--edge-200);
     border-left: 3px solid var(--ink-accent);
@@ -83,7 +79,6 @@ if (multiline && lang) {
     margin-bottom: 0.7rem;
   }
 
-  /* Chrome, not prose — stays monospace like the rest of the site's furniture. */
   .question-label {
     font-family: var(--font-mono, monospace);
     font-size: 0.95em;
@@ -128,8 +123,6 @@ if (multiline && lang) {
     display: block;
   }
 
-  /* Nested prose brings its own margins, which would otherwise stack on top of
-     the container padding and make the box look lopsided. */
   .spoiler-content > :global(:first-child) {
     margin-top: 0;
   }

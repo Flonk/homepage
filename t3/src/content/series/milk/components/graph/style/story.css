@@ -1,7 +1,3 @@
-/* What a bubble says, grown out of it: whatever the deck's ground, on the
-   page's own, dark and grained, in its book serif, bright; edged as the
-   page's panels are. Placed and grown from its bubble by the script (see
-   draw/overlay.ts). */
 .milk-story {
 	position: absolute;
 	z-index: 4;
@@ -19,7 +15,6 @@
 	font-size: 1rem;
 	line-height: 1.55;
 	text-align: left;
-	/* Shrunk into its bubble until opened, and gone once it is. */
 	scale: 0.1;
 	opacity: 0;
 	visibility: hidden;
@@ -36,9 +31,6 @@
 		scale 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15),
 		opacity 0.12s ease;
 }
-/* What Wikipedia says, as it says it: on its white, in its ink, its name
-   in its serif over a hairline, its words in its sans, its links in its
-   blue, and its photograph at the foot in a thumbnail's grey frame. */
 .milk-story.is-wikipedia {
 	color: #202122;
 	background: #fff;
@@ -96,11 +88,6 @@
 	font-size: 0.75rem;
 	line-height: 1.4;
 }
-/* What Claude wrote of it, as Claude's answers look: on its ivory, in its
-   warm ink, its words in a serif and its name and small print in a sans,
-   its spark before its name, its photograph rounded, and the line its
-   answers end with. Claude's own faces are its own: the nearest of the
-   reader's. */
 .milk-story.is-claude {
 	color: #3d3929;
 	background: #faf9f5;
@@ -186,7 +173,6 @@
 .milk-story p {
 	margin: 0 0 0.75rem;
 }
-/* A picture in a story, as wide as it, with its credit small under it. */
 .milk-story-picture {
 	margin: 0 0 0.75rem;
 }
@@ -195,7 +181,6 @@
 	box-sizing: border-box;
 	width: 100%;
 	height: auto;
-	/* Not the frame the site puts round a picture in a post. */
 	padding: 0;
 	border: 0;
 	border-radius: var(--radius-medium);
@@ -206,7 +191,6 @@
 	font-family: var(--font-sans);
 	font-size: 0.75rem;
 }
-/* A video in a story, as wide as it, at its shape. */
 .milk-story-video {
 	margin: 0 0 0.75rem;
 	aspect-ratio: 16 / 9;
@@ -214,7 +198,6 @@
 	overflow: hidden;
 	background: #000;
 }
-/* A phone's, upright: as tall as the pane lets it be, and as wide as that makes it, in the middle. */
 .milk-story-video.is-portrait {
 	aspect-ratio: 9 / 16;
 	height: min(26rem, 55dvh);
@@ -226,8 +209,7 @@
 	height: 100%;
 	border: 0;
 }
-/* Where it is from, a photograph's credit, and a step's from and into: small, under what is said. */
-.milk-story :is(.milk-story-source, .milk-about-source, .milk-about-credit, .milk-about-kind) {
+.milk-story :is(.milk-story-source, .milk-about-source, .milk-about-credit) {
 	margin: 0.25rem 0 0;
 	color: var(--ink-400);
 	font-family: var(--font-sans);

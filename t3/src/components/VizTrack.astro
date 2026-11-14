@@ -1,149 +1,35 @@
 ---
-/**
- * The bar with a thumb on it — every one of them in the series.
- *
- * There were four: the knob under a mixture, the three channel sliders beside
- * the cube, the mark along the spectrum, and the invisible one under the cone
- * curves. They agreed on nothing — different thumbs, different tracks, one of
- * them upright, two of them animated on their own clocks — and the differences
- * were accidents of the order they were written in rather than decisions.
- *
- * What actually varies between them is three things, so those are the props:
- *
- *   - what is *behind* the bar. A plain fill up to the thumb, for a bar
- *     reporting how far along something is; or a `backdrop` — a channel ramp
- *     from black to red, the visible spectrum — for a bar whose length means
- *     something in its own right.
- *   - how many thumbs. One, or two for a pair of ends with the span between
- *     them: solid and hollow, so which is which needs no legend.
- *   - whether it walks by itself. `sweep` hands it the pacing every animation
- *     in the series keeps to — steady across the middle, easing off and
- *     resting a couple of seconds at each end before coming back (lib/shuttle).
- *     It stops the moment a reader touches it and picks up again a few seconds
- *     after they let go, from wherever they left it.
- *
- * The control is a real <input type="range"> per thumb, laid over the bar and
- * invisible; what you see is drawn by this component. That is the arrangement
- * that gets every browser to agree on where a thumb sits — vendor thumb
- * pseudo-elements are inset by half their width at the ends, and no two engines
- * inset them the same way — while keyboard, screen reader and touch all keep
- * working, because they are talking to a range input.
- *
- * Hosts do not reach inside. They read `track:input` — which fires for a
- * reader's drag and for the sweep alike, so nothing has to care which moved it
- * — and they push values back with the small API hung on the element:
- *
- *   const track = el.track;
- *   track.set(0, 128);          // move a thumb without firing track:input
- *   track.backdrop('linear-gradient(…)');
- *   track.stop(); track.start(); // the sweep, if there is one
- */
 export type ThumbTheme = 'default' | 'dark';
 
 export type MarkTheme = 'default' | 'swatch';
 
 export type Mark = {
-	/** Where it stands, in the bar's own units. */
 	at: number;
-	/** What it is filled with. The bar's ink if left out. */
 	colour?: string;
-	/**
-	 * How it is drawn.
-	 *
-	 * `default` is a black line across the bar: a reading rather than a thing,
-	 * for the marks that say where something falls — a boundary, a wavelength
-	 * a card keeps pointing at.
-	 *
-	 * `swatch` is the dark thumb's shape, filled with what the bar is at that
-	 * point and edged in that lifted. It is for a mark that is a colour rather
-	 * than a position, and it wants `colour` given: a bar knows what it is
-	 * painted, but not in any form something else can read back off it.
-	 */
 	theme?: MarkTheme;
-	/** The reader's own mark, drawn a little larger with a second outline. */
 	strong?: boolean;
 };
 
 interface Props {
-	/** Standing up rather than lying down, with the maximum at the top. */
 	upright?: boolean;
-	/**
-	 * A CSS background painted the length of the bar — a channel ramp, the
-	 * spectrum. Leave it out for a plain bar, which then fills up to its thumb
-	 * instead: with a backdrop there is already something to look at, and a fill
-	 * over it would only hide half of it.
-	 */
 	backdrop?: string;
-	/** Paint up to the thumb. On by default when there is no backdrop. */
 	fill?: boolean;
-	/**
-	 * One thumb, or two for a pair of ends — or none, for a bar that is only a
-	 * bar: an axis with something painted along it, whose marks belong to the
-	 * picture it sits in rather than to the control.
-	 */
 	thumbs?: 0 | 1 | 2;
-	/** Where each thumb starts. */
 	values?: number[];
-	/**
-	 * Marks along the bar that are the picture's rather than the reader's: a
-	 * light the card is talking about, a wavelength it keeps pointing at. They
-	 * carry their own colour, because on a bar that is a spectrum the useful
-	 * thing to say about a mark is what colour the light there is; nothing
-	 * takes hold of them. A host that moves them every frame sets them through
-	 * `marks()` on the element rather than re-rendering.
-	 */
 	marks?: Mark[];
 	min?: number;
 	max?: number;
 	step?: number;
-	/** One per thumb, for the reader who is listening rather than looking. */
 	labels?: string[];
-	/**
-	 * How each thumb is inked. One for all of them, or one each.
-	 *
-	 * `default` is white with a dark ring and a light glow, which is what a
-	 * thumb looks like everywhere a bar has only one. `dark` is the inverse —
-	 * dark inside, ringed in the bar's own colour lifted — and it is what the
-	 * first of a pair wears: two white thumbs on one bar cannot be told apart,
-	 * and the white one is the second, because a pair reads as a mark and its
-	 * echo rather than the other way round.
-	 *
-	 * The lifted ring is `--track-flb`, which the host sets: only the host
-	 * knows what colour the bar is at that point.
-	 */
 	thumbTheme?: ThumbTheme | ThumbTheme[];
-	/** Hide the second thumb and its control, for a card showing one end. */
 	single?: boolean;
-	/**
-	 * What moves the first thumb when nobody is holding it. `shuttle` walks it
-	 * end to end at the pacing in lib/shuttle; `none` leaves it where it is put,
-	 * for a bar whose value is somebody else's to say — though that somebody can
-	 * still register a motion of its own on the same context, and then a grab on
-	 * this bar holds that too. See lib/animate.
-	 */
 	motion?: 'shuttle' | 'none';
-	/** How long one round trip of that walk takes, not counting the rests. */
 	sweepSeconds?: number;
-	/** How long it rests at each end. */
 	hold?: number;
-	/** Let the reader take a thumb. */
 	drag?: boolean;
-	/** Seconds a reader's pick is held before the sweep takes over again. */
 	idleResume?: number;
-	/**
-	 * How thick the bar is, as a CSS length. The spectrum's is the default; a
-	 * bar carrying a ramp worth looking at — the cube's channels — wants more.
-	 * A host that has to change it per pane size sets `--track-size` instead,
-	 * which a container query can reach and an inline style cannot.
-	 */
 	size?: string;
-	/** How big the thumb is along the bar, as a CSS length. */
 	thumbSize?: string;
-	/**
-	 * How far the thumb reaches across the bar. Wider than the bar by default,
-	 * so a thin bar has something to grab; a thick one — a channel slider — sets
-	 * it under the bar's own thickness so the thumb sits inside it instead.
-	 */
 	thumbReach?: string;
 }
 
@@ -212,9 +98,6 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 				data-thumb-theme={themeFor(i)}
 				hidden={i === 1 && single}
 			>
-				{/* Somewhere for a host to hang an affordance of its own — the
-				    spectrum's little triangle — on a thumb it does not otherwise
-				    have to reimplement. */}
 				<slot name={`thumb-${i}`} />
 			</span>
 		))
@@ -229,10 +112,6 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		))}
 	</div>
 	{
-		/* Stacked over the bar, one per thumb, each transparent: the drawing above
-		   is the control's appearance and these are the control. `data-no-swipe`
-		   because a drag along a deck is the deck's page turn unless something
-		   claims it, and here the bar is claiming it. */
 		ends.map((i) => (
 			<input
 				class="grip viz-range is-silent"
@@ -252,36 +131,10 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 </div>
 
 <style>
-	/* Everything here is written in logical properties, and the axis is decided
-	   by one thing: the writing mode. A bar lying down is the default; `upright`
-	   sets `writing-mode: vertical-lr` with `direction: rtl`, which stands the
-	   inline axis up and puts its start at the bottom, so a value grows upward.
-
-	   Which matters because orientation is not always the author's to decide:
-	   the cube's channel bars stand up in a wide pane and lie down in a tall
-	   one, and that is a container query — something a prop cannot express.
-
-	   So the axis is a pair of custom properties rather than an inherited
-	   writing mode. Inheriting looks like it should work and does not: this
-	   element sets its own `writing-mode` when it is upright, and a rule here
-	   beats anything a parent passes down, so a host laying its bars flat in a
-	   narrow pane was quietly ignored. Properties inherit through the
-	   declaration instead, so a host sets `--track-flow: horizontal-tb` (and
-	   `--track-dir: ltr`) on whatever it wraps the track in, and the bar lies
-	   down. The script asks the computed style which way it ended up rather
-	   than trusting the prop it was built with. */
 	.track {
 		position: relative;
 		writing-mode: var(--track-flow, horizontal-tb);
 		direction: var(--track-dir, ltr);
-		/* The gesture belongs to the bar. Without this a touch drag is the
-		   browser's to interpret, and it interprets: a card scrolls with
-		   `touch-action: pan-y`, so a few pixels down an upright bar and the
-		   page decides the finger meant scrolling, takes the pointer away and
-		   sends pointercancel. Which reads as a slider that works for a moment
-		   and then stops — and worst on the standing bars, whose whole travel is
-		   the axis being claimed. The native input carries the same declaration
-		   for the same reason; see .viz-range in global.css. */
 		touch-action: none;
 		inline-size: 100%;
 		--depth: var(--track-size, var(--bar-size));
@@ -297,27 +150,10 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		--track-dir: rtl;
 	}
 
-	/* What is behind the bar: a backdrop if the card gave one, otherwise the
-	   bed's own quiet grey with the fill running over it. */
 	.bed {
 		position: absolute;
 		inset: 0;
 		border-radius: var(--track-radius, var(--radius-small));
-		/* Two layers and a transparent border: the bar itself clipped to the
-		   padding box, and `--track-edge` showing through the border box around
-		   it. A real border would do for a flat colour, but not for one that has
-		   to follow the ramp behind it — CSS borders take a colour and nothing
-		   else — and this is the way to paint an edge that changes along its own
-		   length. Nothing is drawn unless a host asks for it.
-
-		   `--track-rest` is a colour, and it is wrapped in a gradient to be
-		   used: only the last layer of the shorthand may carry a background
-		   colour, so a colour in this one — the first of two — threw the whole
-		   declaration out and the bar painted nothing at all. As a flat gradient
-		   it is an image, which any layer will take.
-
-		   Inside the box rather than around it, so a bar's painted size is the
-		   size it was given and two of them line up. */
 		background:
 			var(
 					--track-backdrop,
@@ -338,22 +174,8 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		background: var(--ink);
 	}
 
-	/* Placed by hand rather than left to the browser: a native thumb is inset by
-	   half its own width at each end, differently in every engine, and a mark
-	   that has to line up with something drawn underneath cannot afford that.
-
-	   Centred on its value rather than travelling between insets. Shortening the
-	   travel by one thumb keeps the whole thumb inside the bar, but it moves
-	   every position but the middle: the centre lands at `at * (W - s) + s/2`,
-	   which is off by half a thumb at one end and half a thumb the other way at
-	   the other. On a two-pixel mark that is the one pixel you can see it by, and
-	   against a guide line drawn on a canvas it is the one pixel that shows. */
 	.thumb {
 		position: absolute;
-		/* Over the marks. They are drawn after it in the markup, and a mark is
-		   the card telling a reader where something is while the thumb is where
-		   the reader is — so when the two land on the same spot it is the mark
-		   that should go behind. */
 		z-index: 2;
 		inset-block-start: 50%;
 		margin-block-start: calc(var(--thumb-across) / -2);
@@ -362,37 +184,24 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		inline-size: var(--size);
 		block-size: var(--thumb-across);
 		background: var(--mark);
-		/* Its own outline and its own light, because what it has to be read
-		   against is whatever the backdrop happens to be under it — a rainbow, a
-		   channel ramp — and contrast cannot be assumed anywhere along it. */
 		box-shadow:
 			0 0 0 1px var(--ring),
 			var(--glow);
 		pointer-events: none;
 	}
 
-	/* White, ringed dark, with a light around it. What a thumb is when a bar
-	   has only one of them. */
 	.thumb[data-thumb-theme='default'] {
 		--mark: var(--track-ink, #fff);
 		--ring: var(--track-ring, rgb(0 0 0 / 0.75));
 		--glow: var(--track-glow, 0 0 7px 1px rgb(255 255 255 / 0.45));
 	}
 
-	/* The inverse, for the first of a pair: dark inside, and ringed in the
-	   bar's own colour lifted rather than in white, which would be the hardest
-	   line on the bar. The host sets --track-flb, because only the host knows
-	   what colour the bar is where the thumb is standing. */
 	.thumb[data-thumb-theme='dark'] {
 		--mark: var(--track-ink-dark, var(--ground-200));
 		--ring: var(--track-flb, var(--track-ring, rgb(255 255 255 / 0.55)));
 		--glow: var(--track-glow-dark, 0 0 7px 1px rgb(0 0 0 / 0.35));
 	}
 
-	/* A pair with one of them put away is not a pair. The one left standing is
-	   the only mark on the bar, so it goes back to being the usual thumb —
-	   which covers both `single` and a host calling `showThumb` later, since
-	   both of them come down to the same attribute. */
 	.track:has(.thumb[data-thumb='1'][hidden]) .thumb[data-thumb-theme='dark'] {
 		--mark: var(--track-ink, #fff);
 		--ring: var(--track-ring, rgb(0 0 0 / 0.75));
@@ -411,12 +220,6 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		display: none;
 	}
 
-	/* The picture's own marks: swatches standing on the bar rather than handles
-	   on it. Each carries the colour of whatever it is marking, which on a bar
-	   that is a spectrum is the useful thing to say about a position.
-
-	   :global, because a host with a mark that moves builds these in a script,
-	   and a scoped rule reaches nothing a script has made. */
 	.marks {
 		position: absolute;
 		inset: 0;
@@ -437,14 +240,6 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		background: var(--mark-ink, #000);
 	}
 
-	/* A colour rather than a position: the dark thumb's shape and size, filled
-	   with what the bar is at that point.
-
-	   Ringed in black, not in its own colour lifted. An FLB is an edge for a
-	   thing you already know the extent of; two pixels of colour on a ramp of
-	   the same colours is not that, and a lifted edge on it is a third shade
-	   of the same hue where a line was wanted. Black is the only ink on these
-	   bars that is never also the ramp. */
 	.marks :global(.mark[data-mark-theme='swatch']) {
 		--mark-size: var(--size);
 		--mark-across: var(--reach);
@@ -452,7 +247,6 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		box-shadow: 0 0 0 1px var(--track-ring, rgb(0 0 0 / 0.75));
 	}
 
-	/* The reader's own, told apart from the card's by size and a second line. */
 	.marks :global(.mark.strong) {
 		--mark-size: var(--track-mark-strong, 10px);
 		--mark-across: calc(var(--depth) + 8px);
@@ -461,20 +255,9 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 			0 0 0 2px var(--track-ring-strong, rgb(255 255 255 / 0.7));
 	}
 
-	/* The controls, stacked over everything. The reset and the vendor
-	   pseudo-elements are .viz-range in global.css; `is-silent` is the variant
-	   that draws nothing, because what it would draw is above. A range input
-	   takes its axis from the writing mode too, so the flip above carries. */
-	/* Reachable by keyboard and by anything reading the page, but not by the
-	   pointer: with two thumbs the second input is stacked over the first and
-	   would take every press on the bar, including the ones meant for the thumb
-	   underneath it. The pointer is handled on the track instead, which is the
-	   only thing that can see both thumbs and say which one was meant. */
 	.grip {
 		pointer-events: none;
 		position: absolute;
-		/* Reachable past the bar's own thickness: a 6px bar is not a touch
-		   target, and the thumb standing over it is what a finger aims at. */
 		inset-block: calc((var(--depth) - var(--thumb-across)) / 2);
 		inset-inline: 0;
 		inline-size: 100%;
@@ -486,10 +269,6 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		cursor: grabbing;
 	}
 
-	/* Standing up, the hairline thumb has to lie across the bar rather than
-	   along it. Left as it is, the thumb is as long as the track, there is
-	   nowhere for it to travel, and every press on the bar reads as the
-	   minimum — which looks exactly like a bar that cannot be dragged. */
 	.upright .grip {
 		--range-thumb-w: 100%;
 		--range-thumb-h: 1px;
@@ -506,31 +285,15 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 	import { eachPage } from '../lib/page';
 
 	type TrackApi = {
-		/** Move a thumb. Silent: hosts that push a value do not want it back. */
 		set(index: number, value: number): void;
-		/** What a thumb reads now. */
 		get(index: number): number;
-		/**
-		 * Move, add or drop the picture's marks. Elements are reused where the
-		 * count is unchanged, because a host with a moving mark calls this every
-		 * frame, and rebuilding the DOM at 60Hz would be the expensive part.
-		 */
 		marks(list: Mark[]): void;
-		/** Repaint the bar's backdrop — a ramp that depends on the card, say. */
 		backdrop(css: string): void;
-		/** And its edge, for a backdrop that changes and has to keep its rule. */
 		edge(css: string): void;
-		/** The walk, for a host that knows the bar is off screen. */
 		start(): void;
 		stop(): void;
-		/** Put the walk back on, or take it off — a card may want it held still. */
 		motion(on: boolean): void;
-		/** Show or hide a thumb, for a card that is not about that end. */
 		showThumb(index: number, on: boolean): void;
-		/**
-		 * The real control behind a thumb. For the few things only the input can
-		 * carry — whether it is disabled, what it reads out to a screen reader.
-		 */
 		grip(index: number): HTMLInputElement;
 	};
 
@@ -546,12 +309,8 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		const span = max - min || 1;
 		const seconds = Number(root.dataset.sweepSeconds) || 9;
 		const hold = Number(root.dataset.hold ?? 2);
-		// Read per grab rather than once: a card may hand the bar a new one.
 		const idleSeconds = () => Number(root.dataset.idleResume) || 6;
 
-		/* A host may set the bar every frame, to where it already is as often as
-		   not, and every write to it, the same or not, is a style worked out
-		   again. So only what has changed is written: the last of each, kept. */
 		const was: Record<string, string> = {};
 		const write = (key: string, value: string, put: () => void) => {
 			if (was[key] === value) return;
@@ -600,9 +359,6 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		};
 		(root as HTMLElement & { track: TrackApi }).track = api;
 
-		/* One event for both movers. A host that wants to know what the bar says
-		   should not have to care whether a reader dragged it or the sweep walked
-		   it there. */
 		const announce = (i: number, value: number, fromReader: boolean) => {
 			root.dispatchEvent(
 				new CustomEvent('track:input', {
@@ -612,11 +368,6 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 			);
 		};
 
-		/* ---- the walk --------------------------------------------------------
-		   Not a loop of its own: the bar joins the animation context it is in and
-		   the context runs the frames — which is what lets a grab on one bar stop
-		   the two beside it, and what lets a host walking a path of its own be
-		   stopped by the same grab. See lib/animate. */
 		const ctx = contextFor(root);
 		const walking = root.dataset.motion === 'shuttle';
 		let leave: (() => void) | null = null;
@@ -641,12 +392,6 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 			leave = null;
 		}
 
-		/* Which end a press was meant for: the nearer of the two, by value. With
-		   one thumb there is nothing to choose. */
-		/* Which way the bar runs for the gesture in hand. A CSS question, not a
-		   prop one — a host may stand its bars up in a wide pane and lay them
-		   down in a narrow one — so it is read from the computed style, once per
-		   grab rather than once per move. */
 		let standing = root.dataset.upright === 'true';
 
 		const fractionAt = (e: PointerEvent) => {
@@ -706,16 +451,12 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 				const value = Number(grip.value);
 				place(i, value);
 				announce(i, value, true);
-				/* Everything sharing this bar's clock stops, not only this bar: a
-				   reader setting one of three channels is setting one colour. */
 				if (i === 0) ctx.note(walk, value);
 				ctx.hold(idleSeconds());
 			});
-			// Taking hold is enough; a value need not have changed yet.
 			grip.addEventListener('pointerdown', () => ctx.hold(idleSeconds()));
 		}
 
-		// Out of the shared clock when the page goes, so it has nothing left to run.
 		signal.addEventListener('abort', stop, { once: true });
 
 		start();

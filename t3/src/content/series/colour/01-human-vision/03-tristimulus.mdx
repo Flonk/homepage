@@ -8,40 +8,16 @@ description: ""
 pubDate: "August 21 2026"
 ---
 
-import ChannelSplit from "./components/ChannelSplit.astro";
-import ConeResponse from "./components/ConeResponse.astro";
-import DeckCard from "../../../components/DeckCard.astro";
-import DeckViz from "../../../components/DeckViz.astro";
-import VizPhase from "../../../components/VizPhase.astro";
+import ChannelSplit from "../components/ChannelSplit.astro";
+import ConeResponse from "../components/ConeResponse.astro";
+import DeckCard from "../../../../components/DeckCard.astro";
+import DeckViz from "../../../../components/DeckViz.astro";
+import VizPhase from "../../../../components/VizPhase.astro";
 
-{/* The measured cone fundamentals, with the mark walking the band and the
-    reader free to take it. Cards drive whatever is in here with vizProps; see
-    DeckViz for the whole contract. */}
 <DeckViz>
   <VizPhase name="cones">
     <ConeResponse sweep={[400, 700]} drag />
   </VizPhase>
-  {/* A deliberately over-compressed JPEG, taken apart into its channels.
-
-      The subject is chosen, not found: big flat squares of saturated colour
-      with hard edges and no fine texture, so there is nothing for the codec's
-      damage to hide behind. A forest was tried first and was hopeless — leaf
-      litter is already noise, so every channel looked equally bad and none of
-      them looked wronged.
-
-      Both files are the same 450x300 crop of the envelope from "Hot Air
-      Balloon" by Kupono Kuwamura (Unsplash, via Wikimedia Commons, CC0 —
-      public domain, no attribution required), so they line up pixel for pixel
-      and the fade between them shows only what the codec did.
-
-        balloon-original.webp  lossless, 163 KB — the crop as it arrived
-        balloon-q10.jpg        JPEG quality 10, 4:2:0 chroma, 4.5 KB
-
-      Quality 10 was picked by measuring, not by taste: it is the mildest
-      setting at which blue's error is unmistakable while red and green still
-      hold their edges. Blue's RMSE against the lossless crop runs about 1.6x
-      green's at every quality — see ChannelSplit for why that is arithmetic
-      rather than luck. */}
   <VizPhase name="channels">
     <ChannelSplit
       src="/assets/2026-08-21-color-3-tristimulus/balloon-q10.jpg"

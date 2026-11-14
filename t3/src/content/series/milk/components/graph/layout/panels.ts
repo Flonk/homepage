@@ -2,7 +2,6 @@ import type { Graph, Node } from '../client/base';
 import type { Box, NodeSizes, RulerAndPanelContents, CheesePanels, Panel } from './types';
 import { layRipeningGrid } from './ripeningGrid';
 
-// Each family's cheese panel laid out: a ripening grid.
 export const layCheesePanels = (data: Graph, { photoSize, inner }: NodeSizes, { panelContents }: RulerAndPanelContents): CheesePanels => {
 	const panels = new Map<Node, Panel>();
 	for (const [family, cheeses] of panelContents)

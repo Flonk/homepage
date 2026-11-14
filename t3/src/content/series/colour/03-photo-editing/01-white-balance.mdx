@@ -1,0 +1,28 @@
+---
+title: "White Balance"
+accent: "oklch(0.5 0.172 305)"
+chromeShift: -24
+format: "deck"
+ground: "dark"
+description: ""
+pubDate: "November 14 2026"
+---
+
+import DeckCard from "../../../../components/DeckCard.astro";
+import DeckViz from "../../../../components/DeckViz.astro";
+import PhotoEditor from "../components/PhotoEditor.astro";
+
+<DeckViz>
+  <PhotoEditor
+    src="/assets/2026-10-19-milk-4-butter/churn.jpg"
+    alt="A painted butter churn in a museum, in front of a white wall."
+  />
+</DeckViz>
+
+<DeckCard>
+  ## White balance
+
+  Every photo is taken under some light, and that light has a colour. Your eyes quietly correct for it; a camera has to be told.
+
+  The white balance slider tells it what colour the light was. Slide it towards warm light and the editor cools the photo down to compensate, and the other way round.
+</DeckCard>

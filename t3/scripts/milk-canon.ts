@@ -1,14 +1,3 @@
-/*
- * The research turned into one work list for the conversion (see
- * research/prompts): every product named in the notes under
- * research/found/, the same product under several names made one (see
- * research/same.json), each with where it was found, the entries that tell
- * of it, and the graph's nodes it may already be, by any of its names
- * (candidates only: a local name can be another product's). Written to
- * research/canon.json.
- *
- *   npm run milk:canon
- */
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -18,7 +7,6 @@ const RESEARCH = path.join(GRAPH, 'research');
 type Entry = { file: string; heading: string; place: string; kind: 'dairy' | 'cheese'; what: string };
 type Item = { id: string; name: string; names: string[]; kinds: string[]; places: string[]; entries: Entry[]; matches: string[]; kindOf?: string };
 
-// Lower case, no accents, words only: how names are matched.
 const norm = (s: string) =>
 	s
 		.normalize('NFD')
@@ -27,7 +15,6 @@ const norm = (s: string) =>
 		.replace(/[^\p{L}\p{N}]+/gu, ' ')
 		.trim();
 
-// Every entry in the notes: its main name, its other names as the heading gives them, and what it says it is.
 const files: string[] = [];
 const walk = (d: string) => {
 	for (const f of fs.readdirSync(d)) {
@@ -44,7 +31,6 @@ for (const f of files) {
 	const body = fs.readFileSync(f, 'utf8').split(/^## Unconfirmed leads/m)[0];
 	for (const block of body.split(/^## /m).slice(1)) {
 		const heading = block.split('\n')[0].trim();
-		// The main name before any brackets; the other names inside them.
 		const open = heading.indexOf('(');
 		const m = [heading, (open < 0 ? heading : heading.slice(0, open)).trim(), open < 0 ? '' : heading.slice(open + 1, heading.lastIndexOf(')') > open ? heading.lastIndexOf(')') : undefined)];
 		if (!m[1]) continue;
@@ -57,7 +43,6 @@ for (const f of files) {
 	}
 }
 
-// Names judged the same product, each to one group.
 const same: { same: { name: string; names: string[] }[]; kindOf: { product: string; kind: string }[] } = JSON.parse(
 	fs.readFileSync(path.join(RESEARCH, 'same.json'), 'utf8'),
 );
@@ -65,7 +50,6 @@ const groupOf = new Map<string, string>();
 for (const g of same.same) for (const n of [g.name, ...g.names]) groupOf.set(norm(n), norm(g.name));
 const keyOf = (name: string) => groupOf.get(norm(name)) ?? norm(name);
 
-// The graph's nodes by every name they go by.
 const byName = new Map<string, Set<string>>();
 for (const f of fs.readdirSync(path.join(GRAPH, 'nodes'))) {
 	const n = JSON.parse(fs.readFileSync(path.join(GRAPH, 'nodes', f), 'utf8'));
@@ -94,7 +78,6 @@ for (const e of entries) {
 }
 for (const [k, item] of items) {
 	const ids = new Set(byName.get(k) ?? []);
-	// By an other name only where that name is not itself a product of its own in the notes.
 	for (const n of item.names) if (!items.has(keyOf(n)) || keyOf(n) === k) for (const id of byName.get(keyOf(n)) ?? []) ids.add(id);
 	item.matches = [...ids].sort();
 }

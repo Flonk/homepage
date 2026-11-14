@@ -1,18 +1,10 @@
 import * as S from '../schema';
 import { mustAll } from './must';
 
-/* Each cheese type's table (see table in Node): its picks, and the
-   outliers besides, by what its sources say of each of its cheeses: the
-   quickest and the longest ripened, and one of each firmness, animal and
-   way of setting the others leave out. The rest are not drawn, but named
-   under the type, so the search finds it by them. */
-
 type Axes = { firm: S.Firm; days: [number, number]; timeless?: true; row: string; column?: string };
 const ORDER = { firm: S.Firm.options, beast: S.Beast.options, setting: [...S.Setting.options, 'none'] } as Record<string, readonly string[]>;
 const middle = ([a, b]: [number, number]) => Math.sqrt(Math.max(1, a) * Math.max(1, b));
-// The middle one of them.
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
-// The one most of them are.
 const most = <T>(xs: T[]) => {
 	const count = new Map<T, number>();
 	for (const x of xs) count.set(x, (count.get(x) ?? 0) + 1);
@@ -30,17 +22,13 @@ export const tablesOf = (nodes: Record<string, S.Node>, membersOf: (type: string
 		if (!table) continue;
 		const members = membersOf(type);
 		mustAll(table.picks.map((p) => p.id), (id) => members.includes(id), `${type}'s table picks what is none of its cheeses:`);
-		// What it is on an axis: how firm, whose milk (cow, where none is said), what sets it.
 		const valueOf = (id: string, axis: 'firm' | 'beast' | 'setting') =>
 			axis === 'firm' ? nodes[id].firm : axis === 'beast' ? (nodes[id].beasts?.[0] ?? 'cow') : nodes[id].setting;
-		// Its picks, and any of the world's most made and best known cheeses among its own.
 		const show = new Set([...table.picks.map((p) => p.id), ...members.filter((id) => famous.has(id))]);
-		// Of several, the best known: a protected name, then something said of it, then by name.
 		const best = (ids: string[]) =>
 			[...ids].sort(
 				(a, b) => Number(!!nodes[b].protected) - Number(!!nodes[a].protected) || Number(!!nodes[b].about) - Number(!!nodes[a].about) || a.localeCompare(b),
 			)[0];
-		// Outliers only by what is said of them, not by an estimate.
 		const known = members.filter((id) => !nodes[id].estimated);
 		const timed = known.filter((id) => nodes[id].days).sort((a, b) => middle(nodes[a].days!) - middle(nodes[b].days!));
 		for (const id of [timed[0], timed.at(-1)]) if (id) show.add(id);
@@ -53,7 +41,6 @@ export const tablesOf = (nodes: Record<string, S.Node>, membersOf: (type: string
 			}
 			for (const ids of left.values()) show.add(best(ids));
 		}
-		// Where its sources say nothing, where most of its type's are, and marked so.
 		const dated = members.filter((id) => nodes[id].days && !nodes[id].estimated);
 		const usual = {
 			firm: most(members.flatMap((id) => nodes[id].firm ?? [])) ?? 'semi-hard',

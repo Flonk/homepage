@@ -1,0 +1,125 @@
+---
+import { maxChroma } from '../../../../lib/gamut';
+import Pill from '../../../../components/Pill.astro';
+
+interface Props {
+	lightness?: number;
+	count?: number;
+}
+
+const { lightness = 0.62, count = 12 } = Astro.props;
+
+const grey = `oklch(${lightness} 0 0)`;
+const discs = Array.from({ length: count }, (_, i) => {
+	const hue = (i * 360) / count;
+	const chroma = maxChroma('srgb', lightness, hue) * 0.97;
+	return { hue, colour: `oklch(${lightness} ${chroma.toFixed(4)} ${hue})` };
+});
+---
+
+<div class="hk" data-hk-ring data-grey="false" style={`--grey: ${grey}`}>
+	<div
+		class="ring"
+		role="img"
+		aria-label={`${count} colours around the hue circle on a grey field, all at OKLCH lightness ${lightness}.`}
+	>
+		{discs.map(({ hue, colour }) => (
+			<span class="disc" style={`--hue: ${hue}deg; --colour: ${colour}`} />
+		))}
+	</div>
+	<div class="switch">
+		<Pill sides={['COLOUR', 'GREY']} label="Drop the colour" data-grey-toggle />
+	</div>
+</div>
+
+<style>
+	.hk {
+		--viz-max: none;
+		width: 100%;
+		height: 100%;
+		min-width: 0;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.85rem;
+		padding-bottom: 1em;
+		box-sizing: border-box;
+		background: var(--grey);
+		font-family: var(--font-mono);
+		color: #1a1814;
+	}
+
+	.ring {
+		position: relative;
+		flex: none;
+		width: min(100%, calc(100cqh - 5rem));
+		aspect-ratio: 1;
+	}
+
+	.disc {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 19%;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: var(--colour);
+		transform: translate(-50%, -50%) rotate(var(--hue)) translateY(-205%) rotate(calc(-1 * var(--hue)));
+		transition: background-color 0.45s ease;
+	}
+
+	.hk[data-grey='true'] .disc {
+		background: var(--grey);
+	}
+
+	.switch {
+		flex: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.disc {
+			transition-duration: 0.01ms;
+		}
+	}
+</style>
+
+<script>
+	import { contextFor, type Motion } from '../../../../lib/animate';
+	import { eachPage } from '../../../../lib/page';
+
+	const COLOUR_FOR = 9;
+	const GREY_FOR = 3;
+
+	eachPage((signal) => {
+		for (const root of document.querySelectorAll<HTMLElement>('[data-hk-ring]')) {
+			const button = root.querySelector<HTMLButtonElement>('[data-grey-toggle]');
+			if (!button) continue;
+
+			const setGrey = (on: boolean) => {
+				if ((root.dataset.grey === 'true') === on) return;
+				root.dataset.grey = String(on);
+				button.setAttribute('aria-checked', String(on));
+				button.dataset.at = on ? '1' : '0';
+			};
+
+			const flip: Motion = {
+				at: (t) => (t % (COLOUR_FOR + GREY_FOR) < COLOUR_FOR ? 0 : 1),
+				apply: (v) => setGrey(v >= 0.5),
+				entry: (v) => (v >= 0.5 ? COLOUR_FOR : 0),
+			};
+
+			const ctx = contextFor(root);
+			const leave = ctx.add(flip);
+			signal.addEventListener('abort', leave, { once: true });
+
+			button.addEventListener('click', () => {
+				const on = root.dataset.grey !== 'true';
+				setGrey(on);
+				ctx.note(flip, on ? 1 : 0);
+				ctx.hold(6);
+			});
+		}
+	});
+</script>
