@@ -1,0 +1,302 @@
+---
+import LoadSpinner from '../../../../components/LoadSpinner.astro';
+import VizTrack from '../../../../components/VizTrack.astro';
+import { NEUTRAL_KELVIN } from '../../../../lib/blackbody';
+import ChromaticityChart from './ChromaticityChart.astro';
+import { ramp, TEMP_STOPS, TINT_STOPS } from './balanceRamps';
+
+interface Props {
+	src: string;
+	alt: string;
+	kelvin?: number;
+	tint?: number;
+	position?: string;
+	credit?: string;
+}
+
+const { src, alt, kelvin = 3200, tint = 30, position = '50% 50%', credit } = Astro.props;
+
+const MIN_K = 2000;
+const MAX_K = 12000;
+const filterId = `card-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<div class="balance" data-grey-card data-kelvin={kelvin} data-tint={tint} data-anim-context data-no-swipe>
+	<div class="tools">
+		<div class="tool" style={`--track-edge: ${ramp(TEMP_STOPS, 0.2)}`}>
+			<div class="tool-head">
+				<span>Temperature</span>
+				<span class="tool-value" data-temp-value>{NEUTRAL_KELVIN} K</span>
+			</div>
+			<VizTrack
+				class="temp"
+				backdrop={ramp(TEMP_STOPS)}
+				values={[NEUTRAL_KELVIN]}
+				min={MIN_K}
+				max={MAX_K}
+				step={50}
+				labels={['Temperature, in kelvin']}
+				size="1.1rem"
+			/>
+		</div>
+		<div class="tool" style={`--track-edge: ${ramp(TINT_STOPS, 0.2)}`}>
+			<div class="tool-head">
+				<span>Tint</span>
+				<span class="tool-value" data-tint-value>0</span>
+			</div>
+			<VizTrack
+				class="tint"
+				backdrop={ramp(TINT_STOPS)}
+				values={[0]}
+				min={-100}
+				max={100}
+				step={1}
+				labels={['Tint, from green to magenta']}
+				size="1.1rem"
+			/>
+		</div>
+	</div>
+
+	<div class="panes">
+		<div class="chart">
+			<ChromaticityChart gamuts={[]} wavelengths={false} white planckian />
+		</div>
+		<figure class="photo">
+			<svg class="defs" aria-hidden="true">
+				<filter id={filterId} color-interpolation-filters="linearRGB">
+					<feColorMatrix data-gains type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" />
+				</filter>
+			</svg>
+			<img src={src} alt={alt} style={`filter: url(#${filterId}); object-position: ${position}`} />
+			<LoadSpinner />
+			{credit && <figcaption>{credit}</figcaption>}
+		</figure>
+	</div>
+
+</div>
+
+<style>
+	.balance {
+		--viz-max: none;
+		width: 100%;
+		height: 100%;
+		min-width: 0;
+		min-height: 0;
+		box-sizing: border-box;
+		display: grid;
+		grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr);
+		gap: 1.25rem;
+		padding: 1rem;
+		font-family: var(--font-mono);
+		color: var(--deck-ink, #eceff4);
+	}
+
+	.panes {
+		min-height: 0;
+		display: grid;
+		grid-template-columns: var(--chart-w, minmax(0, 1fr)) var(--photo-w, minmax(0, 1fr));
+		justify-content: center;
+		gap: 0.9rem;
+	}
+
+	.photo {
+		position: relative;
+		min-height: 0;
+		margin: 0;
+		overflow: hidden;
+		border-radius: var(--radius-large);
+	}
+
+	.defs {
+		position: absolute;
+		width: 0;
+		height: 0;
+	}
+
+	.photo img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		object-fit: cover;
+		transition: opacity 0.4s ease;
+	}
+
+	.photo:not([data-loaded]) img {
+		opacity: 0;
+	}
+
+	.photo figcaption {
+		position: absolute;
+		right: 0.5rem;
+		bottom: 0.35rem;
+		font-size: 0.55rem;
+		letter-spacing: 0.04em;
+		color: rgb(255 255 255 / 0.8);
+		text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+	}
+
+	.chart {
+		position: relative;
+		min-width: 0;
+		min-height: 0;
+	}
+
+	.tools {
+		display: grid;
+		align-content: center;
+		gap: 1.25rem;
+	}
+
+	.tool {
+		display: grid;
+		gap: 0.4rem;
+		--track-border: 1px solid transparent;
+	}
+
+	.tool-head {
+		display: flex;
+		justify-content: space-between;
+		font-size: 0.75rem;
+	}
+
+	.tool-value {
+		font-variant-numeric: tabular-nums;
+	}
+
+	@container viz (max-width: 40rem) {
+		.balance {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: minmax(0, 1fr) auto;
+			gap: 0.9rem;
+		}
+
+		.tools {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			order: 1;
+			gap: 0.9rem;
+		}
+	}
+
+	@container viz (max-width: 30rem) {
+		.balance {
+			gap: 0.6rem;
+			padding: 0.6rem;
+		}
+
+		.panes,
+		.tools {
+			gap: 0.6rem;
+		}
+
+		.tool-head {
+			font-size: 0.65rem;
+		}
+	}
+</style>
+
+<script>
+	import { contextFor, type Motion } from '../../../../lib/animate';
+	import { eachPage } from '../../../../lib/page';
+	import { shuttleAt, shuttleEntry } from '../../../../lib/shuttle';
+	import { NEUTRAL_KELVIN, linearRgbXy, whiteBalanceGains } from '../../../../lib/blackbody';
+	import type { Rgb } from '../../../../lib/rgb';
+
+	type TrackEl = HTMLElement & { track: { set(i: number, v: number): void; get(i: number): number } };
+
+	const SWING = { seconds: 2.5, hold: 3 };
+
+	const encode = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+
+	eachPage((signal) => {
+		for (const root of document.querySelectorAll<HTMLElement>('[data-grey-card]')) {
+			if (root.dataset.ready === 'true') continue;
+			root.dataset.ready = 'true';
+
+			const matrix = root.querySelector<SVGFEColorMatrixElement>('[data-gains]')!;
+			const chart = root.querySelector<HTMLElement>('[data-chart]')!;
+			const tempEl = root.querySelector<TrackEl>('.temp')!;
+			const tintEl = root.querySelector<TrackEl>('.tint')!;
+			const tempLabel = root.querySelector<HTMLElement>('[data-temp-value]')!;
+			const tintLabel = root.querySelector<HTMLElement>('[data-tint-value]')!;
+			const host = root.closest<HTMLElement>('[data-viz-phase]') ?? root.closest<HTMLElement>('[data-viz-stage]');
+			const panes = root.querySelector<HTMLElement>('.panes')!;
+			const fit = new ResizeObserver(() => {
+				const { width, height } = panes.getBoundingClientRect();
+				if (!width || !height) return;
+				const gap = parseFloat(getComputedStyle(panes).columnGap) || 0;
+				const chartW = Math.min(height, (width - gap) * 0.56);
+				const photoW = Math.min(width - gap - chartW, height * 1.1);
+				panes.style.setProperty('--chart-w', `${Math.floor(chartW)}px`);
+				panes.style.setProperty('--photo-w', `${Math.floor(photoW)}px`);
+			});
+			fit.observe(panes);
+			signal.addEventListener('abort', () => fit.disconnect(), { once: true });
+
+			const sceneK = Number(root.dataset.kelvin);
+			const sceneTint = Number(root.dataset.tint);
+			const scene = whiteBalanceGains(sceneK, sceneTint);
+			let kelvin = NEUTRAL_KELVIN;
+			let tint = 0;
+
+			const render = () => {
+				const gains = whiteBalanceGains(kelvin, tint);
+				const card = gains.map((g, i) => g / scene[i]) as Rgb;
+				const luminance = 0.2126 * card[0] + 0.7152 * card[1] + 0.0722 * card[2];
+				const shown = card.map((v) => v / luminance) as Rgb;
+				matrix.setAttribute(
+					'values',
+					`${shown[0].toFixed(4)} 0 0 0 0  0 ${shown[1].toFixed(4)} 0 0 0  0 0 ${shown[2].toFixed(4)} 0 0  0 0 0 1 0`,
+				);
+				tempLabel.textContent = `${Math.round(kelvin / 50) * 50} K`;
+				tintLabel.textContent = `${tint > 0 ? '+' : ''}${Math.round(tint)}`;
+				const peak = Math.max(...shown);
+				const rgb = shown.map((v) => Math.round(255 * encode(v / peak))) as Rgb;
+				chart.dispatchEvent(
+					new CustomEvent('chart:points', {
+						detail: [{ xy: linearRgbXy(shown), rgb, label: 'grey card', side: 'above' }],
+					}),
+				);
+			};
+
+			const mired = (k: number) => 1e6 / k;
+			const swing: Motion = {
+				at: (t) => shuttleAt(t, SWING),
+				entry: (p) => shuttleEntry(p, SWING),
+				apply: (p) => {
+					kelvin = 1e6 / (mired(NEUTRAL_KELVIN) + (mired(sceneK) - mired(NEUTRAL_KELVIN)) * p);
+					tint = sceneTint * p;
+					tempEl.track?.set(0, kelvin);
+					tintEl.track?.set(0, tint);
+					render();
+				},
+			};
+
+			const ctx = contextFor(root);
+			const leave = ctx.add(swing);
+			signal.addEventListener('abort', leave, { once: true });
+
+			root.addEventListener('track:input', (e) => {
+				const detail = (e as CustomEvent).detail;
+				if (!detail.fromReader) return;
+				if ((e.target as HTMLElement).closest('.temp')) kelvin = detail.value;
+				else tint = detail.value;
+				ctx.note(swing, 0);
+				render();
+			});
+
+			host?.addEventListener('viz:enter', () => ctx.start());
+			host?.addEventListener('viz:exit', () => ctx.stop());
+			requestAnimationFrame(() => {
+				if (host?.dataset.vizActive === 'false') ctx.stop();
+			});
+
+			render();
+			requestAnimationFrame(render);
+		}
+	});
+</script>

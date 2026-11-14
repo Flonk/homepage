@@ -7,6 +7,9 @@ interface Props {
 	wavelengths?: boolean;
 	white?: boolean;
 	cmyk?: boolean;
+	planckian?: boolean;
+	daylight?: boolean;
+	zoom?: number;
 }
 
 const {
@@ -15,6 +18,9 @@ const {
 	wavelengths = true,
 	white = false,
 	cmyk = false,
+	planckian = false,
+	daylight = false,
+	zoom = 1,
 } = Astro.props;
 ---
 
@@ -26,6 +32,9 @@ const {
 	data-wavelengths={wavelengths ? 'true' : 'false'}
 	data-white={white ? 'true' : 'false'}
 	data-cmyk={cmyk ? 'true' : 'false'}
+	data-planckian={planckian ? 'true' : 'false'}
+	data-daylight={daylight ? 'true' : 'false'}
+	data-zoom={zoom}
 >
 	<canvas data-canvas></canvas>
 	<dl class="key" data-key></dl>
@@ -103,8 +112,27 @@ const {
 		type GamutName,
 	} from '../../../../lib/spectrum';
 	import { eachPage } from '../../../../lib/page';
+	import { contextFor, type Motion } from '../../../../lib/animate';
+	import { shuttleAt, shuttleEntry } from '../../../../lib/shuttle';
 	import { pixelRatio } from '../../../../lib/canvas';
 	import { SPACE_INK } from '../../../../lib/gamut';
+	import { blackbodyXy } from '../../../../lib/blackbody';
+	import { rgbCss, type Rgb } from '../../../../lib/rgb';
+
+	type Point = { xy: [number, number]; rgb: Rgb; label?: string; side?: 'left' | 'right' | 'above' };
+	const PLANCK_KS = Array.from({ length: 80 }, (_, i) => 1000 * 25 ** (i / 79));
+	const PLANCK_TICKS = [2000, 3000, 6500, 10000];
+	const DAYLIGHT_KS = Array.from({ length: 60 }, (_, i) => 4000 * 6.25 ** (i / 59));
+	const ZOOM_SWING = { seconds: 3, hold: 3.5 };
+	const FOCUS: [number, number] = [0.33, 0.34];
+
+	const daylightXy = (k: number): [number, number] => {
+		const x =
+			k <= 7000
+				? -4.607e9 / k ** 3 + 2.9678e6 / k ** 2 + 99.11 / k + 0.244063
+				: -2.0064e9 / k ** 3 + 1.9018e6 / k ** 2 + 247.48 / k + 0.23704;
+		return [x, -3 * x * x + 2.87 * x - 0.275];
+	};
 
 	const X_MAX = 0.76;
 	const Y_MAX = 0.86;
@@ -137,12 +165,30 @@ const {
 		const AUTHORED_WAVELENGTHS = root.dataset.wavelengths !== 'false';
 		const AUTHORED_WHITE = root.dataset.white === 'true';
 		const AUTHORED_CMYK = root.dataset.cmyk === 'true';
+		const AUTHORED_PLANCKIAN = root.dataset.planckian === 'true';
+		const AUTHORED_DAYLIGHT = root.dataset.daylight === 'true';
+		const AUTHORED_ZOOM = Math.max(1, Number(root.dataset.zoom) || 1);
 
 		let gamuts = AUTHORED_GAMUTS;
 		let fill: Fill = AUTHORED_FILL;
 		let wavelengths = AUTHORED_WAVELENGTHS;
 		let white = AUTHORED_WHITE;
 		let cmyk = AUTHORED_CMYK;
+		let planckian = AUTHORED_PLANCKIAN;
+		let daylight = AUTHORED_DAYLIGHT;
+		let zoom = AUTHORED_ZOOM;
+		let zoomed = 0;
+		let view = { x0: 0, y0: 0, xs: X_MAX, ys: Y_MAX };
+		const frame = (p: number) => {
+			zoomed = p;
+			const k = zoom ** p;
+			const xs = X_MAX / k;
+			const ys = Y_MAX / k;
+			const cx = X_MAX / 2 + (FOCUS[0] - X_MAX / 2) * p;
+			const cy = Y_MAX / 2 + (FOCUS[1] - Y_MAX / 2) * p;
+			view = { x0: cx - xs / 2, y0: cy - ys / 2, xs, ys };
+		};
+		let points: Point[] = [];
 
 		let inkC = '#e6e9ef';
 		let dimC = '#8891a0';
@@ -157,8 +203,8 @@ const {
 		let dpr = 1;
 		let plot = { x: 0, y: 0, w: 1, h: 1 };
 
-		const xOf = (x: number) => plot.x + (x / X_MAX) * plot.w;
-		const yOf = (y: number) => plot.y + plot.h - (y / Y_MAX) * plot.h;
+		const xOf = (x: number) => plot.x + ((x - view.x0) / view.xs) * plot.w;
+		const yOf = (y: number) => plot.y + plot.h - ((y - view.y0) / view.ys) * plot.h;
 
 		const locus: [number, number][] = [];
 		for (let nm = LOCUS_FIRST_NM; nm <= LOCUS_LAST_NM; nm += 1) locus.push(spectralXy(nm));
@@ -248,11 +294,16 @@ const {
 			ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 			ctx.save();
+			ctx.beginPath();
+			ctx.rect(plot.x, plot.y, plot.w, plot.h);
+			ctx.clip();
 			tracePath(locus);
 			ctx.closePath();
 			ctx.clip();
 			ctx.imageSmoothingEnabled = true;
-			ctx.drawImage(paintFill(fill), plot.x, plot.y, plot.w, plot.h);
+			const fx = (x: number) => xOf(x);
+			const fy = (y: number) => yOf(y);
+			ctx.drawImage(paintFill(fill), fx(0), fy(Y_MAX), fx(X_MAX) - fx(0), fy(0) - fy(Y_MAX));
 			ctx.restore();
 
 			ctx.strokeStyle = `color-mix(in srgb, ${inkC} 25%, transparent)`;
@@ -265,15 +316,24 @@ const {
 			ctx.fillStyle = dimC;
 			ctx.textAlign = 'center';
 			ctx.textBaseline = 'top';
-			for (let v = 0; v <= 0.8; v += 0.2) {
-				if (v > X_MAX) continue;
-				ctx.fillText(v.toFixed(1), xOf(v), plot.y + plot.h + 6);
+			const step = view.xs > 0.5 ? 0.2 : view.xs > 0.25 ? 0.1 : 0.05;
+			const digits = step < 0.1 ? 2 : 1;
+			for (let v = Math.ceil(view.x0 / step) * step; v <= view.x0 + view.xs + 1e-9; v += step) {
+				if (v > X_MAX + 1e-9) continue;
+				ctx.fillText(v.toFixed(digits), xOf(v), plot.y + plot.h + 6);
 			}
 			ctx.textAlign = 'right';
 			ctx.textBaseline = 'middle';
-			for (let v = 0.2; v <= 0.8; v += 0.2) {
-				if (v > Y_MAX) continue;
-				ctx.fillText(v.toFixed(1), plot.x - 6, yOf(v));
+			for (let v = Math.ceil(view.y0 / step) * step; v <= view.y0 + view.ys + 1e-9; v += step) {
+				if (v < 1e-9 || v > Y_MAX + 1e-9) continue;
+				ctx.fillText(v.toFixed(digits), plot.x - 6, yOf(v));
+			}
+
+			ctx.save();
+			if (zoomed > 0) {
+				ctx.beginPath();
+				ctx.rect(plot.x, plot.y, plot.w, plot.h);
+				ctx.clip();
 			}
 
 			ctx.strokeStyle = `color-mix(in srgb, ${inkC} 70%, transparent)`;
@@ -377,8 +437,48 @@ const {
 				}
 			}
 
-			if (white && gamuts.length) {
-				const [x, y] = GAMUTS[gamuts[0]].white;
+			if (planckian) {
+				ctx.save();
+				ctx.strokeStyle = '#000';
+				ctx.lineWidth = 1.5;
+				tracePath(PLANCK_KS.map((k) => blackbodyXy(k)));
+				ctx.stroke();
+				ctx.fillStyle = '#000';
+				for (const k of PLANCK_TICKS) {
+					const [x, y] = blackbodyXy(k);
+					ctx.beginPath();
+					ctx.arc(xOf(x), yOf(y), 1.5, 0, Math.PI * 2);
+					ctx.fill();
+				}
+				ctx.restore();
+			}
+
+			if (daylight) {
+				ctx.save();
+				ctx.strokeStyle = '#000';
+				ctx.lineWidth = 1.5;
+				ctx.setLineDash([5, 4]);
+				tracePath(DAYLIGHT_KS.map(daylightXy));
+				ctx.stroke();
+				ctx.restore();
+			}
+
+			if (daylight && planckian && zoomed > 0.4) {
+				ctx.save();
+				ctx.globalAlpha = Math.min(1, (zoomed - 0.4) / 0.4);
+				ctx.fillStyle = '#000';
+				ctx.textAlign = 'left';
+				const [bx, by] = blackbodyXy(4600);
+				ctx.textBaseline = 'top';
+				ctx.fillText('blackbody', xOf(bx), yOf(by) + 6);
+				const [dx, dy] = daylightXy(4600);
+				ctx.textBaseline = 'bottom';
+				ctx.fillText('daylight', xOf(dx), yOf(dy) - 6);
+				ctx.restore();
+			}
+
+			if (white) {
+				const [x, y] = GAMUTS[gamuts[0] ?? 'srgb'].white;
 				ctx.beginPath();
 				ctx.arc(xOf(x), yOf(y), 4, 0, Math.PI * 2);
 				ctx.fillStyle = '#fff';
@@ -386,11 +486,36 @@ const {
 				ctx.lineWidth = 1;
 				ctx.strokeStyle = 'rgba(0,0,0,0.7)';
 				ctx.stroke();
-				ctx.fillStyle = dimC;
+				ctx.fillStyle = '#000';
 				ctx.textAlign = 'left';
 				ctx.textBaseline = 'middle';
 				ctx.fillText('D65', xOf(x) + 8, yOf(y));
 			}
+
+			for (const p of points) {
+				const px = xOf(p.xy[0]);
+				const py = yOf(p.xy[1]);
+				ctx.beginPath();
+				ctx.arc(px, py, 5, 0, Math.PI * 2);
+				ctx.fillStyle = rgbCss(p.rgb);
+				ctx.fill();
+				ctx.lineWidth = 1;
+				ctx.strokeStyle = '#000';
+				ctx.stroke();
+				if (!p.label) continue;
+				ctx.fillStyle = '#000';
+				if (p.side === 'above') {
+					ctx.textAlign = 'center';
+					ctx.textBaseline = 'bottom';
+					ctx.fillText(p.label, px, py - 8);
+					continue;
+				}
+				const left = p.side === 'left';
+				ctx.textAlign = left ? 'right' : 'left';
+				ctx.textBaseline = 'middle';
+				ctx.fillText(p.label, px + (left ? -9 : 9), py);
+			}
+			ctx.restore();
 		};
 
 		const drawKey = () => {
@@ -427,14 +552,50 @@ const {
 			wavelengths = 'wavelengths' in p ? Boolean(p.wavelengths) : AUTHORED_WAVELENGTHS;
 			white = 'white' in p ? Boolean(p.white) : AUTHORED_WHITE;
 			cmyk = 'cmyk' in p ? Boolean(p.cmyk) : AUTHORED_CMYK;
+			planckian = 'planckian' in p ? Boolean(p.planckian) : AUTHORED_PLANCKIAN;
+			daylight = 'daylight' in p ? Boolean(p.daylight) : AUTHORED_DAYLIGHT;
+			zoom = 'zoom' in p ? Math.max(1, Number(p.zoom) || 1) : AUTHORED_ZOOM;
+			swing();
 			drawKey();
 			draw();
 		});
 
+		root.addEventListener('chart:points', (e) => {
+			points = ((e as CustomEvent).detail ?? []) as Point[];
+			draw();
+		}, { signal });
+
+		const motion = contextFor(root);
+		let leave: (() => void) | null = null;
+		const zooming: Motion = {
+			at: (t) => shuttleAt(t, ZOOM_SWING),
+			entry: (p) => shuttleEntry(p, ZOOM_SWING),
+			apply: (p) => {
+				frame(p);
+				draw();
+			},
+		};
+		const swing = () => {
+			if (zoom > 1 && !leave) leave = motion.add(zooming);
+			if (zoom <= 1 && leave) {
+				leave();
+				leave = null;
+				frame(0);
+			}
+			if (zoom > 1 && matchMedia('(prefers-reduced-motion: reduce)').matches) frame(1);
+		};
+		signal.addEventListener('abort', () => leave?.(), { once: true });
+		host?.addEventListener('viz:enter', () => motion.start());
+		host?.addEventListener('viz:exit', () => motion.stop());
+
+		swing();
 		resize();
 		readInk();
 		drawKey();
 		draw();
+		requestAnimationFrame(() => {
+			if (zoom > 1 && host?.dataset.vizActive === 'false') motion.stop();
+		});
 	}
 
 	eachPage((signal) => {

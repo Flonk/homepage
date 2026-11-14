@@ -1,26 +1,28 @@
 ---
+import LoadSpinner from '../../../../components/LoadSpinner.astro';
 import VizTrack from '../../../../components/VizTrack.astro';
 import { NEUTRAL_KELVIN } from '../../../../lib/blackbody';
-import { lighten } from '../../../../lib/oklch';
+import { ramp, TEMP_STOPS } from './balanceRamps';
 
 interface Props {
 	src: string;
 	alt: string;
 	position?: string;
 	credit?: string;
+	asShot?: number;
+	still?: boolean;
 }
 
-const { src, alt, position = '50% 50%', credit } = Astro.props;
+const { src, alt, position = '50% 50%', credit, asShot, still = false } = Astro.props;
+
+const start = asShot ?? NEUTRAL_KELVIN;
 
 const MIN_K = 2000;
 const MAX_K = 12000;
 const filterId = `wb-${Math.random().toString(36).slice(2, 9)}`;
-const TEMP_STOPS = ['#3d7bd9', '#9cc2ef', '#f2efe6', '#f3c27a', '#e08a2c'];
-const ramp = (lift: number) =>
-	`linear-gradient(to right, ${TEMP_STOPS.map((c) => (lift ? lighten(c, lift) : c)).join(', ')})`;
 ---
 
-<div class="editor" data-photo-editor data-no-swipe>
+<div class="editor" data-photo-editor data-as-shot={asShot ?? NEUTRAL_KELVIN} data-no-swipe>
 	<svg class="defs" aria-hidden="true">
 		<filter id={filterId} color-interpolation-filters="linearRGB">
 			<feColorMatrix data-wb type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" />
@@ -28,23 +30,24 @@ const ramp = (lift: number) =>
 	</svg>
 
 	<img class="photo" src={src} alt={alt} style={`filter: url(#${filterId}); object-position: ${position}`} />
+	<LoadSpinner />
 
 	{credit && <p class="credit">{credit}</p>}
 
 	<section class="tools" aria-label="Tools" data-anim-context>
-		<div class="tool" style={`--track-edge: ${ramp(0.2)}`}>
+		<div class="tool" style={`--track-edge: ${ramp(TEMP_STOPS, 0.2)}`}>
 			<div class="tool-head">
 				<span>White balance</span>
-				<span class="tool-value" data-wb-value>{NEUTRAL_KELVIN} K</span>
+				<span class="tool-value" data-wb-value>{start} K</span>
 			</div>
 			<VizTrack
-				backdrop={ramp(0)}
-				values={[NEUTRAL_KELVIN]}
+				backdrop={ramp(TEMP_STOPS)}
+				values={[start]}
 				min={MIN_K}
 				max={MAX_K}
 				step={50}
 				labels={['White balance, in kelvin']}
-				motion="shuttle"
+				motion={still ? 'none' : 'shuttle'}
 				sweepSeconds={14}
 				size="1.1rem"
 				data-wb-track
@@ -82,6 +85,11 @@ const ramp = (lift: number) =>
 		height: 100%;
 		padding: 0;
 		object-fit: cover;
+		transition: opacity 0.4s ease;
+	}
+
+	.editor:not([data-loaded]) .photo {
+		opacity: 0;
 	}
 
 	.credit {
@@ -158,8 +166,11 @@ const ramp = (lift: number) =>
 			root.dataset.ready = 'true';
 			const matrix = root.querySelector<SVGFEColorMatrixElement>('[data-wb]')!;
 			const label = root.querySelector<HTMLElement>('[data-wb-value]')!;
+			const shot = whiteBalanceGains(Number(root.dataset.asShot));
 			const apply = (kelvin: number) => {
-				const [r, g, b] = whiteBalanceGains(kelvin).map((v) => v.toFixed(4));
+				const mixed = whiteBalanceGains(kelvin).map((g, i) => g / shot[i]);
+				const luminance = 0.2126 * mixed[0] + 0.7152 * mixed[1] + 0.0722 * mixed[2];
+				const [r, g, b] = mixed.map((v) => (v / luminance).toFixed(4));
 				matrix.setAttribute('values', `${r} 0 0 0 0  0 ${g} 0 0 0  0 0 ${b} 0 0  0 0 0 1 0`);
 				label.textContent = `${Math.round(kelvin / 50) * 50} K`;
 			};

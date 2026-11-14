@@ -33,8 +33,7 @@ export function blackbodyXy(kelvin: number): [number, number] {
 	return [x, y];
 }
 
-export function blackbodyLinearRgb(kelvin: number): Rgb {
-	const [x, y] = blackbodyXy(kelvin);
+export function xyLinearRgb([x, y]: [number, number]): Rgb {
 	const X = x / y;
 	const Z = (1 - x - y) / y;
 	return [
@@ -44,10 +43,45 @@ export function blackbodyLinearRgb(kelvin: number): Rgb {
 	];
 }
 
+export function blackbodyLinearRgb(kelvin: number): Rgb {
+	return xyLinearRgb(blackbodyXy(kelvin));
+}
+
+export function linearRgbXy([r, g, b]: Rgb): [number, number] {
+	const X = 0.4124564 * r + 0.3575761 * g + 0.1804375 * b;
+	const Y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
+	const Z = 0.0193339 * r + 0.119192 * g + 0.9503041 * b;
+	const sum = X + Y + Z;
+	return [X / sum, Y / sum];
+}
+
+const toUv = ([x, y]: [number, number]): [number, number] => {
+	const d = -2 * x + 12 * y + 3;
+	return [(4 * x) / d, (6 * y) / d];
+};
+
+const fromUv = ([u, v]: [number, number]): [number, number] => {
+	const d = 2 * u - 8 * v + 4;
+	return [(3 * u) / d, (2 * v) / d];
+};
+
+export const TINT_DUV = 0.02;
+
+export function lightXy(kelvin: number, tint = 0): [number, number] {
+	const onLocus = blackbodyXy(kelvin);
+	if (!tint) return onLocus;
+	const [u, v] = toUv(onLocus);
+	const [ua, va] = toUv(blackbodyXy(kelvin - 10));
+	const [ub, vb] = toUv(blackbodyXy(kelvin + 10));
+	const len = Math.hypot(ub - ua, vb - va) || 1;
+	const shift = (tint / 100) * TINT_DUV;
+	return fromUv([u + ((vb - va) / len) * shift, v - ((ub - ua) / len) * shift]);
+}
+
 export const NEUTRAL_KELVIN = 6500;
 
-export function whiteBalanceGains(kelvin: number): Rgb {
-	const light = blackbodyLinearRgb(kelvin);
+export function whiteBalanceGains(kelvin: number, tint = 0): Rgb {
+	const light = xyLinearRgb(lightXy(kelvin, tint));
 	const neutral = blackbodyLinearRgb(NEUTRAL_KELVIN);
 	const gains = light.map((v, i) => neutral[i] / v) as Rgb;
 	const luminance = 0.2126 * gains[0] + 0.7152 * gains[1] + 0.0722 * gains[2];

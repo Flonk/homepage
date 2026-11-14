@@ -28,7 +28,7 @@ const ramp = (lift: number) =>
 	data-kelvin={kelvin}
 	data-first-nm={FIRST_NM}
 	data-last-nm={LAST_NM}
-	style={`--glow: ${blackbodyCss(kelvin)}`}
+	style={`--glow: ${blackbodyCss(kelvin)}; --glow-edge: ${rgbCss(lightenRgb(blackbodyRgb(kelvin), 0.2))}`}
 >
 	<div class="glow">
 		<div class="swatch" aria-hidden="true"></div>
@@ -95,10 +95,11 @@ const ramp = (lift: number) =>
 	.swatch {
 		width: clamp(3rem, 26cqh, 7.5rem);
 		aspect-ratio: 1;
+		box-sizing: border-box;
 		border-radius: 50%;
+		border: 1px solid var(--glow-edge);
 		background: var(--glow);
 		box-shadow:
-			0 0 0 1px rgb(255 255 255 / 0.15),
 			0 0 2rem color-mix(in srgb, var(--glow), transparent 40%);
 	}
 
@@ -151,7 +152,9 @@ const ramp = (lift: number) =>
 <script>
 	import { eachPage } from '../../../../lib/page';
 	import { pixelRatio } from '../../../../lib/canvas';
-	import { planck, blackbodyCss, WIEN_NM_K } from '../../../../lib/blackbody';
+	import { planck, blackbodyCss, blackbodyRgb, WIEN_NM_K } from '../../../../lib/blackbody';
+	import { lightenRgb } from '../../../../lib/oklch';
+	import { rgbCss } from '../../../../lib/rgb';
 
 	eachPage((signal) => {
 		for (const root of document.querySelectorAll<HTMLElement>('[data-blackbody]')) {
@@ -202,6 +205,7 @@ const ramp = (lift: number) =>
 				kelvin = k;
 				label.textContent = `${Math.round(k / 50) * 50} K`;
 				root.style.setProperty('--glow', blackbodyCss(k));
+				root.style.setProperty('--glow-edge', rgbCss(lightenRgb(blackbodyRgb(k), 0.2)));
 				draw();
 			};
 

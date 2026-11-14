@@ -1,0 +1,58 @@
+---
+---
+
+<span class="load-spinner" data-load-spinner role="status" aria-label="Loading image"></span>
+
+<style>
+	.load-spinner {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		z-index: 2;
+		width: 1.75rem;
+		aspect-ratio: 1;
+		margin: -0.875rem 0 0 -0.875rem;
+		box-sizing: border-box;
+		border-radius: 50%;
+		border: 2px solid var(--flb);
+		border-top-color: var(--deck-ink, #eceff4);
+		animation: load-spin 0.9s linear infinite;
+		transition: opacity 0.3s ease;
+	}
+
+	:global([data-loaded]) > .load-spinner {
+		opacity: 0;
+		animation-play-state: paused;
+		pointer-events: none;
+	}
+
+	@keyframes load-spin {
+		to {
+			transform: rotate(1turn);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.load-spinner {
+			animation-duration: 2.5s;
+		}
+	}
+</style>
+
+<script>
+	import { eachPage } from '../lib/page';
+
+	eachPage((signal) => {
+		for (const spinner of document.querySelectorAll<HTMLElement>('[data-load-spinner]')) {
+			const host = spinner.parentElement;
+			const img = host?.querySelector<HTMLImageElement>('img');
+			if (!host || !img) continue;
+			const done = () => host.setAttribute('data-loaded', '');
+			if (img.complete) done();
+			else {
+				img.addEventListener('load', done, { once: true, signal });
+				img.addEventListener('error', done, { once: true, signal });
+			}
+		}
+	});
+</script>
