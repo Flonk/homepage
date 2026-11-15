@@ -66,7 +66,9 @@ function placeChapter(id: string): Placed {
 	return { series, book, ...numbered(id, file, 'a chapter is index.md(x) or NN-<slug>.md(x)') };
 }
 
-export async function loadSite(): Promise<Site> {
+export type Protocol = 'https' | 'gopher' | 'gemini';
+
+export async function loadSite(protocol: Protocol = 'https'): Promise<Site> {
 	const [postEntries, chapterEntries, seriesEntries, bookEntries] = await Promise.all([
 		getCollection('posts'),
 		getCollection('chapters'),
@@ -75,8 +77,9 @@ export async function loadSite(): Promise<Site> {
 	]);
 
 	const posts: Page[] = postEntries.map((entry) => {
-		if (!SLUG.test(entry.id)) throw new Error(`posts/${entry.id}: not a slug`);
-		return { href: `/blog/${entry.id}/`, entry, data: entry.data, fullTitle: entry.data.title };
+		const m = entry.id.match(/^\d{4}-\d{2}-\d{2}-(.+)$/);
+		if (!m || !SLUG.test(m[1])) throw new Error(`posts/${entry.id}: a post is YYYY-MM-DD-<slug>.md(x)`);
+		return { href: `/blog/${m[1]}/`, entry, data: entry.data, fullTitle: entry.data.title };
 	});
 
 	const placed = chapterEntries.map((entry) => ({ entry, ...placeChapter(entry.id) }));
@@ -150,7 +153,6 @@ export async function loadSite(): Promise<Site> {
 		if (!series.some((s) => s.slug === c.series))
 			throw new Error(`series/${c.series}: chapters but no series.json`);
 
-	const pages = [...posts, ...series.flatMap((s) => s.chapters)];
 	const taken = new Map<string, string>();
 	const claim = (href: string, what: string) => {
 		const was = taken.get(href);
@@ -164,7 +166,15 @@ export async function loadSite(): Promise<Site> {
 		for (const c of s.chapters) if (c.href !== s.href) claim(c.href, `series/${c.entry.id}`);
 	}
 
-	return { posts, series, pages };
+	const on = (p: Page) => p.data.protocols.includes(protocol);
+	for (const s of series) {
+		s.chapters = s.chapters.filter(on);
+		for (const b of s.books) b.chapters = b.chapters.filter(on);
+		s.books = s.books.filter((b) => b.chapters.length);
+	}
+	const kept = series.filter((s) => s.chapters.length);
+	const shownPosts = posts.filter(on);
+	return { posts: shownPosts, series: kept, pages: [...shownPosts, ...kept.flatMap((s) => s.chapters)] };
 }
 
 export const newestFirst = (a: Page, b: Page) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf();

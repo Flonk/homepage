@@ -6,17 +6,17 @@ export const geminiPath = (page: Page) => `${page.href.replace(/\/$/, '')}.gmi`;
 
 export const seriesIndex = (series: Series) => `${series.href}index.gmi`;
 
-export const geminiPages = smallwebPages;
-export const geminiSeries = smallwebSeries;
+export const geminiPages = () => smallwebPages('gemini');
+export const geminiSeries = () => smallwebSeries('gemini');
 
 const link = (url: string, label: string) => `=> ${url} ${label}`;
 
 export async function renderPage(page: Page) {
-	return toGemtext(await article(page, (to) => ('page' in to ? geminiPath(to.page) : to.series.href)));
+	return toGemtext(await article(page, 'gemini', (to) => ('page' in to ? geminiPath(to.page) : to.series.href)));
 }
 
 export async function capsuleIndex() {
-	const entries = (await frontPage()).map((e) =>
+	const entries = (await frontPage('gemini')).map((e) =>
 		link('page' in e ? geminiPath(e.page) : e.series.href, `${ymd(e.at)} ${e.title}${'series' in e ? ' (series)' : ''}`),
 	);
 	const introLines = intro.flatMap((b) =>

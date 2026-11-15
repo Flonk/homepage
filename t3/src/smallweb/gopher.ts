@@ -12,15 +12,15 @@ export const menuPath = { md: '/', txt: '/plaintext/' } as const;
 
 export const seriesPath = (s: Series, format: Format) => (format === 'md' ? s.href : `/plaintext/${s.slug}/`);
 
-export const gopherPages = smallwebPages;
-export const gopherSeries = smallwebSeries;
+export const gopherPages = () => smallwebPages('gopher');
+export const gopherSeries = () => smallwebSeries('gopher');
 
 const HOST = process.env.GOPHER_HOST ?? 'localhost';
 const PORT = Number(process.env.GOPHER_PORT ?? 7070);
 const gopherUrl = (type: string, sel: string) => `gopher://${HOST}${PORT === 70 ? '' : `:${PORT}`}/${type}${sel}`;
 
 export async function renderPage(page: Page, format: Format) {
-	const a = await article(page, (to) =>
+	const a = await article(page, 'gopher', (to) =>
 		'page' in to ? gopherUrl('0', selector(to.page, format)) : gopherUrl('1', seriesPath(to.series, format)),
 	);
 	return format === 'md' ? toMarkdown(a) : toText(a);
@@ -33,7 +33,7 @@ const introLines = intro.flatMap((b) =>
 );
 
 export async function gophermap(format: Format) {
-	const entries = (await frontPage()).map((e) =>
+	const entries = (await frontPage('gopher')).map((e) =>
 		'page' in e
 			? item('0', `${ymd(e.at)}  ${e.title}`, selector(e.page, format))
 			: item('1', `${ymd(e.at)}  ${e.title}`, seriesPath(e.series, format)),

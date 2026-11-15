@@ -7,6 +7,13 @@ import { unified } from 'unified';
 
 export const WIDTH = 72;
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
+export const ymd = (d: Date | number) => {
+	const t = new Date(d);
+	return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+};
+
 type Jsx = {
 	name: string | null;
 	attributes: { type: string; name?: string; value?: unknown }[];
@@ -302,7 +309,7 @@ function render(a: Article, mode: Mode) {
 		})
 		.filter((s) => s.trim())
 		.join('\n\n');
-	const date = a.date.toISOString().slice(0, 10);
+	const date = ymd(a.date);
 	const head = gmi
 		? [`# ${a.title}`, '', date]
 		: md

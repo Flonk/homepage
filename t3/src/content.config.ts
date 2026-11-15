@@ -1,6 +1,15 @@
 import { glob } from 'astro/loaders';
 import { defineCollection, type SchemaContext, z } from 'astro:content';
 
+export const PROTOCOLS = ['https', 'gopher', 'gemini'] as const;
+
+const protocols = z
+	.preprocess(
+		(v) => (typeof v === 'string' ? v.split(',').map((s) => s.trim()).filter(Boolean) : v),
+		z.array(z.enum(PROTOCOLS)).min(1),
+	)
+	.default([...PROTOCOLS]);
+
 const page = ({ image }: SchemaContext) =>
 	z.object({
 		title: z.string(),
@@ -14,6 +23,7 @@ const page = ({ image }: SchemaContext) =>
 		chromeShift: z.number().optional(),
 		chromeGrain: z.number().int().min(0).max(3).optional(),
 		hidden: z.boolean().default(false),
+		protocols,
 		hn: z.string().url().optional(),
 		pubDate: z.coerce.date(),
 		updatedDate: z.coerce.date().optional(),

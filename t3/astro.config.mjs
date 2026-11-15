@@ -33,6 +33,8 @@ const netlifyRedirects = {
   },
 };
 
+let stopSmallweb = () => {};
+
 export default defineConfig({
   site: "https://t3.at",
   redirects: Object.fromEntries(
@@ -49,6 +51,28 @@ export default defineConfig({
   },
   integrations: [
     netlifyRedirects,
+    {
+      name: "smallweb-dev",
+      hooks: {
+        "astro:server:start": async ({ address, logger }) => {
+          const { devSource, serveGemini, serveGopher } = await import("./src/smallweb/serve.ts");
+          const host =
+            address.address === "::1" ? "[::1]" : ["::", "0.0.0.0"].includes(address.address) ? "127.0.0.1" : address.address;
+          const origin = `http://${host}:${address.port}`;
+          const log = logger.info.bind(logger);
+          const gopher = serveGopher(devSource(origin, "gopher"), { host: "localhost", port: 7070, log });
+          const gemini = await serveGemini(devSource(origin, "gemini"), { host: "localhost", port: 1965, log });
+          stopSmallweb = () => {
+            gopher.close();
+            gemini.close();
+          };
+        },
+        "astro:server:done": () => {
+          stopSmallweb();
+          stopSmallweb = () => {};
+        },
+      },
+    },
     mdx(),
     sitemap({
       filter: (page) =>

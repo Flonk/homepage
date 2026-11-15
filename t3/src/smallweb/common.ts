@@ -1,18 +1,22 @@
 import { loadSite, newestFirst, type Page, type Series } from '../site';
+
+export type Protocol = 'gopher' | 'gemini';
 import about from './about.txt?raw';
 import banner from './banner.txt?raw';
 import type { Article } from './text';
+
+export { ymd } from './text';
 
 export const SITE = import.meta.env.SITE;
 
 const shown = (p: Page) => !p.data.hidden && p.data.format !== 'deck' && !p.series?.data.hidden;
 
-export async function smallwebPages() {
-	return (await loadSite()).pages.filter(shown).sort(newestFirst);
+export async function smallwebPages(protocol: Protocol) {
+	return (await loadSite(protocol)).pages.filter(shown).sort(newestFirst);
 }
 
-export async function smallwebSeries() {
-	return (await loadSite()).series
+export async function smallwebSeries(protocol: Protocol) {
+	return (await loadSite(protocol)).series
 		.filter((s) => !s.data.hidden)
 		.map((series) => ({ series, chapters: series.chapters.filter(shown) }))
 		.filter((s) => s.chapters.length);
@@ -42,15 +46,14 @@ export const intro: IntroBlock[] = about
 		};
 	});
 
-export const ymd = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 export type Entry = { at: number; title: string } & ({ page: Page } | { series: Series });
 
-export async function frontPage(): Promise<Entry[]> {
-	const posts = (await loadSite()).posts.filter(shown);
+export async function frontPage(protocol: Protocol): Promise<Entry[]> {
+	const posts = (await loadSite(protocol)).posts.filter(shown);
 	return [
-		...posts.map((page) => ({ at: page.data.pubDate.valueOf(), title: page.fullTitle, page })),
-		...(await smallwebSeries()).map(({ series, chapters }) => ({
+		...posts.map((page) => ({ at: page.data.pubDate.valueOf(), title: badge(page, page.fullTitle), page })),
+		...(await smallwebSeries(protocol)).map(({ series, chapters }) => ({
 			at: Math.max(...chapters.map((p) => p.data.pubDate.valueOf())),
 			title: series.data.title,
 			series,
@@ -58,28 +61,37 @@ export async function frontPage(): Promise<Entry[]> {
 	].sort((a, b) => b.at - a.at);
 }
 
+const badge = (p: Page, title: string) => (p.data.protocols.includes('https') ? title : `🦫 ${title}`);
+
 export const chapterLabel = (p: Page) =>
-	p.part ? `#${p.part}${p.data.title ? `  ${p.data.title}` : ''}` : p.data.title || 'Introduction';
+	p.part
+		? `#${p.part}${p.data.title ? `  ${badge(p, p.data.title)}` : ''}`
+		: badge(p, p.data.title || 'Introduction');
 
 export type Targets = Map<string, { page: Page } | { series: Series }>;
 
-let targets: Promise<Targets> | undefined;
+const targets = new Map<Protocol, Promise<Targets>>();
 
-export function linkTargets() {
-	targets ??= (async () => {
-		const map: Targets = new Map();
-		for (const page of await smallwebPages()) map.set(page.href, { page });
-		for (const { series } of await smallwebSeries()) map.set(series.href, { series });
-		return map;
-	})();
-	return targets;
+export function linkTargets(protocol: Protocol) {
+	if (!targets.has(protocol))
+		targets.set(
+			protocol,
+			(async () => {
+				const map: Targets = new Map();
+				for (const page of await smallwebPages(protocol)) map.set(page.href, { page });
+				for (const { series } of await smallwebSeries(protocol)) map.set(series.href, { series });
+				return map;
+			})(),
+		);
+	return targets.get(protocol)!;
 }
 
 export async function article(
 	page: Page,
+	protocol: Protocol,
 	link: (to: { page: Page } | { series: Series }) => string,
 ): Promise<Article> {
-	const map = await linkTargets();
+	const map = await linkTargets(protocol);
 	const origin = new URL(SITE).origin;
 	return {
 		title: page.fullTitle,
