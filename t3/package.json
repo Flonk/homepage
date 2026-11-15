@@ -14,7 +14,9 @@
 		"milk:graph": "tsx scripts/milk-graph.ts",
 		"milk:canon": "tsx scripts/milk-canon.ts",
 		"milk:units": "tsx scripts/milk-units.ts",
-		"milk:attach": "tsx scripts/milk-attach.ts"
+		"milk:attach": "tsx scripts/milk-attach.ts",
+		"gopher": "tsx scripts/gopher.ts",
+		"gemini": "tsx scripts/gemini.ts"
 	},
 	"dependencies": {
 		"@astrojs/markdown-remark": "^7.2.4",
@@ -35,8 +37,12 @@
 		"d3-zoom": "^3.0.0",
 		"katex": "0.16.22",
 		"rehype-katex": "^7.0.1",
+		"remark-gfm": "^4.0.1",
 		"remark-math": "^6.0.0",
-		"sharp": "^0.35.3"
+		"remark-mdx": "^3.1.1",
+		"remark-parse": "^11.0.0",
+		"sharp": "^0.35.3",
+		"unified": "^11.0.5"
 	},
 	"devDependencies": {
 		"@astrojs/check": "^0.9.12",
@@ -44,6 +50,7 @@
 		"@types/d3-transition": "^3.0.9",
 		"@types/d3-zoom": "^3.0.9",
 		"flag-icons": "^7.6.0",
+		"selfsigned": "^5.5.0",
 		"tsx": "^4.23.15",
 		"typescript": "^6.0.3",
 		"vitest": "^5.0.5"
