@@ -985,6 +985,9 @@ const railCards = entries.flatMap((entry) =>
 			if (was !== li) was.removeAttribute('aria-current');
 		});
 		li?.setAttribute('aria-current', 'page');
+		root.querySelectorAll('li[aria-current="step"]').forEach((was) => {
+			if (!li?.contains(was)) was.removeAttribute('aria-current');
+		});
 		root.querySelectorAll('li[data-folded]').forEach((was) => {
 			if (was !== li) was.removeAttribute('data-folded');
 		});
@@ -1053,7 +1056,7 @@ const railCards = entries.flatMap((entry) =>
 		const card = e.target.closest('li[data-series] > details > summary');
 		if (!card || !beside.matches) return;
 		const folder = card.parentElement!;
-		if (folder.querySelector('li[aria-current]')) return;
+		if (folder.querySelector('li[aria-current="page"]')) return;
 		const first = folder.querySelector<HTMLAnchorElement>('li[data-pubdate]:not([hidden]) > a');
 		if (!first) return;
 		e.preventDefault();

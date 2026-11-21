@@ -1,0 +1,172 @@
+---
+import "@fontsource/lobster/latin-400.css";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Happy 30th Berni!</title>
+    <style is:global>
+      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: manipulation;
+                   -webkit-user-select: none; user-select: none; }
+      #face { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%;
+              animation: breathe 3.2s ease-in-out infinite; }
+      @keyframes breathe {
+        0%, 100% { transform: scale(1.04) rotate(-1.5deg); }
+        50% { transform: scale(1.16) rotate(1.5deg); }
+      }
+      canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+      .head { position: fixed; left: 0; top: 0; width: 22vmin; height: 22vmin; border-radius: 50%;
+              border: 4px solid #fff; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); will-change: transform; }
+      .marquee { position: fixed; left: 0; right: 0; overflow: hidden; white-space: nowrap; background: #ff0;
+                 color: #e0007a; font: 900 clamp(1rem, 4.5vw, 1.6rem)/1.6 system-ui, sans-serif; letter-spacing: .05em; }
+      .marquee.top { top: 0; transform: rotate(-2deg) translateY(10px); }
+      .marquee.bottom { bottom: 0; transform: rotate(2deg) translateY(-10px); background: #0ff; color: #222; }
+      .marquee span { display: inline-block; animation: slide 9s linear infinite; }
+      .marquee.bottom span { animation-direction: reverse; }
+      @keyframes slide { to { transform: translateX(-50%); } }
+      h1 { position: fixed; left: 0; right: 0; top: 50%; margin: 0; padding: 0 16px; text-align: center;
+           font-family: Lobster, cursive; font-weight: 400; font-size: clamp(3.2rem, 17vw, 9rem); line-height: .95;
+           color: #fff; -webkit-text-stroke: 2px #000; paint-order: stroke fill;
+           text-shadow: 0 4px 0 #e0007a, 0 8px 0 #ff9800, 0 12px 0 #ffeb3b, 0 16px 0 #00c853, 0 20px 30px rgba(0, 0, 0, .6);
+           animation: wobble 1.1s ease-in-out infinite; pointer-events: none; }
+      h1 small { display: block; font-size: .42em; margin-top: .25em; }
+      @keyframes wobble {
+        0%, 100% { transform: translateY(-50%) rotate(-4deg) scale(1); }
+        50% { transform: translateY(-50%) rotate(4deg) scale(1.08); }
+      }
+      #hint { position: fixed; left: 0; right: 0; bottom: 18%; text-align: center; color: #fff;
+              font: 700 1rem system-ui, sans-serif; text-shadow: 0 1px 4px #000; animation: blink 1s steps(2) infinite; }
+      #hint.gone { display: none; }
+      @keyframes blink { 50% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        #face, h1, .marquee span, #hint { animation: none; }
+        h1 { transform: translateY(-50%); }
+      }
+    </style>
+  </head>
+  <body>
+    <img id="face" src="/qr/berni-30.jpg" alt="Berni's forehead, very close" />
+    <canvas id="c"></canvas>
+    <div class="marquee top"><span>★ BERNI IS 30 ★ DIRTY THIRTY ★ OLD MAN BERNI ★ ALLES GUTE ★ BERNI IS 30 ★ DIRTY THIRTY ★ OLD MAN BERNI ★ ALLES GUTE&nbsp;</span></div>
+    <h1>Happy 30th<br />Berni!<small>you absolute legend</small></h1>
+    <div id="hint">tap for more berni</div>
+    <div class="marquee bottom"><span>🎂 30 YEARS OF FOREHEAD 🎂 HAPPY BIRTHDAY 🎂 BERNI IS 30 🎂 30 YEARS OF FOREHEAD 🎂 HAPPY BIRTHDAY 🎂 BERNI IS 30&nbsp;</span></div>
+    <script is:inline>
+      const c = document.getElementById("c");
+      const g = c.getContext("2d");
+      const colors = ["#e0007a", "#ff9800", "#ffeb3b", "#00c853", "#2196f3", "#9c27b0", "#fff"];
+      const bits = [];
+      const heads = [];
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let w = 0, h = 0;
+
+      const size = () => {
+        const r = devicePixelRatio || 1;
+        w = innerWidth;
+        h = innerHeight;
+        c.width = w * r;
+        c.height = h * r;
+        g.setTransform(r, 0, 0, r, 0, 0);
+      };
+      size();
+      addEventListener("resize", size);
+
+      const burst = (x, y, n) => {
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = 3 + Math.random() * 9;
+          bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 6, r: Math.random() * 6,
+                      spin: Math.random() - .5, s: 5 + Math.random() * 7, col: colors[i % colors.length], life: 160 });
+        }
+      };
+
+      const addHead = (x, y) => {
+        const el = document.createElement("img");
+        el.src = "/qr/berni-30-head.jpg";
+        el.alt = "";
+        el.className = "head";
+        document.body.insertBefore(el, document.querySelector("h1"));
+        const d = Math.min(w, h) * .22;
+        const a = Math.random() * Math.PI * 2;
+        heads.push({ el, d, x: Math.min(Math.max(x - d / 2, 0), w - d), y: Math.min(Math.max(y - d / 2, 0), h - d),
+                     vx: Math.cos(a) * 3.2, vy: Math.sin(a) * 3.2, r: 0, vr: (Math.random() - .5) * 8 });
+      };
+
+      const tick = () => {
+        g.clearRect(0, 0, w, h);
+        for (let i = bits.length - 1; i >= 0; i--) {
+          const b = bits[i];
+          b.vy += .25;
+          b.vx *= .99;
+          b.x += b.vx;
+          b.y += b.vy;
+          b.r += b.spin * .3;
+          if (--b.life <= 0 || b.y > h + 20) { bits.splice(i, 1); continue; }
+          g.save();
+          g.translate(b.x, b.y);
+          g.rotate(b.r);
+          g.fillStyle = b.col;
+          g.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2);
+          g.restore();
+        }
+        for (const p of heads) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.r += p.vr;
+          if (p.x < 0 || p.x > w - p.d) { p.vx *= -1; p.x = Math.min(Math.max(p.x, 0), w - p.d); burst(p.x + p.d / 2, p.y + p.d / 2, 12); }
+          if (p.y < 0 || p.y > h - p.d) { p.vy *= -1; p.y = Math.min(Math.max(p.y, 0), h - p.d); burst(p.x + p.d / 2, p.y + p.d / 2, 12); }
+          p.el.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.r}deg)`;
+        }
+        requestAnimationFrame(tick);
+      };
+
+      if (!still) {
+        tick();
+        setTimeout(() => { addHead(w * .25, h * .3); burst(w / 2, h / 2, 140); }, 400);
+        setInterval(() => burst(Math.random() * w, Math.random() * h * .5, 50), 1800);
+      }
+
+      const tune = [
+        [67, .75], [67, .25], [69, 1], [67, 1], [72, 1], [71, 2],
+        [67, .75], [67, .25], [69, 1], [67, 1], [74, 1], [72, 2],
+        [67, .75], [67, .25], [79, 1], [76, 1], [72, 1], [71, 1], [69, 2],
+        [77, .75], [77, .25], [76, 1], [72, 1], [74, 1], [72, 2],
+      ];
+      let ac = null, singing = false;
+      const sing = () => {
+        if (singing) return;
+        singing = true;
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        ac.resume();
+        let t = ac.currentTime + .05;
+        const beat = .32;
+        for (const [n, len] of tune) {
+          const o = ac.createOscillator();
+          const v = ac.createGain();
+          o.type = "square";
+          o.frequency.value = 440 * 2 ** ((n - 69 + (Math.random() - .5) * .6) / 12);
+          o.frequency.setValueAtTime(o.frequency.value, t);
+          o.frequency.linearRampToValueAtTime(o.frequency.value * .97, t + len * beat);
+          v.gain.setValueAtTime(.0001, t);
+          v.gain.exponentialRampToValueAtTime(.12, t + .02);
+          v.gain.exponentialRampToValueAtTime(.0001, t + len * beat * .95);
+          o.connect(v).connect(ac.destination);
+          o.start(t);
+          o.stop(t + len * beat);
+          t += len * beat;
+        }
+        setTimeout(() => { singing = false; }, (t - ac.currentTime) * 1000);
+      };
+
+      addEventListener("pointerdown", (e) => {
+        document.getElementById("hint").classList.add("gone");
+        burst(e.clientX, e.clientY, 80);
+        if (!still && heads.length < 30) addHead(e.clientX, e.clientY);
+        if (navigator.vibrate) navigator.vibrate(40);
+        sing();
+      });
+    </script>
+  </body>
+</html>
