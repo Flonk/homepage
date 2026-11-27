@@ -5,7 +5,6 @@
 	"to": [
 		"creamCheese"
 	],
-	"step": "homogenise, culture, drain hot",
 	"text": "Cream is homogenised and soured with a mesophilic starter (O- or DL-type) at room temperature overnight until it gels at pH 4.5–4.8. The gel is warmed and the whey is spun or drained off; the cold curd is salted and packed, or hot-packed for a longer shelf life.",
 	"sources": {
 		"links": [
@@ -32,11 +31,11 @@
 			},
 			{
 				"type": "homogenise",
+				"of": "cream",
 				"temperature": {
 					"min": 50,
 					"max": 55
-				},
-				"of": "cream"
+				}
 			},
 			{
 				"type": "ferment",
@@ -93,11 +92,11 @@
 					"min": 43200,
 					"max": 57600
 				},
+				"note": "A little rennet may also be added to the cream.",
 				"pH": {
 					"min": 4.5,
 					"max": 4.8
-				},
-				"note": "A little rennet may also be added to the cream."
+				}
 			},
 			{
 				"type": "heat",

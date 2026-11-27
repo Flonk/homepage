@@ -5,7 +5,6 @@
 	"to": [
 		"frozenYoghurt"
 	],
-	"step": "sweeten, freeze with air",
 	"processing": {
 		"steps": [
 			{
@@ -19,8 +18,8 @@
 					"min": 120,
 					"max": 140
 				},
-				"minor": true,
-				"of": "mix"
+				"of": "mix",
+				"minor": true
 			},
 			{
 				"type": "heat",

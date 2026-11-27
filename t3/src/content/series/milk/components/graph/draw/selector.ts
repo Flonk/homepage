@@ -27,7 +27,7 @@ export const makeSelector = (G: Drawing): Selector => {
 		'milk:go',
 		(e) => {
 			const id = (e as CustomEvent<string>).detail;
-			const n = layout.nodes.find((n) => (n.example ? n.label === id : n.id === id));
+			const n = layout.nodes.find((n) => n.id === id) ?? layout.nodes.find((n) => n.example && n.label === id);
 			if (n) search.goTo(n);
 			else console.warn(`MilkGraph: no product or drawn example ${id}`);
 		},

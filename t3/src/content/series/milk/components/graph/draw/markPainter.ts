@@ -68,9 +68,8 @@ export const makeMarkPainter = (G: Drawing): MarkPainter => {
 	};
 
 	const bottomRow = (n: Node) => {
-		const remarks = n.unsure ? 1 : 0;
-		const row = corner(n, remarks + (n.protected ? 1 : 0), true, true);
-		return { remarks: row.slice(0, remarks), seal: row[remarks] };
+		const row = corner(n, n.protected ? 1 : 0, true, true);
+		return { remarks: [] as Spot[], seal: row[0] };
 	};
 	const linesOf = (g: Pen, name: string, room: number) => {
 		const words = name.split(' ');

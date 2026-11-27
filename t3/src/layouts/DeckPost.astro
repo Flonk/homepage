@@ -367,8 +367,10 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 					box-sizing: border-box;
 					z-index: 2;
 				}
+				.deck.is-sidebar :global(.card-text) {
+					margin-bottom: var(--deck-nav-h, 3.5rem);
+				}
 				.deck.is-sidebar :global(.card-text-inner) {
-					padding-bottom: 5rem;
 					margin-block: auto;
 				}
 				.deck-tools {
@@ -391,7 +393,7 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 					--found-on: var(--ground-400);
 				}
 				.deck.is-sidebar:has(.deck-tools > *) :global(.card-text) {
-					padding-top: 4.25rem;
+					padding-top: calc(var(--deck-tools-h, 3.5rem) + 0.75rem);
 				}
 				.deck.is-sidebar {
 					grid-template-areas: 'text viz';
@@ -582,6 +584,15 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 					};
 					settle();
 					wide.addEventListener('change', settle, { signal });
+					const measure = new ResizeObserver(() => deck.style.setProperty('--deck-tools-h', `${tools.offsetHeight}px`));
+					measure.observe(tools);
+					signal.addEventListener('abort', () => measure.disconnect());
+					const nav = document.querySelector<HTMLElement>('.deck-nav');
+					if (nav) {
+						const measureNav = new ResizeObserver(() => deck.style.setProperty('--deck-nav-h', `${nav.offsetHeight}px`));
+						measureNav.observe(nav);
+						signal.addEventListener('abort', () => measureNav.disconnect());
+					}
 				}
 
 				try {

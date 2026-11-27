@@ -6,7 +6,6 @@
 		"butter",
 		"churn"
 	],
-	"step": "churn",
 	"processing": {
 		"steps": [
 			{
@@ -33,6 +32,7 @@
 			},
 			{
 				"type": "churn",
+				"of": "cream",
 				"temperature": {
 					"min": 10,
 					"max": 10,
@@ -42,8 +42,7 @@
 					"min": 2400,
 					"max": 2400,
 					"about": true
-				},
-				"of": "cream"
+				}
 			}
 		],
 		"sources": {

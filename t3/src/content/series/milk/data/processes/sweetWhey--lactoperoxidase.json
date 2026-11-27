@@ -5,10 +5,6 @@
 	"to": [
 		"lactoperoxidase"
 	],
-	"step": "ion exchange",
-	"groups": [
-		"whey proteins"
-	],
 	"sources": {
 		"links": [
 			{
@@ -22,8 +18,8 @@
 		"steps": [
 			{
 				"type": "microfilter",
-				"minor": true,
-				"of": "whey"
+				"of": "whey",
+				"minor": true
 			},
 			{
 				"type": "custom",
@@ -41,13 +37,13 @@
 			},
 			{
 				"type": "diafilter",
-				"minor": true,
-				"of": "whey"
+				"of": "whey",
+				"minor": true
 			},
 			{
 				"type": "microfilter",
-				"minor": true,
-				"of": "whey"
+				"of": "whey",
+				"minor": true
 			},
 			{
 				"type": "dry",
@@ -64,5 +60,8 @@
 			],
 			"text": "The ion-exchange route for lactoperoxidase and lactoferrin and its figures, from the handbook."
 		}
-	}
+	},
+	"groups": [
+		"whey proteins"
+	]
 }

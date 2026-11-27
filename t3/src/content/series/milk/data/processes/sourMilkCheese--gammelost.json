@@ -6,7 +6,6 @@
 		"gammelost"
 	],
 	"variant": true,
-	"step": "cook the curd, press, ripen with mould",
 	"text": "The soured curd is heated, pressed, and left to be overgrown by a Mucor mould that does the ripening.",
 	"sources": {
 		"links": [
@@ -35,10 +34,6 @@
 				"type": "ferment",
 				"does": "ripen",
 				"adds": {
-					"by": [
-						"vessel"
-					],
-					"vessel": "rubbed on by hand, or from the wooden form used only for gamalost",
 					"microbes": [
 						{
 							"name": "Mucor mucedo",
@@ -48,7 +43,11 @@
 								"aroma"
 							]
 						}
-					]
+					],
+					"by": [
+						"vessel"
+					],
+					"vessel": "rubbed on by hand, or from the wooden form used only for gamalost"
 				},
 				"seconds": {
 					"min": 2419200,

@@ -5,10 +5,6 @@
 	"to": [
 		"lacticCheese"
 	],
-	"step": "set slowly with acid, ladle unpressed",
-	"groups": [
-		"cheeses"
-	],
 	"text": "The milk is soured for a day or more at cool room temperature with only a few drops of rennet, so the gel is fragile and is ladled into moulds, where it drains under its own weight. Moulds and yeasts then grow on the salted, ash-coated surface.",
 	"sources": {
 		"links": [
@@ -51,11 +47,11 @@
 					"min": 64800,
 					"max": 172800
 				},
+				"note": "The milk is given only a little rennet, so the gel stays fragile.",
 				"pH": {
 					"min": 4.6,
 					"max": 4.8
-				},
-				"note": "The milk is given only a little rennet, so the gel stays fragile."
+				}
 			},
 			{
 				"type": "custom",
@@ -118,5 +114,8 @@
 			],
 			"text": "The table, the facts and the words on how it is made, from these."
 		}
-	}
+	},
+	"groups": [
+		"cheeses"
+	]
 }

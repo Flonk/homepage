@@ -5,11 +5,6 @@
 	"to": [
 		"yoghurt"
 	],
-	"step": "with both yoghurt bacteria",
-	"groups": [
-		"fermented milks",
-		"yoghurts"
-	],
 	"text": "The two bacteria help each other, so together they acidify faster and make far more acetaldehyde, yoghurt's key flavour, than either does alone. Heating the milk first denatures 70–80 % of the whey protein, which binds to the casein, so the acid sets the milk into a firm gel that holds its whey.",
 	"sources": {
 		"links": [
@@ -80,14 +75,14 @@
 					"min": 10800,
 					"max": 18000
 				},
+				"note": "The milk is left to set in the pot, or stirred as it sours, which takes longer.",
 				"pH": {
 					"min": 4.2,
 					"max": 4.5
 				},
 				"acidity": {
 					"min": 0.6
-				},
-				"note": "The milk is left to set in the pot, or stirred as it sours, which takes longer."
+				}
 			},
 			{
 				"type": "heat",
@@ -122,5 +117,9 @@
 			],
 			"text": "The table, the facts and the words on how it is made, from these."
 		}
-	}
+	},
+	"groups": [
+		"fermented milks",
+		"yoghurts"
+	]
 }

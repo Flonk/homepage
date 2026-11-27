@@ -6,7 +6,6 @@
 		"rasgulla"
 	],
 	"variant": true,
-	"step": "poach in syrup",
 	"text": "The chhena balls are boiled in light sugar syrup, where they swell.",
 	"sources": {
 		"unsourced": true,
@@ -16,13 +15,13 @@
 		"steps": [
 			{
 				"type": "heat",
-				"note": "The chhena balls are poached in light sugar syrup, where they swell.",
 				"does": "heat",
 				"temperature": {
 					"min": 100,
 					"max": 100,
 					"about": true
-				}
+				},
+				"note": "The chhena balls are poached in light sugar syrup, where they swell."
 			}
 		],
 		"sources": {

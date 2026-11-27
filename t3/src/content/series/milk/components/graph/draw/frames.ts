@@ -2,8 +2,9 @@ import { spacing, type Arrow, type Node } from '../client/base';
 import type { Box } from '../layout';
 import type { Pen } from '../render/canvas';
 import { pixelRatio } from '../../../../../../lib/canvas';
-import type { Drawing, FramePainter } from './types';
+import type { Drawing, FramePainter, Sprite } from './types';
 import { makeTiles } from './tiles';
+import { makeGrid } from './grid';
 
 const OVERVIEW_PX = 4096;
 const OVERVIEW_AT_ONCE = 16;
@@ -62,6 +63,11 @@ export const makeFramePainter = (G: Drawing): FramePainter => {
 		clearTimeout(overviewTimer);
 	});
 
+	const framed = viewport.framedBox;
+	const allSprites = sprites.allSprites();
+	const drawOrder = new Map(allSprites.map((p, i) => [p, i]));
+	const spriteGrid = makeGrid(allSprites, (p) => p.box, { x0: framed.x, y0: framed.y, x1: framed.x + framed.width, y1: framed.y + framed.height });
+
 	const tiles = makeTiles(G, { setArrowStroke, fillArrow }, () => (overview ? { image: overview, scale: overviewScale } : null));
 
 	const drawSelectedOnTop = (s: number) => {
@@ -89,7 +95,15 @@ export const makeFramePainter = (G: Drawing): FramePainter => {
 		G.cheeseList.paint(ctx, s, view);
 
 		setArrowStroke(ctx, s);
-		for (const a of highlight.litArrows) if (inSight(layout.arrowBox.get(a)!)) fillArrow(ctx, a, colours.litLine);
+		const covered = new Set<Sprite>();
+		for (const a of highlight.litArrows) {
+			const b = layout.arrowBox.get(a)!;
+			if (!inSight(b)) continue;
+			fillArrow(ctx, a, colours.litLine);
+			for (const p of spriteGrid.over(b)) if (inSight(p.box)) covered.add(p);
+		}
+		for (const p of covered) for (const q of spriteGrid.over(p.box)) if (inSight(q.box)) covered.add(q);
+		for (const p of [...covered].sort((a, z) => drawOrder.get(a)! - drawOrder.get(z)!)) p.draw(ctx, s);
 		const relabel = new Set<Node>();
 		for (const a of highlight.litArrows)
 			for (let n: Node | undefined = a.target; n && n !== a.source; n = layout.parent.get(n)) relabel.add(n);
@@ -100,6 +114,7 @@ export const makeFramePainter = (G: Drawing): FramePainter => {
 			if (layout.hasCardChain(n) && inSight(layout.cardChainOf(n).area)) pillPainter.drawCardChain(ctx, n, asUnder);
 		}
 		drawSelectedOnTop(s);
+		if (inSight(layout.pillShadowBox(layout.root))) pillPainter.drawMilk(ctx, layout.root, s);
 		for (const b of G.pointer.raised.keys()) G.markPainter.drawBubble(ctx, b, s);
 	};
 	let paintQueued = false;

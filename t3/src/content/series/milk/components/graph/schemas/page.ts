@@ -65,7 +65,7 @@ export const PageNode = z.strictObject({
 	fame: z.number().int().positive().optional(),
 	unsure: z.string().optional(),
 });
-export const SplitPage = z.strictObject({ from: ProductId, step: z.string(), how: HowPage.optional(), ids: z.array(ProductId).min(2) });
+export const SplitPage = z.strictObject({ from: ProductId, step: z.string().optional(), how: HowPage.optional(), ids: z.array(ProductId).min(2) });
 export const Payload = z.strictObject({
 	light: z.number().gt(0).lt(1),
 	groups: z.array(z.strictObject({ name: z.string() })),

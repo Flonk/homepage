@@ -6,7 +6,6 @@
 		"kashk"
 	],
 	"variant": true,
-	"step": "churn, boil, dry",
 	"text": "In Iran, yoghurt is churned with water to remove the butter. The defatted drink is boiled, drained in linen bags, salted, shaped and sun-dried into hard, protein-rich kashk, which is later ground and rehydrated as liquid kashk.",
 	"sources": {
 		"links": [
@@ -21,23 +20,23 @@
 		"steps": [
 			{
 				"type": "churn",
+				"of": "yoghurt",
 				"seconds": {
 					"min": 2700,
 					"max": 3600
-				},
-				"of": "yoghurt"
+				}
 			},
 			{
 				"type": "heat",
 				"does": "heat",
-				"seconds": {
-					"min": 1500,
-					"max": 1800
-				},
 				"temperature": {
 					"min": 100,
 					"max": 100,
 					"about": true
+				},
+				"seconds": {
+					"min": 1500,
+					"max": 1800
 				},
 				"note": "The defatted drink is boiled."
 			}

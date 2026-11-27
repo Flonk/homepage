@@ -5,7 +5,6 @@
 	"to": [
 		"wheyButter"
 	],
-	"step": "churn",
 	"text": "Churned like any cream, but the whey cream is thinner and saltier, so the butter has its own flavour.",
 	"sources": {
 		"links": [
@@ -49,11 +48,11 @@
 			},
 			{
 				"type": "churn",
+				"of": "cream",
 				"temperature": {
 					"min": 10,
 					"max": 13
-				},
-				"of": "cream"
+				}
 			}
 		],
 		"sources": {

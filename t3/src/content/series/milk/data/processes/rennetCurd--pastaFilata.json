@@ -5,7 +5,6 @@
 	"to": [
 		"pastaFilata"
 	],
-	"step": "stretch",
 	"text": "Once acid has built up, the curd becomes plastic in hot water. It can then be kneaded and stretched into a fibrous, elastic paste.",
 	"sources": {
 		"links": [
@@ -25,11 +24,11 @@
 			{
 				"type": "ferment",
 				"does": "incubate",
+				"note": "The curd, in grains the size of hazelnuts, is left until the whey has 0.7–0.8 % lactic acid.",
 				"acidity": {
 					"min": 0.7,
 					"max": 0.8
-				},
-				"note": "The curd, in grains the size of hazelnuts, is left until the whey has 0.7–0.8 % lactic acid."
+				}
 			},
 			{
 				"type": "heat",

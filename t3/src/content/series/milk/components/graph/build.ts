@@ -92,7 +92,7 @@ for (const [id, { at, link, below }] of products) {
 	const ruled = at !== undefined;
 	if (ruled && !nodes[from!]?.scale) throw new Error(`MilkGraph: ${id} has a value on a ruler, but ${from} has none`);
 	const split = (drawnWay.get(id)?.to.length ?? 0) > 1;
-	if (from !== undefined && !ruled && !step && !split) throw new Error(`MilkGraph: ${id} has no step`);
+	if (step && !split) throw new Error(`MilkGraph: ${id} has the step "${step}", but only splits are labelled`);
 	const gap = (n: Node) => Math.abs(n.at! - at!);
 	if (ruled && products.some(([o, n]) => o !== id && fromOf(o) === from && gap(n) > 0 && gap(n) < 1)) throw new Error(`MilkGraph: ${id} is too near another on its ruler`);
 	if (link !== undefined && (!isProduct(link) || nodes[link].link)) throw new Error(`MilkGraph: ${id} links to ${link}, which is not a product`);
@@ -113,8 +113,8 @@ mustAll(products.map(([id]) => id), (id) => id === 'raw' || groupOf.has(id), 'in
 const splits: S.SplitPage[] = Object.entries(processes).flatMap(([id, p]) => {
 	if (p.to.length < 2 || !p.to.some(isProduct)) return [];
 	mustAll(p.to, (to) => isProduct(to) && drawnWay.get(to) === p, `${id} splits into what is not drawn made by it:`);
-	if (p.from.length > 1 || !p.step) throw new Error(`MilkGraph: ${id} splits, so needs one input and a step`);
-	mustAll(p.to, (to) => !p.legs?.[to]?.step?.startsWith(p.step!), `repeats the step "${p.step}" it is split off by:`);
+	if (p.from.length > 1 || !(p.step || major(p.processing))) throw new Error(`MilkGraph: ${id} splits, so needs one input and a step or processing steps`);
+	if (p.step) mustAll(p.to, (to) => !p.legs?.[to]?.step?.startsWith(p.step!), `repeats the step "${p.step}" it is split off by:`);
 	return [{ from: p.from[0], step: p.step, how: told({ text: p.text, sources: p.sources, processing: p.processing }), ids: p.to }];
 });
 

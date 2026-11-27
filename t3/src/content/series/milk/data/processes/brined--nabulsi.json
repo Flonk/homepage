@@ -6,7 +6,6 @@
 		"nabulsi"
 	],
 	"variant": true,
-	"step": "boil in brine",
 	"text": "Unlike most brined cheeses, the pressed curd of Nabulsi is boiled in brine.",
 	"sources": {
 		"links": [
@@ -34,12 +33,12 @@
 			{
 				"type": "heat",
 				"does": "cook",
-				"note": "The curd is cooked in brine with mastic and mahleb.",
 				"temperature": {
 					"min": 100,
 					"max": 100,
 					"about": true
-				}
+				},
+				"note": "The curd is cooked in brine with mastic and mahleb."
 			},
 			{
 				"type": "brine",

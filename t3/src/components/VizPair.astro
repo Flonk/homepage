@@ -1,0 +1,34 @@
+---
+---
+
+<div class="viz-pair">
+	<div class="viz-pair-inner">
+		<slot />
+	</div>
+</div>
+
+<style>
+	.viz-pair {
+		container-type: size;
+		width: 100%;
+		height: 100%;
+	}
+
+	.viz-pair-inner {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		grid-template-rows: minmax(0, 1fr);
+		gap: 1rem;
+		width: 100%;
+		height: 100%;
+		padding: 1rem;
+		box-sizing: border-box;
+	}
+
+	@container (aspect-ratio < 4 / 3) {
+		.viz-pair-inner {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+		}
+	}
+</style>

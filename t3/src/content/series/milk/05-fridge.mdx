@@ -11,10 +11,10 @@ ground: "light"
 
 import DeckCard from "../../../components/DeckCard.astro";
 import DeckViz from "../../../components/DeckViz.astro";
+import VizPhase from "../../../components/VizPhase.astro";
 import MilkGraph from "./components/MilkGraph.astro";
 import MilkLink from "./components/MilkLink.astro";
 import Sources from "./components/Sources.astro";
-import VizPhase from "../../../components/VizPhase.astro";
 
 <DeckViz>
   <VizPhase name="products">
@@ -27,9 +27,9 @@ import VizPhase from "../../../components/VizPhase.astro";
 
   To prevent a layer of cream forming on top of milk, the milk in your fridge will have been <MilkLink to="homogenised">homogenised</MilkLink>.
 
-  If you recall, milk fat lives as globules suspended in the water phase of milk; the size of them varies between 0.1 and 15 µm, and the larger ones like to rise to the top.
+  If you recall, milk fat lives as globules suspended in water; the size of them varies between 0.1 and 15 µm, and the larger ones like to rise to the top faster.
 
-  Homogenization forces the milk through a narrow gap at 100–250 bar, tearing the fat globules apart into smaller ones, which will remain suspended in the milk.
+  Homogenization forces the milk through a narrow nozzle at 100–250 bar, tearing the fat globules apart into smaller ones, which will remain suspended in the milk for longer.
 
   <Sources links={[
     { label: "Tetra Pak Dairy Processing Handbook: Homogenizers", href: "https://dairyprocessinghandbook.tetrapak.com/chapter/homogenizers" },
@@ -49,6 +49,20 @@ import VizPhase from "../../../components/VizPhase.astro";
     { label: "EU Regulation 853/2004", href: "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02004R0853-20230215" },
     { label: "US 21 CFR 1240.61", href: "https://www.law.cornell.edu/cfr/text/21/1240.61" },
     { label: "Tetra Pak Dairy Processing Handbook", href: "https://dairyprocessinghandbook.tetrapak.com/chapter/pasteurized-and-esl-dairy-products" },
+  ]} />
+</DeckCard>
+
+<DeckCard vizProps={{ focus: "uht" }}>
+  ## Sterilization
+
+  Pasteurization kills most bacteria but not all, and not their spores. To get shelf-life into months, you have to heat it to higher temperatures.
+
+  <MilkLink to="uht">UHT milk</MilkLink> is heated to around 140 °C for a few seconds, then filled into sterile cartons. The older way, <MilkLink to="sterilised">sterilising it in the bottle</MilkLink>, cooks it for many minutes at 110–125 °C instead.
+
+  Either way, it tastes really not that good. I'm sure there are great uses for UHT milk but if you don't go through a liter of milk in a few weeks just by Oatly man.
+
+  <Sources links={[
+    { label: "Tetra Pak Dairy Processing Handbook: Long life dairy products", href: "https://dairyprocessinghandbook.tetrapak.com/chapter/long-life-dairy-products" },
   ]} />
 </DeckCard>
 

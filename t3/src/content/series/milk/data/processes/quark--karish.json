@@ -6,7 +6,6 @@
 		"karish"
 	],
 	"variant": true,
-	"step": "drain on a mat, hang",
 	"text": "Where Areesh is warmed so the curd separates, Karish is simply drained: the soured skimmed milk sits on a reed mat and loses its whey by gravity and squeezing.",
 	"sources": {
 		"links": [
@@ -25,12 +24,12 @@
 		"steps": [
 			{
 				"type": "drain",
-				"note": "The soured skimmed milk sits on a reed mat, and is squeezed from time to time.",
 				"by": "hang",
 				"seconds": {
 					"min": 172800,
 					"max": 259200
-				}
+				},
+				"note": "The soured skimmed milk sits on a reed mat, and is squeezed from time to time."
 			},
 			{
 				"type": "add",

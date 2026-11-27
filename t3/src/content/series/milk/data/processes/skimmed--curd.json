@@ -5,7 +5,6 @@
 	"to": [
 		"curd"
 	],
-	"step": "ferment, a little rennet",
 	"text": "Lactic acid bacteria lower the pH to 4.6–4.7, the isoelectric point at which casein micelles stop repelling each other and clump into a curd. The whey is then drained or pressed off.",
 	"sources": {
 		"links": [
@@ -184,11 +183,11 @@
 					"min": 18000,
 					"max": 57600
 				},
+				"note": "The milk is given 1–2 % of starter and about 1 ml of liquid rennet per 100 kg for quark; for skyr, it is given yoghurt cultures at 37 °C for about 5 h, along with a yeast that works at low temperature.",
 				"pH": {
 					"min": 4.5,
 					"max": 4.7
-				},
-				"note": "The milk is given 1–2 % of starter and about 1 ml of liquid rennet per 100 kg for quark; for skyr, it is given yoghurt cultures at 37 °C for about 5 h, along with a yeast that works at low temperature."
+				}
 			},
 			{
 				"type": "drain",

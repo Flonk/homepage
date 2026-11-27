@@ -5,11 +5,6 @@
 	"to": [
 		"mildYoghurt"
 	],
-	"step": "without L. bulgaricus",
-	"groups": [
-		"fermented milks",
-		"yoghurts"
-	],
 	"text": "S. thermophilus still makes most of the acid, but L. delbrueckii subsp. bulgaricus is replaced by gentler lactobacilli such as L. acidophilus, and probiotic strains are added together with the starter. L. delbrueckii subsp. bulgaricus is the main producer of acetaldehyde, yoghurt's key flavour, so leaving it out gives a milder yoghurt.",
 	"sources": {
 		"links": [
@@ -59,13 +54,13 @@
 						},
 						{
 							"name": "Lacticaseibacillus paracasei",
+							"formerly": [
+								"Lactobacillus casei"
+							],
 							"kind": "bacterium",
 							"does": [
 								"acid",
 								"probiotic"
-							],
-							"formerly": [
-								"Lactobacillus casei"
 							]
 						},
 						{
@@ -84,10 +79,10 @@
 					"min": 37,
 					"max": 45
 				},
+				"note": "The milk is held at 40–45 °C, where the bacteria that make most of the acid do best, or at 37 °C for the gentler ones.",
 				"acidity": {
 					"min": 0.6
-				},
-				"note": "The milk is held at 40–45 °C, where the bacteria that make most of the acid do best, or at 37 °C for the gentler ones."
+				}
 			}
 		],
 		"sources": {
@@ -107,5 +102,9 @@
 			],
 			"text": "The table, the facts and the words on how it is made, from these."
 		}
-	}
+	},
+	"groups": [
+		"fermented milks",
+		"yoghurts"
+	]
 }

@@ -14,6 +14,7 @@ import DeckViz from "../../../components/DeckViz.astro";
 import FatGlobules from "./components/FatGlobules.astro";
 import LactaseSplit from "./components/LactaseSplit.astro";
 import MilkPour from "./components/MilkPour.astro";
+import Sources from "./components/Sources.astro";
 import VizTable from "./components/VizTable.astro";
 
 <DeckViz>
@@ -71,47 +72,51 @@ import VizTable from "./components/VizTable.astro";
 <DeckCard>
   ## What is milk made of?
 
-  According to the *Tetra Pak Dairy Processing Handbook*, cow's milk is about 87.5 % water, with the remaining 12.5 % consisting of lactose, fat, protein, and minerals.
+  According to the *Tetra Pak Dairy Processing Handbook*, cow's milk is about 87.5 % water, with the remaining 12.5 % consisting of lactose, fat, protein, and minerals. That's every macronutrient category!
 
-  Notice that this covers every macronutrient category: carbohydrates, fats, and proteins. This is of course not a coincidence, as milk is designed to provide complete nutrition for the young of the species.
+  This is of course not a coincidence, as milk is designed to provide complete nutrition for the young of the species.
+
+  <Sources links={[
+    { label: "Tetra Pak Dairy Processing Handbook: The chemistry of milk", href: "https://dairyprocessinghandbook.tetrapak.com/chapter/chemistry-milk" },
+  ]} />
 </DeckCard>
 
 <DeckCard vizProps={{ overlay: "lactase" }}>
-  ## Lactose
+  ## Lactose — 4.8 %
 
   Lactose is a simple sugar, making up about 4.8 % of cow's milk.
 
   To break down lactose into sugars the human body can absorb, it needs the enzyme lactase. The ability to produce lactase was historically limited to infancy in most mammals, but some 7000 years ago a genetic mutation spread across europeans, allowing them to digest lactose into adulthood.
 
-  Everyone else remains lactose intolerant to some degree, the symptoms of which are best descibed to you by friends. Thankfully
+  Everyone else remains lactose intolerant to some degree, the symptoms of which are best descibed to you by your friends. Thankfully
   there are lactase supplements available so everyone can enjoy fresh mozzarella.
 </DeckCard>
 
 <DeckCard vizProps={{ overlay: "fat" }}>
-  ## Fat
+  ## Fat — 3.9 %
 
-  Fat makes up about 3.9 % of cow's milk.
-
-  The fat in milk exists in tiny globules suspended in the water, which is why you don't see an oily layer floating on top, and why
-  milk has a white color.
+  The fat in milk exists in tiny globules suspended in the water, which is why you don't see an oily layer floating on top. Fat globules are also what makes milk white, by scattering light.
 </DeckCard>
 
 <DeckCard vizProps={{ overlay: "proteins" }}>
-  ## Protein
+  ## Protein — 3.4 %
 
-  Protein makes up about 3.4 % of cow's milk.  We categorize milk proteins into two types:
+  Proteins are long chains of amino acids that fold into specific shapes to perform various functions in animals' bodies.
+  We categorize cow's milk proteins into two types:
 
   - Caseins, "the cheese stuff"
   - Whey proteins, "the rest"
 
   The categorization follows actual dairy practice here -- if it stays in the whey during cheese making, it's a whey protein.
-  
+
+  Caseins and the two big whey proteins, β-lactoglobulin and α-lactalbumin, are made in the udder. The rest, like serum albumin and most of the antibodies, leak in from the cow's blood.
+
 </DeckCard>
 
 <DeckCard vizProps={{ overlay: "minerals" }}>
-  ## Minerals
+  ## Minerals — 0.8 %
 
-  About 0.8 %, potassium, calcium, chloride and phosphate above all.
+  Potassium, calcium, chloride and phosphate above all.
 
   I will quiz you about all this later!
 </DeckCard>

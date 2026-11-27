@@ -6,7 +6,6 @@
 		"acidophilusMilk"
 	],
 	"variant": true,
-	"step": "ferment sterilised milk",
 	"text": "Skim milk is sterilised so that only L. acidophilus grows, then held near body temperature until it forms a solid coagulum. The result is tangy and thickened.",
 	"sources": {
 		"links": [
@@ -70,10 +69,10 @@
 					"max": 129600,
 					"about": true
 				},
+				"note": "The milk is left to sour until it sets firm.",
 				"acidity": {
 					"min": 0.6
-				},
-				"note": "The milk is left to sour until it sets firm."
+				}
 			},
 			{
 				"type": "heat",

@@ -6,7 +6,6 @@
 		"formaggioDiFossa"
 	],
 	"variant": true,
-	"step": "bury in tufa pits",
 	"text": "The cheese is not made differently from other semi-hard cheeses; it is ripened in a sealed pit, and the pit itself is part of the recipe.",
 	"sources": {
 		"links": [
@@ -44,14 +43,14 @@
 				"type": "ferment",
 				"does": "ripen",
 				"adds": {
-					"by": [
-						"place"
-					],
 					"microbes": [
 						{
 							"name": "bacterial colonies of the pit",
 							"kind": "bacterium"
 						}
+					],
+					"by": [
+						"place"
 					]
 				},
 				"seconds": {

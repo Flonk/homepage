@@ -21,7 +21,6 @@ export const makeSpriteCache = (G: Drawing): SpriteCache => {
 		['tails', (n) => n.protected, (n) => markPainter.markRowBox([markPainter.sealSpot(n)], 2.4), markPainter.drawSealTails],
 		['f', (n) => n.regions?.length, (n) => around(markPainter.flagSpots(n)), markPainter.drawFlags],
 		['seal', (n) => n.protected, (n) => markPainter.markRowBox([markPainter.sealSpot(n)], 1.6), markPainter.drawSeal],
-		['i', (n) => n.unsure, (n) => markPainter.markRowBox(markPainter.remarksOf(n), 1.6), markPainter.drawRemarks],
 		['b', (n) => n.beasts?.length, (n) => around(markPainter.animalSpots(n)), markPainter.drawAnimals],
 		['tb', (n) => n !== layout.root && toolbarOf(n).sections.length, (n) => headersBox(n), markPainter.drawToolbar],
 	];

@@ -11,53 +11,128 @@ ground: "light"
 
 import DeckCard from "../../../components/DeckCard.astro";
 import DeckViz from "../../../components/DeckViz.astro";
+import VizPhase from "../../../components/VizPhase.astro";
+import VizStill from "../../../components/VizStill.astro";
+import VizPair from "../../../components/VizPair.astro";
 import MilkGraph from "./components/MilkGraph.astro";
 import MilkLink from "./components/MilkLink.astro";
 import Sources from "./components/Sources.astro";
-import VizPhase from "../../../components/VizPhase.astro";
 
 <DeckViz>
   <VizPhase name="products">
     <MilkGraph focus="yoghurt" />
   </VizPhase>
+  <VizPhase name="styles">
+    <VizPair>
+      <VizStill
+        src="/assets/2026-10-21-milk-6-yoghurt/set.jpg"
+        alt="An opened yoghurt cup with a spoon lifting out a firm, clean-edged chunk of set yoghurt."
+        credit="Set: Bayernland Echt Bulgara Joghurt. Roy Zuo, CC BY-SA 4.0"
+      />
+      <VizStill
+        src="/assets/2026-10-21-milk-6-yoghurt/stirred.jpg"
+        alt="A cup of natural yoghurt with a spoon pulling up a smooth, flowing ribbon of stirred yoghurt."
+        credit="Stirred: Ehrmann natural yoghurt. Tiia Monto, CC BY-SA 4.0"
+      />
+    </VizPair>
+  </VizPhase>
 </DeckViz>
 
-<DeckCard>
-  ## Two bacteria
+<DeckCard vizProps={{ phase: "products" }}>
+  ## Yoghurt
 
   <MilkLink to="yoghurt">Yoghurt</MilkLink> is milk fermented by two bacteria working together: *Streptococcus thermophilus* and *Lactobacillus delbrueckii* subsp. *bulgaricus*. Ferment milk with anything else and, strictly speaking, what you get isn't yoghurt.
 
-  They eat the milk's lactose and turn it into lactic acid. As the milk gets more acidic, the casein proteins lose their charge, stop repelling each other, and clump into a soft gel at around pH 4.6. That's the set, and the acid is the tang.
+  They eat the milk's lactose and turn it into lactic acid. As the milk gets more acidic, the casein proteins clump into a soft gel at around pH 4.6. As you will see that is also what happens during cheese-making, though the casein clumping there is induced by rennet or straight up acid.
 
   <Sources links={[
-    { label: "Codex Alimentarius: Standard for Fermented Milks (CXS 243-2003)", href: "https://www.fao.org/fao-who-codexalimentarius/sh-proxy/en/?lnk=1&url=https%253A%252F%252Fworkspace.fao.org%252Fsites%252Fcodex%252FStandards%252FCXS%2B243-2003%252FCXS_243e.pdf" },
+    { label: "Codex Alimentarius: Standard for Fermented Milks (CXS 243-2003)", href: "https://www.fao.org/input/download/standards/400/CXS_243e.pdf" },
   ]} />
 </DeckCard>
 
-<DeckCard>
-  ## Heat first
+<DeckCard vizProps={{ phase: "styles" }}>
+  ## Set and stirred
 
-  Before the cultures go in, the milk is heated well beyond pasteurization, to 90–95 °C for about five minutes.
+  Yoghurt right after it is made is reminiscent of cheese curd, and when you take a spoonful of it, it holds it's shape. This is referred to as *set-style yoghurt* and though uncommon nowadays, you can still find it in supermarkets; it's made by fermenting the milk directly in the cup it's sold in. *Stirred yoghurt* is made by taking the yoghurt and stirring it a bit. This makes it nice and creamy.
 
-  This isn't about killing bacteria. It unfolds the whey proteins, which then stick to the casein and join the gel when it sets, instead of floating around in the liquid. The result is a firmer yoghurt that holds on to its whey.
+  Plain natural stirred yoghurt is my guilty pleasure. It tastes like creamy nonsense, I could eat kilos of it and frequently do. In fact I'm having one right now! Set-style I'm very much not a fan of, it has uneven texture and then sometimes some whey separates and yeah it's just weird I don't know.
+</DeckCard>
 
-  Then the milk is cooled to 40–45 °C, where both bacteria are happiest, and left for a few hours until it sets.
+
+<DeckCard vizProps={{ phase: "products", focus: "greek" }}>
+  ## Greek yoghurt
+
+  <MilkLink to="greek">Greek yoghurt</MilkLink> is yoghurt with some of the whey strained off, through cloth or, industrially, in a centrifuge. The remaining yoghurt is thicker, and higher in fat and protein. The middle east also has <MilkLink to="labneh">Labneh</MilkLink>, which is essentially Greek yoghurt strained even further.
+
+  The whey that comes out is sour <MilkLink to="acidWhey">acid whey</MilkLink>. Getting rid of it is so hard that it is considered a form of environmental pollution.
+
+  Some greek yoghurt is sold as 0% fat -- this is achieved by fermenting skim milk instead of regular milk. This is exactly how <MilkLink to="skyr">Skyr</MilkLink> is made, too!
+</DeckCard>
+
+
+<DeckCard vizProps={{ phase: "products", focus: "skyr" }}>
+  ## Skyr
+
+  <MilkLink to="skyr">Skyr</MilkLink> might be Iceland's most famous export next to Björk.
+
+  It starts from skimmed milk, soured until it sets, and is then strained much harder than Greek yoghurt. What's left is almost fat-free, thick enough to stand a spoon in, and packs around three times the protein of milk.
+  
+  Traditionally, Skyr is made by adding rennet to the soured milk before straining, which technically makes it a type of fresh cheese. But then again, industrially made Skyr usually does not use rennet, which makes it not fresh cheese.
+
+  Dairy, eh! It can be confusing sometimes.
+
+  In either case, nobody eats Skyr like cheese, just like nobody eats tomato as a fruit, so it might aswell be yoghurt.
 
   <Sources links={[
+    { label: "Wikipedia: Skyr", href: "https://en.wikipedia.org/wiki/Skyr" },
     { label: "Tetra Pak Dairy Processing Handbook: Fermented milk products", href: "https://dairyprocessinghandbook.tetrapak.com/chapter/fermented-milk-products" },
   ]} />
 </DeckCard>
 
-<DeckCard vizProps={{ focus: "greek" }}>
-  ## Greek yoghurt
 
-  <MilkLink to="greek">Greek yoghurt</MilkLink> is yoghurt with some of the whey strained off, through cloth or, industrially, in a centrifuge. What remains is thicker and higher in protein; strain it further still and you get labneh.
-
-  The whey that comes out is <MilkLink to="acidWhey">acid whey</MilkLink>: sour, and with little in it worth selling. Each kilogram of Greek yoghurt leaves behind a few kilograms of it, and getting rid of it is a real problem for the dairies.
-</DeckCard>
-
-<DeckCard vizProps={{ focus: "ayran" }}>
+<DeckCard vizProps={{ phase: "products", focus: "ayran" }}>
   ## Ayran
 
-  Go the other way and add water instead of taking it out: yoghurt thinned down and salted is <MilkLink to="ayran">ayran</MilkLink>, or doogh, or salted lassi, depending on where you are.
+  If you add water rather than remove it, and add some salt, you get the famous turkish <MilkLink to="ayran">Ayran</MilkLink> -- or doogh, or salted lassi, depending on where you are.
+
+  Ayran was a bit of an acquired taste for me but I grew to enjoy it; it's now a must when grabbing kebab from the local kebab shop.
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "products", focus: "probioticYoghurt" }}>
+  ## Quasi-yoghurt
+
+  Most people would likely assume that <MilkLink to="yakult">Yakult</MilkLink> is some form of yoghurt drink, but given that it is fermented with *L. casei Shirota*, and not via traditional yoghurt bacteria, it legally and technically isn't yoghurt at all.
+
+  EU readers might be familiar with <MilkLink to="actimel">Actimel</MilkLink> -- this one arguably is a yoghurt, but it is additionally fermented with a third *L. casei* strain.
+
+  <Sources links={[
+    { label: "Wikipedia: Actimel", href: "https://en.wikipedia.org/wiki/Actimel" },
+    { label: "Wikipedia: Yakult", href: "https://en.wikipedia.org/wiki/Yakult" },
+  ]} />
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "products", focus: "viili" }}>
+  ## Viili
+
+  To close off the yoghurt chapter I'd like to highlight Finland's oddball <MilkLink to="viili">Viili</MilkLink>, which is *slimy* yoghurt.
+
+  It looks really strange and people always make a mess when eating it, but I would love to try it. At least the finns are self-aware about it.
+
+  <iframe
+    src="https://www.youtube-nocookie.com/embed/uarjbrEg4DQ"
+    title="Finnish Fermented Milk | Viili, by Finnish Your Plate"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+    loading="lazy"
+    style={{ width: "100%", height: "auto", aspectRatio: "16 / 9", border: 0 }}
+  ></iframe>
+
+  > My mom and brother eat this. To me it is absolutely disgusting. I will try make a batch for them. Thanks for sharing.
+  >
+  > — @jeremyperala839
+
+  <Sources links={[
+    { label: "Wikipedia: Viili", href: "https://en.wikipedia.org/wiki/Viili" },
+  ]} />
 </DeckCard>

@@ -5,7 +5,6 @@
 	"to": [
 		"condensed"
 	],
-	"step": "add sugar, evaporate",
 	"text": "Milk is standardised, heated, evaporated and sweetened, then cooled while lactose crystallisation is induced to keep the texture smooth.",
 	"sources": {
 		"links": [
@@ -37,12 +36,12 @@
 			{
 				"type": "add",
 				"what": "sugar",
-				"note": "Sugar is added, in a ratio of 9 parts sugar to 11 parts evaporated milk.",
 				"share": {
 					"min": 45,
 					"max": 45,
 					"about": true
-				}
+				},
+				"note": "Sugar is added, in a ratio of 9 parts sugar to 11 parts evaporated milk."
 			},
 			{
 				"type": "heat",

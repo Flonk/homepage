@@ -5,10 +5,6 @@
 	"to": [
 		"litmusMilk"
 	],
-	"step": "add litmus, sterilise",
-	"groups": [
-		"lab media"
-	],
 	"sources": {
 		"links": [
 			{
@@ -30,8 +26,8 @@
 		"steps": [
 			{
 				"type": "add",
-				"note": "Skim milk powder is added at about 100 g/L, with litmus (a dye) at 0.5–5 g/L; some add 0.5 g/L of sodium sulphite, a salt.",
-				"what": "skim milk powder and litmus"
+				"what": "skim milk powder and litmus",
+				"note": "Skim milk powder is added at about 100 g/L, with litmus (a dye) at 0.5–5 g/L; some add 0.5 g/L of sodium sulphite, a salt."
 			},
 			{
 				"type": "custom",
@@ -69,5 +65,8 @@
 			],
 			"text": "The table, the facts and the words on how it is made, from these."
 		}
-	}
+	},
+	"groups": [
+		"lab media"
+	]
 }

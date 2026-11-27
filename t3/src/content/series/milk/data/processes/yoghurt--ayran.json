@@ -5,10 +5,6 @@
 	"to": [
 		"ayran"
 	],
-	"step": "dilute, salt",
-	"groups": [
-		"dishes"
-	],
 	"text": "Ayran is yoghurt thinned with water and lightly salted after fermentation, so it keeps the yoghurt cultures' acidity and flavour in a thin, drinkable form.",
 	"sources": {
 		"links": [
@@ -27,11 +23,11 @@
 		"steps": [
 			{
 				"type": "add",
-				"note": "The yoghurt is thinned until its protein is above 1.6 %.",
 				"what": "water and salt",
 				"share": {
 					"max": 1.1
-				}
+				},
+				"note": "The yoghurt is thinned until its protein is above 1.6 %."
 			}
 		],
 		"sources": {
@@ -47,5 +43,8 @@
 			],
 			"text": "The table, the facts and the words on how it is made, from these."
 		}
-	}
+	},
+	"groups": [
+		"dishes"
+	]
 }

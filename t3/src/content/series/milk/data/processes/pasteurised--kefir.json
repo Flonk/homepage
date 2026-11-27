@@ -5,10 +5,6 @@
 	"to": [
 		"kefir"
 	],
-	"step": "yeast-lactic, with grains",
-	"groups": [
-		"fermented milks"
-	],
 	"text": "The bacteria in the grains make lactic acid, while lactose-fermenting yeasts make a little alcohol and CO₂, which gives kefir its fizz. During the cool ripening stage the yeasts break down some protein, and this gives the typical yeasty aroma.",
 	"sources": {
 		"links": [
@@ -277,6 +273,7 @@
 					"min": 43200,
 					"max": 50400
 				},
+				"note": "The kefir is ripened until it has at least 0.05 % alcohol, as German law asks.",
 				"pH": {
 					"min": 4.4,
 					"max": 4.4,
@@ -284,8 +281,7 @@
 				},
 				"alcohol": {
 					"min": 0.05
-				},
-				"note": "The kefir is ripened until it has at least 0.05 % alcohol, as German law asks."
+				}
 			},
 			{
 				"type": "heat",
@@ -319,5 +315,8 @@
 			],
 			"text": "The table, the facts and the words on how it is made, from these."
 		}
-	}
+	},
+	"groups": [
+		"fermented milks"
+	]
 }

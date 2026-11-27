@@ -5,7 +5,6 @@
 	"to": [
 		"cottageCheese"
 	],
-	"step": "ferment, cut, cook, wash",
 	"text": "Skimmed milk is soured with a mesophilic starter and a drop of rennet, the gel is cut into small cubes and cooked until the grains firm up, then the whey is drained and the grains are washed cold so they do not stay sour. The grains are then mixed with a cream dressing. Washing dilutes the lactose and lactic acid and chilling stops the curd souring further.",
 	"sources": {
 		"links": [
@@ -72,10 +71,10 @@
 					"min": 18000,
 					"max": 21600
 				},
+				"note": "The milk is soured by a starter that must not make gas or slime.",
 				"pH": {
 					"max": 4.6
-				},
-				"note": "The milk is soured by a starter that must not make gas or slime."
+				}
 			},
 			{
 				"type": "coagulate",

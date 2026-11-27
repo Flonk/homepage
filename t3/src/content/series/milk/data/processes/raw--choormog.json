@@ -5,10 +5,6 @@
 	"to": [
 		"choormog"
 	],
-	"step": "ferment camel milk",
-	"groups": [
-		"traditional ferments"
-	],
 	"text": "Lactobacilli make the acid and lactose-fermenting yeasts such as Kluyveromyces marxianus add a little alcohol and CO₂, so the drink is sour, slightly fizzy and faintly alcoholic. Fresh milk is added to the fermenting batch at each milking, which keeps it going.",
 	"sources": {
 		"links": [
@@ -76,6 +72,7 @@
 					"min": 86400,
 					"max": 172800
 				},
+				"note": "Fresh milk is added to the fermenting batch at each milking, and industrially it ferments at 20–25 °C for 3–4 hours and then 10–20 hours.",
 				"pH": {
 					"min": 3.55,
 					"max": 4.72
@@ -83,8 +80,7 @@
 				"alcohol": {
 					"min": 0.5,
 					"max": 1.2
-				},
-				"note": "Fresh milk is added to the fermenting batch at each milking, and industrially it ferments at 20–25 °C for 3–4 hours and then 10–20 hours."
+				}
 			}
 		],
 		"sources": {
@@ -96,5 +92,8 @@
 			],
 			"text": "The table, the facts and the words on how it is made, from these."
 		}
-	}
+	},
+	"groups": [
+		"traditional ferments"
+	]
 }

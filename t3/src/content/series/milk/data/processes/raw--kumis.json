@@ -5,10 +5,6 @@
 	"to": [
 		"kumis"
 	],
-	"step": "ferment mare's milk",
-	"groups": [
-		"traditional ferments"
-	],
 	"text": "Mare's milk is rich in lactose, so lactic acid bacteria and lactose-fermenting yeasts together make lactic acid, alcohol and CO₂. Because the milk has little casein it never sets into a curd and stays a thin, fizzy drink; acetaldehyde is the key aroma.",
 	"sources": {
 		"links": [
@@ -73,6 +69,7 @@
 						"backslop"
 					]
 				},
+				"note": "The milk is started with old kumis, and the mix of microbes changes mostly in the first 36 hours.",
 				"pH": {
 					"min": 3.3,
 					"max": 5
@@ -80,8 +77,7 @@
 				"alcohol": {
 					"min": 0.7,
 					"max": 2.5
-				},
-				"note": "The milk is started with old kumis, and the mix of microbes changes mostly in the first 36 hours."
+				}
 			}
 		],
 		"sources": {
@@ -101,5 +97,8 @@
 			],
 			"text": "The table, the facts and the words on how it is made, from these."
 		}
-	}
+	},
+	"groups": [
+		"traditional ferments"
+	]
 }

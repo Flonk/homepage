@@ -5,7 +5,6 @@
 	"to": [
 		"semiEvaporated"
 	],
-	"step": "evaporate, sterilise in can",
 	"text": "Evaporated milk made from milk with part of its fat taken out first, so the can has less fat than ordinary evaporated milk but is still not fat-free.",
 	"sources": {
 		"links": [
@@ -24,6 +23,7 @@
 		"steps": [
 			{
 				"type": "heat",
+				"does": "heat",
 				"temperature": {
 					"min": 100,
 					"max": 120
@@ -32,7 +32,6 @@
 					"min": 60,
 					"max": 180
 				},
-				"does": "heat",
 				"minor": true
 			},
 			{

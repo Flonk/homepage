@@ -11,12 +11,12 @@ ground: "light"
 
 import DeckCard from "../../../components/DeckCard.astro";
 import DeckViz from "../../../components/DeckViz.astro";
+import VizPhase from "../../../components/VizPhase.astro";
+import VizStill from "../../../components/VizStill.astro";
 import MilkGraph from "./components/MilkGraph.astro";
 import MilkLink from "./components/MilkLink.astro";
 import MilkPour from "./components/MilkPour.astro";
 import Sources from "./components/Sources.astro";
-import VizPhase from "../../../components/VizPhase.astro";
-import VizStill from "../../../components/VizStill.astro";
 
 <DeckViz>
   <VizPhase name="churn">
@@ -61,9 +61,9 @@ import VizStill from "../../../components/VizStill.astro";
 <DeckCard vizProps={{ phase: "products", focus: "buttermilk" }}>
   ## Buttermilk is a lie
 
-  The reason why buttermilk is thick and creamy and skim milk is not, is because buttermilk undergoes a fermentation process before it is sold.
+  The reason why store-bought buttermilk is thick and creamy and skim milk is not, is because buttermilk undergoes a fermentation process before it is sold. This makes it tangy and thick, a bit like yogurt.
 
-  Of course, you could also ferment skim milk the same way. And as a matter of fact, most buttermilk you see on the shelves today *is* skim milk which never saw any churn at all.
+  Of course, you could also ferment skim milk the same way, as it's composition is similar. And as a matter of fact, most buttermilk you see on the shelves today *is* skim milk which never saw any churn at all.
 </DeckCard>
 
 <DeckCard vizProps={{ phase: "products", focus: "butterfat" }}>
@@ -71,5 +71,19 @@ import VizStill from "../../../components/VizStill.astro";
 
   Butter still contains a good chunk of water. <MilkLink to="butterfat">Ghee</MilkLink>, the Indian staple, drives up the fat percentage to well over 99% by simmering butter until water has boiled off and the milk solids have browned and sunk to the bottom.
 
-  We also have to distinguish with the industrial <MilkLink to="clarified">clarified butter</MilkLink>, which uses a centrifuge to separate the fat rather than browning the milk solids. This leads to a different flavor and a more uniform product.
+  In Austria we call this <MilkLink to="amf">Butterschmalz</MilkLink> which I'm telling you because I'm austrian. It is vegetarian which surprises a lot of people, as Schmalz usually refers to rendered animal fat.
+
+  We also have to distinguish with industrially made <MilkLink to="clarified">clarified butter</MilkLink>, which uses a centrifuge to separate the fat rather than browning the milk solids. This leads to a different flavor and a more uniform product.
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "products", focus: "butterfat" }}>
+  ## Butter Lamps
+
+  Fat has a high energy density, and can be used as a fuel source. In many cultures, <MilkLink to="butterLamp">butter lamps</MilkLink> are used in religious and ceremonial contexts, where the butter is burned to produce a long-lasting and bright flame.
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "products", focus: "butterfat" }}>
+  ## Iowa State Fair Butter Cow
+
+  Also, please read up on the <MilkLink to="iowaStateFairButterCow">Iowa State Fair Butter Cow</MilkLink> -- they've made and showcased an entire cow out of butter each year since 1911. That was a funny find that popped up during research for sure.
 </DeckCard>
