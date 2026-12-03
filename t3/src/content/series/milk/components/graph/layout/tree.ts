@@ -79,7 +79,7 @@ export const buildProductTree = (data: Graph): ProductTree => {
 	for (const [p, kids] of siblings) {
 		const units = new Map<string, Node[]>();
 		for (const k of kids) group(units, splitKeyOf.get(k.id) ?? k.id, k);
-		groupBySharedSteps(p, [...units.values()].filter((u) => !u.some((k) => k.table)), 0);
+		groupBySharedSteps(p, [...units.values()], 0);
 		madeTogether.push(...[...units.values()].filter((u) => u.length > 1));
 	}
 	for (const made of madeTogether) {

@@ -1,4 +1,4 @@
-export const SIZE_EXPONENT = 0.50;
+export const SIZE_EXPONENT = 0.09;
 export const MILK = 2;
 
 export const FAME = 1.8;
@@ -9,6 +9,7 @@ export const STANDING = { famous: FAME, pick: 1.35, outlier: 0.85 };
 export const CARD_SIZE = 1.5;
 
 export const ARROW_LEAST = 2.7;
+export const ARROW_GROWTH = 0.75;
 
 export const SHOWN = { text: 2.5, photo: 6, bubble: 8 };
 

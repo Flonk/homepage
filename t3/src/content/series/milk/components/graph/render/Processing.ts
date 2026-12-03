@@ -5,7 +5,20 @@ import { font, type Paint, type Pen } from './canvas';
 
 export const page = (p: Processing) => ({ holds: p.steps.map(chip), ...(p.steps.some((h) => h.type === 'ferment') && { fermented: true as const }) });
 
-export type Strip = { w: number; h: number; cards: Card[]; joins: { x: number; y: number }[] };
+export type Strip = { w: number; h: number; cards: Card[]; joins: { x: number; y: number }[]; down?: boolean };
+export const upright = (laid: Strip, f: number): Strip => {
+	const w = Math.max(0, ...laid.cards.map((c) => c.w));
+	const out: Strip = { w, h: 0, cards: [], joins: [], down: true };
+	laid.cards.forEach((c, i) => {
+		if (i) {
+			out.joins.push({ x: w / 2, y: out.h + (CARD.gap * f) / 2 });
+			out.h += CARD.gap * f;
+		}
+		out.cards.push({ ...c, x: (w - c.w) / 2, y: out.h });
+		out.h += c.h;
+	});
+	return out;
+};
 export const strip = (chips: Chip[], f: number): Strip => {
 	const laid: Strip = { w: 0, h: 0, cards: [], joins: [] };
 	let x = 0;
@@ -31,5 +44,5 @@ export const drawStrip = (g: Pen, laid: Strip, left: number, top: number, f: num
 	g.textBaseline = 'middle';
 	g.fillStyle = paint.ink.ground;
 	g.font = font(CARD.said * f, '700', MONO());
-	for (const j of laid.joins) g.fillText('→', left + j.x, top + j.y + 1 / paint.s);
+	for (const j of laid.joins) g.fillText(laid.down ? '↓' : '→', left + j.x, top + j.y + 1 / paint.s);
 };

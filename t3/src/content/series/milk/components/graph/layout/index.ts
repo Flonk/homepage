@@ -12,6 +12,7 @@ import { layCheesePanels } from './panels';
 import { placeNodes } from './place';
 import { routeArrows } from './arrows';
 import { placeStepLabels } from './labelPlacement';
+import { arrangeQuarters } from './arrange';
 
 export type { Box, GraphLayout } from './types';
 
@@ -39,15 +40,18 @@ export function layout(data: Graph, opts: LayoutOptions = {}): GraphLayout {
 	const comeInBy = placeNodes({ tree, sizes, labels, gaps, strands, contents, rulers, panels });
 	const arrows = routeArrows({ tree, sizes, labels, gaps, strands, contents, rulers, inward: opts.inward });
 	const placed = placeStepLabels({ sizes, labels, gaps, strands, arrows, comeInBy, contents });
+	const arranged = arrangeQuarters({ tree, sizes, labels, contents, arrows, placed, panels, inward: opts.inward });
+	const shown = arranged ? { ...arrows, ...arranged } : arrows;
+	const where = arranged ? { ...placed, ...arranged } : placed;
 
 	const stepLabelled = new Set(labels.nodesWithStepLabel);
 	const cardChained = new Set(labels.nodesWithCardChain);
 
 	const bounds = boundsOf([
 		...pills.nodesWithPills.map(pillShadowBox),
-		...arrows.arrowBox.values(),
-		...labels.nodesWithStepLabel.map(placed.stepLabelBox),
-		...labels.nodesWithCardChain.map((n) => placed.cardChainOf(n).area),
+		...shown.arrowBox.values(),
+		...labels.nodesWithStepLabel.map(where.stepLabelBox),
+		...labels.nodesWithCardChain.map((n) => where.cardChainOf(n).area),
 		...[...panels.panels.keys()].map(panels.panelBox),
 	]);
 
@@ -62,13 +66,11 @@ export function layout(data: Graph, opts: LayoutOptions = {}): GraphLayout {
 
 		...pills,
 		milkRadius: sizes.milkRadius,
-		allMilk: sizes.allMilk,
 		scaleOf: sizes.scaleOf,
 		photoSize: sizes.photoSize,
 		thickness: sizes.thickness,
 		pillCornerRadius: sizes.pillCornerRadius,
 		pillRimWidth: sizes.pillRimWidth,
-		inner: sizes.inner,
 		pillShadowBox,
 
 		nodesWithStepLabel: labels.nodesWithStepLabel,
@@ -76,7 +78,11 @@ export function layout(data: Graph, opts: LayoutOptions = {}): GraphLayout {
 		hasStepLabel: (n) => stepLabelled.has(n),
 		hasCardChain: (n) => cardChained.has(n),
 		stepLabelFont: labels.stepLabelFont,
-		...placed,
+		lastLegY: where.lastLegY,
+		stepLabelX: where.stepLabelX,
+		stepLabelLines: where.stepLabelLines,
+		stepLabelBox: where.stepLabelBox,
+		cardChainOf: where.cardChainOf,
 
 		panels: panels.panels,
 		panelBox: panels.panelBox,
@@ -84,9 +90,9 @@ export function layout(data: Graph, opts: LayoutOptions = {}): GraphLayout {
 		arrows: arrows.arrows,
 		clickableArrows: arrows.clickableArrows,
 		hasStepDetails: arrows.hasStepDetails,
-		arrowOutline: arrows.arrowOutline,
-		arrowCentreLine: arrows.arrowCentreLine,
-		arrowBox: arrows.arrowBox,
+		arrowOutline: shown.arrowOutline,
+		arrowCentreLine: shown.arrowCentreLine,
+		arrowBox: shown.arrowBox,
 
 		bounds,
 	};

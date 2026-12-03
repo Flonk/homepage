@@ -21,12 +21,10 @@ export interface ProductTree {
 
 export interface LayoutOptions {
 	milkRadius?: number;
-	allMilk?: number;
 	inward?: boolean;
 }
 
 export interface NodeSizes {
-	allMilk: number;
 	scaleOf(n: Node): number;
 	lineWeight: Map<Node, number>;
 	lineWidth(n: Node): number;
@@ -39,7 +37,6 @@ export interface NodeSizes {
 	photoRoom(n: Node): number;
 	pillCornerRadius(n: Node): number;
 	pillRimWidth(n: Node): number;
-	inner(n: Node): number;
 }
 
 export interface RulerAndPanelContents {
@@ -157,13 +154,11 @@ export interface GraphLayout {
 	milkLabel: string;
 	milkLabelFont: number;
 	milkRadius: number;
-	allMilk: number;
 	scaleOf(n: Node): number;
 	photoSize(n: Node): number;
 	thickness(n: Node): number;
 	pillCornerRadius(n: Node): number;
 	pillRimWidth(n: Node): number;
-	inner(n: Node): number;
 	pillShadowBox(n: Node): Box;
 
 	nodesWithStepLabel: Node[];
