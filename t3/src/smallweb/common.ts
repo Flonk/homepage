@@ -9,7 +9,7 @@ export { ymd } from './text';
 
 export const SITE = import.meta.env.SITE;
 
-const shown = (p: Page) => !p.data.hidden && p.data.format !== 'deck' && !p.series?.data.hidden;
+const shown = (p: Page) => !p.data.hidden && p.data.format === 'prose' && !p.series?.data.hidden;
 
 export async function smallwebPages(protocol: Protocol) {
 	return (await loadSite(protocol)).pages.filter(shown).sort(newestFirst);

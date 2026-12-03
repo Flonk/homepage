@@ -1,0 +1,120 @@
+.milk-stop {
+	position: absolute;
+	z-index: 3;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	width: min(26rem, calc(100% - 1.5rem));
+	max-height: calc(100% - 0.75rem - 64px);
+	color: var(--ink-100);
+	background: url('/assets/grain.png') 0 0 / 128px 128px, var(--ground-100);
+	border: 1px solid var(--edge-100);
+	border-radius: var(--radius-large);
+	box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.35);
+	scale: var(--stop-scale, 1);
+	opacity: 0;
+	visibility: hidden;
+	transition:
+		opacity 0.15s ease,
+		visibility 0s 0.15s;
+}
+.milk-stop.is-open {
+	opacity: 1;
+	visibility: visible;
+	transition: opacity 0.12s ease;
+}
+.milk-stop::after {
+	content: '';
+	position: absolute;
+	left: var(--tail-x, 50%);
+	bottom: -7px;
+	width: 14px;
+	height: 14px;
+	box-sizing: border-box;
+	translate: -50% 0;
+	rotate: 45deg;
+	background: var(--ground-100);
+	border: solid var(--edge-100);
+	border-width: 0 1px 1px 0;
+}
+.milk-stop.is-below::after {
+	top: -7px;
+	bottom: auto;
+	border-width: 1px 0 0 1px;
+}
+.milk-stop.is-wide {
+	width: min(48rem, calc(100% - 1.5rem));
+}
+.milk-stop-body {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	flex: 1 1 auto;
+	overflow: hidden;
+	border-radius: inherit;
+}
+.milk-stop-close {
+	z-index: 1;
+	background: color-mix(in oklab, var(--ground-100) 70%, transparent);
+	border-radius: 50%;
+}
+.milk-stop.is-morphing {
+	transition: none;
+}
+.milk-stop-resume {
+	position: absolute;
+	z-index: 3;
+	bottom: 1.4rem;
+	left: 50%;
+	translate: -50% 0;
+	display: flex;
+	align-items: center;
+	gap: 0.6em;
+	padding: 0.55em 0.75em;
+	font-family: var(--font-mono);
+	font-size: 0.95rem;
+	line-height: 1;
+	white-space: nowrap;
+	color: #fff;
+	background: #000;
+	border: 0;
+	border-radius: 0.7em;
+	box-shadow:
+		inset 0 0 0 1px rgb(255 255 255 / 0.2),
+		0 0.5rem 1.5rem rgb(0 0 0 / 0.3);
+	transform-origin: 1em 100%;
+	cursor: pointer;
+	transition: translate 0.15s ease;
+}
+.milk-stop-resume::after {
+	content: '';
+	position: absolute;
+	left: 0.9em;
+	bottom: -0.55em;
+	border: 0.3em solid transparent;
+	border-top-color: #000;
+	border-left-color: #000;
+}
+.milk-stop-resume:hover,
+.milk-stop-resume:focus-visible {
+	translate: -50% -2px;
+}
+.milk-stop-t3 {
+	font-weight: 700;
+}
+.milk-stop-say {
+	font-size: 0.8rem;
+	color: rgb(255 255 255 / 0.85);
+}
+.milk-stop-say:empty {
+	display: none;
+}
+.milk-stop-resume[hidden] {
+	display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.milk-stop,
+	.milk-stop.is-open {
+		transition: none;
+	}
+}

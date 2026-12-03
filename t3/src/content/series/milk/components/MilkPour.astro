@@ -1,4 +1,6 @@
 ---
+import Legend from './Legend.astro';
+
 interface Props {
 	contents?: string[];
 	label?: string;
@@ -6,7 +8,7 @@ interface Props {
 	after?: boolean;
 }
 
-const { contents = ['water', 'lactose', 'fat', 'protein', 'minerals'], label = 'Raw milk', shares = {}, after = false } = Astro.props;
+const { contents = ['water', 'lactose', 'fat', 'protein', 'minerals'], label = '', shares = {}, after = false } = Astro.props;
 
 const PARTS = [
 	{ id: 'water', label: 'Water', share: 87.5 },
@@ -42,23 +44,20 @@ PARTS.sort((a, b) => b.share - a.share);
 	{PARTS.map((p) => <canvas class="pour-liquid" data-liquid={p.id} aria-hidden="true" />)}
 	<canvas class="pour-glass" aria-hidden="true"></canvas>
 	<p class="milk-pour-label" data-label={label}>{label}</p>
-	<p class="milk-pour-pouring" aria-live="polite"></p>
-	<ul class="milk-pour-key" aria-label="What is in the glass">
-		{
-			PARTS.map((p) => (
-				<li data-part={p.id}>
-					<span class="swatch" />
-					{p.label}
-					<span class="share">{p.share} %</span>
-				</li>
-			))
-		}
-	</ul>
+	<button type="button" class="milk-pour-again" aria-label="Pour again" data-no-swipe>
+		<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.46-3.54M13 2v3h-3"></path></svg>
+	</button>
+	<Legend
+		class="milk-pour-key"
+		label="What is in the glass"
+		items={PARTS.map((p) => ({ id: p.id, label: p.label, swatch: `var(--${p.id})`, note: `${p.share} %` }))}
+	/>
 </figure>
 
 <style>
 	.milk-pour {
 		position: relative;
+		container-type: inline-size;
 		width: 100%;
 		height: 100%;
 		margin: 0;
@@ -87,8 +86,7 @@ PARTS.sort((a, b) => b.share - a.share);
 		width: 100%;
 		height: 100%;
 	}
-	.milk-pour-label,
-	.milk-pour-pouring {
+	.milk-pour-label {
 		position: absolute;
 		margin: 0;
 		transform: translateX(-50%);
@@ -100,62 +98,80 @@ PARTS.sort((a, b) => b.share - a.share);
 		white-space: nowrap;
 		color: var(--deck-ink);
 	}
-	.milk-pour-pouring {
-		transform: translate(-50%, -100%);
-		color: var(--deck-ink-dim);
-		opacity: 0;
-		transition: opacity 0.3s ease;
+	.milk-pour-label:empty {
+		display: none;
 	}
-	.milk-pour-pouring.is-on {
+	.milk-pour-again {
+		position: absolute;
+		left: 0.6rem;
+		top: 0.6rem;
+		z-index: 1;
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		padding: 0;
+		color: var(--deck-ink);
+		background: color-mix(in oklab, var(--deck-ground) 80%, transparent);
+		border: 1px solid color-mix(in oklab, var(--deck-ink) 25%, transparent);
+		border-radius: 50%;
+		cursor: pointer;
+		transition: rotate 0.3s ease;
+	}
+	.milk-pour-again:hover,
+	.milk-pour-again:focus-visible {
+		rotate: -40deg;
+	}
+	@container (max-width: 13rem) {
+		.milk-pour :global(.milk-pour-key) {
+			font-size: 0.66rem;
+		}
+		.milk-pour-label {
+			font-size: 0.66rem;
+			letter-spacing: 0.08em;
+		}
+	}
+	.milk-pour:not(:first-of-type) .milk-pour-again {
+		display: none;
+	}
+	.milk-pour-again svg {
+		width: 1rem;
+		height: 1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.6;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.milk-pour :global(.milk-pour-key) {
+		position: absolute;
+		inset: 0;
+		display: block;
+		pointer-events: none;
+	}
+	.milk-pour :global(.milk-pour-key li) {
+		position: absolute;
+		transform: translate(-100%, -50%);
+		opacity: 0;
+	}
+	.milk-pour :global(.milk-pour-key li.is-placed) {
 		opacity: 1;
 	}
-	.milk-pour-key {
-		display: flex;
-		flex-direction: column-reverse;
-		position: absolute;
-		top: 0.75rem;
-		left: 0.75rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		font-family: var(--font-sans);
-		font-size: 0.8rem;
-		line-height: 1.7;
-		color: var(--deck-ink);
+	.milk-pour :global(.milk-pour-key li.is-inside) {
+		transform: translate(-50%, -50%);
+		text-shadow: 0 1px 3px rgb(0 0 0 / 0.45);
 	}
-	.milk-pour-key li {
-		display: flex;
-		align-items: center;
-		gap: 0.5em;
-		transition: opacity 0.3s ease;
+	.milk-pour :global(.milk-pour-key li.is-inside .swatch) {
+		display: none;
 	}
-	.milk-pour-key li:not(.is-in) {
-		opacity: 0.3;
+	.milk-pour :global(.milk-pour-key li.is-inside),
+	.milk-pour :global(.milk-pour-key li.is-inside .note) {
+		color: oklch(0.97 0.01 90);
 	}
-	.swatch {
-		width: 0.8em;
-		height: 0.8em;
-		border-radius: 50%;
-		border: 1px solid color-mix(in oklab, var(--deck-ink) 25%, transparent);
-	}
-	.share {
-		color: var(--deck-ink-dim);
-		font-variant-numeric: tabular-nums;
-	}
-	li[data-part='water'] .swatch {
-		background: var(--water);
-	}
-	li[data-part='fat'] .swatch {
-		background: var(--fat);
-	}
-	li[data-part='lactose'] .swatch {
-		background: var(--lactose);
-	}
-	li[data-part='protein'] .swatch {
-		background: var(--protein);
-	}
-	li[data-part='minerals'] .swatch {
-		background: var(--minerals);
+	.milk-pour :global(.milk-pour-key li.is-inside.on-light),
+	.milk-pour :global(.milk-pour-key li.is-inside.on-light .note) {
+		color: oklch(0.22 0.02 70);
+		text-shadow: none;
 	}
 </style>
 
@@ -165,5 +181,14 @@ PARTS.sort((a, b) => b.share - a.share);
 
 	eachPage((signal) => {
 		for (const root of document.querySelectorAll<HTMLElement>('[data-milk-pour]')) initPour(root, signal);
+		document.addEventListener(
+			'click',
+			(e) => {
+				const again = (e.target as Element).closest?.('.milk-pour-again');
+				const scope = again?.closest('[data-viz-stage], [data-viz-phase]') ?? again?.parentElement?.parentElement;
+				for (const pour of scope?.querySelectorAll('[data-milk-pour]') ?? []) pour.dispatchEvent(new CustomEvent('pour:again'));
+			},
+			{ signal },
+		);
 	});
 </script>

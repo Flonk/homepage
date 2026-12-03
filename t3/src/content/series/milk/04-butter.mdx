@@ -4,40 +4,23 @@ description: ""
 pubDate: "October 19 2026"
 accent: "oklch(0.8 0.05 70)"
 chromeGrain: 2
-format: "deck"
-deckLayout: "sidebar"
-ground: "light"
+format: "tour"
 ---
 
-import DeckCard from "../../../components/DeckCard.astro";
-import DeckViz from "../../../components/DeckViz.astro";
-import VizPhase from "../../../components/VizPhase.astro";
+import TourStop from "../../../components/TourStop.astro";
 import VizStill from "../../../components/VizStill.astro";
-import MilkGraph from "./components/MilkGraph.astro";
 import MilkLink from "./components/MilkLink.astro";
 import MilkPour from "./components/MilkPour.astro";
+import PourPair from "./components/PourPair.astro";
 import Sources from "./components/Sources.astro";
 
-<DeckViz>
-  <VizPhase name="churn">
-    <VizStill
-      src="/assets/2026-10-19-milk-4-butter/churn.jpg"
-      alt="A tall glazed earthenware butter churn, brown with yellow decoration, its wooden dasher standing up out of the lid."
-      credit="Butter churn, Musée alsacien, Strasbourg. Ji-Elle, CC BY-SA 4.0"
-    />
-  </VizPhase>
-  <VizPhase name="churned">
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", height: "100%" }}>
-      <MilkPour label="Butter" shares={{ water: 16.2, lactose: 0.06, fat: 81.1, protein: 0.85, minerals: 0.09 }} />
-      <MilkPour label="Buttermilk" shares={{ water: 91, lactose: 4.5, fat: 0.4, protein: 3.4, minerals: 0.7 }} after />
-    </div>
-  </VizPhase>
-  <VizPhase name="products">
-    <MilkGraph />
-  </VizPhase>
-</DeckViz>
+<TourStop at="butter" side="always" col="10rem" ratio={0.5}>
+  <VizStill slot="visual"
+    src="/assets/2026-10-19-milk-4-butter/churn.jpg"
+    alt="A tall glazed earthenware butter churn, brown with yellow decoration, its wooden dasher standing up out of the lid."
+    credit="Butter churn, Musée alsacien, Strasbourg. Ji-Elle, CC BY-SA 4.0"
+  />
 
-<DeckCard>
   ## Churning
 
   Churning is the act of beating cream until it is butter.
@@ -45,9 +28,14 @@ import Sources from "./components/Sources.astro";
   The "beating" is quite literal: by applying physical force to cream, the fat 
   globules inside will collide and break, causing the fat to clump together into big blobs -- that's butter.
 
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "churned" }}>
+<TourStop at="butter" side col="24rem">
+  <PourPair slot="visual">
+    <MilkPour label="Buttermilk" shares={{ water: 91, lactose: 4.5, fat: 0.4, protein: 3.4, minerals: 0.7 }} />
+    <MilkPour label="Butter" shares={{ water: 16.2, lactose: 0.06, fat: 81.1, protein: 0.85, minerals: 0.09 }} after />
+  </PourPair>
+
   ## Butter and buttermilk
 
   Churning splits cream in two once more: butter with about 80% fat, and buttermilk, which has a similar composition to skimmed milk.
@@ -56,17 +44,17 @@ import Sources from "./components/Sources.astro";
     { label: "USDA: unsalted butter", href: "https://fdc.nal.usda.gov/food-details/173430/nutrients" },
     { label: "Indian Journal of Nutrition and Dietetics: sweet cream buttermilk", href: "https://i-scholar.in/index.php/Ijnd/article/view/105426" },
   ]} />
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "products", focus: "buttermilk" }}>
+<TourStop at="buttermilk">
   ## Buttermilk is a lie
 
   The reason why store-bought buttermilk is thick and creamy and skim milk is not, is because buttermilk undergoes a fermentation process before it is sold. This makes it tangy and thick, a bit like yogurt.
 
   Of course, you could also ferment skim milk the same way, as it's composition is similar. And as a matter of fact, most buttermilk you see on the shelves today *is* skim milk which never saw any churn at all.
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "products", focus: "butterfat" }}>
+<TourStop at="butterfat">
   ## Ghee
 
   Butter still contains a good chunk of water. <MilkLink to="butterfat">Ghee</MilkLink>, the Indian staple, drives up the fat percentage to well over 99% by simmering butter until water has boiled off and the milk solids have browned and sunk to the bottom.
@@ -74,16 +62,16 @@ import Sources from "./components/Sources.astro";
   In Austria we call this <MilkLink to="amf">Butterschmalz</MilkLink> which I'm telling you because I'm austrian. It is vegetarian which surprises a lot of people, as Schmalz usually refers to rendered animal fat.
 
   We also have to distinguish with industrially made <MilkLink to="clarified">clarified butter</MilkLink>, which uses a centrifuge to separate the fat rather than browning the milk solids. This leads to a different flavor and a more uniform product.
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "products", focus: "butterfat" }}>
+<TourStop at="butterLamp">
   ## Butter Lamps
 
   Fat has a high energy density, and can be used as a fuel source. In many cultures, <MilkLink to="butterLamp">butter lamps</MilkLink> are used in religious and ceremonial contexts, where the butter is burned to produce a long-lasting and bright flame.
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "products", focus: "butterfat" }}>
+<TourStop at="butterfat">
   ## Iowa State Fair Butter Cow
 
   Also, please read up on the <MilkLink to="iowaStateFairButterCow">Iowa State Fair Butter Cow</MilkLink> -- they've made and showcased an entire cow out of butter each year since 1911. That was a funny find that popped up during research for sure.
-</DeckCard>
+</TourStop>

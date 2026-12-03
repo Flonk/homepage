@@ -1,5 +1,5 @@
 import { pixelRatio } from '../../../../../lib/canvas';
-import { HEIGHT, FOOT, WALL, RADIUS, FINE, FINEST, ROOM, area, SPOUT_Y, SLANT, FRAME, WIDEST } from './shape';
+import { HEIGHT, FOOT, WALL, RADIUS, FINE, FINEST, ROOM, area, WIDEST, halfWidth, FILLED } from './shape';
 import { glassDrawing } from './glass';
 import { liquidDrawing } from './liquid';
 import { settling } from './settling';
@@ -10,7 +10,6 @@ let made = 0;
 export function initPour(root: HTMLElement, signal: AbortSignal) {
 	const glass = root.querySelector<HTMLCanvasElement>('canvas.pour-glass')!;
 	const caption = root.querySelector<HTMLElement>('.milk-pour-label')!;
-	const pouringCaption = root.querySelector<HTMLElement>('.milk-pour-pouring')!;
 	const gctx = glass.getContext('2d')!;
 	const layersCanvas = root.querySelector<HTMLCanvasElement>('canvas.pour-layers')!;
 	const layersCtx = layersCanvas.getContext('2d')!;
@@ -30,8 +29,73 @@ export function initPour(root: HTMLElement, signal: AbortSignal) {
 		return [...probe.getImageData(0, 0, 1, 1).data].map((v) => v / 255);
 	};
 
-	const keys = [...root.querySelectorAll<HTMLElement>('.milk-pour-key li')];
+	const keys = [...root.querySelectorAll<HTMLElement>('.milk-legend li')];
 	const showKey = () => keys.forEach((li) => li.classList.toggle('is-in', state.wanted.has(li.dataset.part!)));
+	const flip = !!root.parentElement?.matches('[data-pour-pair]');
+	const TOP_CLEAR = flip ? 4 : 44;
+	const PAD = 6;
+	const SWATCH = 14;
+	const fits = (li: HTMLElement, thick: number, wide: number) => thick >= li.offsetHeight + 2 * PAD && wide >= li.offsetWidth - (li.classList.contains('is-inside') ? 0 : SWATCH) + PAD;
+	let placedFor = -1;
+	const placeKey = () => {
+		if (state.layers.length === placedFor) return;
+		placedFor = state.layers.length;
+		let below = 0;
+		const all = state.layers.map((l) => {
+			const mid = (below + l.level) / 2;
+			const thick = (l.level - below) * state.scale;
+			below = l.level;
+			const li = keys.find((li) => li.dataset.part === parts[l.part].id)!;
+			return { li, y: state.sy(mid), within: fits(li, thick, 2 * halfWidth(mid) * state.scale) };
+		});
+		const insides = all.filter((s) => s.within);
+		const spots = all.filter((s) => !s.within);
+		spots.sort((a, z) => a.y - z.y);
+		const gap = keys[0]?.offsetHeight || 14;
+		const groups = spots.map((s) => ({ items: [s], want: s.y }));
+		const topOf = (g: { items: unknown[]; want: number }) => g.want - ((g.items.length - 1) * gap) / 2;
+		for (let merged = true; merged; ) {
+			merged = false;
+			for (let i = 1; i < groups.length; i++) {
+				const a = groups[i - 1];
+				const b = groups[i];
+				if (topOf(a) + a.items.length * gap > topOf(b)) {
+					const items = [...a.items, ...b.items];
+					groups.splice(i - 1, 2, { items, want: items.reduce((s, t) => s + t.y, 0) / items.length });
+					merged = true;
+					break;
+				}
+			}
+		}
+		let floor = TOP_CLEAR + gap / 2;
+		for (const g of groups) {
+			const top = Math.max(floor, topOf(g));
+			g.items.forEach((s, k) => (s.y = top + k * gap));
+			floor = top + g.items.length * gap;
+		}
+		for (const li of keys) {
+			const spot = spots.find((s) => s.li === li);
+			const inside = insides.find((s) => s.li === li);
+			const within = !!inside;
+			li.classList.toggle('is-placed', !!spot || within);
+			li.classList.toggle('is-inside', within);
+			if (within) {
+				const [r, g, b] = state.rgba(state.colour[parts.findIndex((p) => p.id === li.dataset.part)]);
+				li.classList.toggle('on-light', 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45);
+				li.style.left = `${state.ox}px`;
+				li.style.top = `${inside!.y}px`;
+				continue;
+			}
+			if (!spot) continue;
+			const at = (state.oy - spot.y) / state.scale;
+			const reach = (gap / 2) / state.scale;
+			const edge = Math.max(...[at - reach, at, at + reach].map((y) => halfWidth(Math.min(HEIGHT, Math.max(0, y)))));
+			li.style.left = flip
+				? `${Math.min(state.w - li.offsetWidth - 2, state.sx(edge + WALL) + 8)}px`
+				: `${Math.max(li.offsetWidth + 2, state.sx(-(edge + WALL)) - 8)}px`;
+			li.style.top = `${spot.y}px`;
+		}
+	};
 
 	const total = parts.reduce((s, p) => s + p.share, 0);
 	const liquids = parts.map((p, i) => {
@@ -68,19 +132,20 @@ export function initPour(root: HTMLElement, signal: AbortSignal) {
 		sx: (x: number) => state.ox + x * state.scale,
 		sy: (y: number) => state.oy - y * state.scale,
 	};
-	const { sx, sy } = state;
+	const { sy } = state;
 	showKey();
 
 	const glasses = host ? [...host.querySelectorAll<HTMLElement>('[data-milk-pour]')] : [];
 	const before = root.dataset.after !== undefined ? glasses[glasses.indexOf(root) - 1] : undefined;
 	const { traceGlass, drawGlass } = glassDrawing(state, gctx);
-	const { drawLayers, draw } = liquidDrawing(state, layersCtx, pouringCaption, traceGlass);
+	const { drawLayers, draw } = liquidDrawing(state, layersCtx, traceGlass);
 	const { tick, empty } = settling(state, before, drawLayers);
 
 	const resize = () => {
 		let { w, h, dpr, scale, ox, oy } = state;
 		dpr = pixelRatio();
 		const r = glass.getBoundingClientRect();
+		if (!r.width || !r.height) return;
 		w = r.width;
 		h = r.height;
 		for (const c of [glass, layersCanvas, ...liquids.map((l) => l.canvas)]) {
@@ -88,22 +153,37 @@ export function initPour(root: HTMLElement, signal: AbortSignal) {
 			c.height = Math.max(1, Math.round(h * dpr));
 		}
 		const room = caption.offsetHeight + 12;
-		scale = Math.min((h * 0.94 - 2 * room) / FRAME, (w * 0.7) / (2 * (WIDEST + WALL)));
-		ox = w * 0.58;
-		oy = h * 0.96 - room - FOOT * scale;
-		if (matchMedia('(min-width: 1100px)').matches) {
-			scale = Math.min(scale, (h * 0.3) / (HEIGHT + FOOT));
+		const tall = h;
+		const half = WIDEST + WALL;
+		const heightScale = (tall - room - 6) / (FOOT + HEIGHT + 0.06);
+		const inGlass = parts.filter((p) => state.wanted.has(p.id));
+		const poured = inGlass.reduce((s, p) => s + p.share, 0) || 1;
+		const gutterAt = (s: number) =>
+			Math.max(0, ...inGlass.filter((p) => !fits(keys.find((li) => li.dataset.part === p.id)!, (p.share / poured) * FILLED * s, 2 * WIDEST * s * 0.8)).map((p) => keys.find((li) => li.dataset.part === p.id)!.offsetWidth + (keys.find((li) => li.dataset.part === p.id)!.classList.contains('is-inside') ? SWATCH : 0)));
+		const tuck = WIDEST - halfWidth(FILLED * (flip ? 0.95 : 0.85));
+		const leftRoom = (s: number) => {
+			const wide = gutterAt(s);
+			return wide ? Math.max(0, wide + (flip ? 2 : 10) - tuck * s) : 0;
+		};
+		let gutter = leftRoom(Math.min(heightScale, (w - 8) / (2 * half)));
+		scale = Math.min(heightScale, (w - gutter - 8) / (2 * half));
+		gutter = leftRoom(scale);
+		scale = Math.min(heightScale, (w - gutter - 8) / (2 * half));
+		ox = (w - gutter - 2 * half * scale) / 2 + (flip ? 0 : gutter) + half * scale;
+		oy = tall - room - FOOT * scale;
+		if (matchMedia('(min-width: 1100px)').matches && !root.closest('[data-tour-stop]')) {
+			scale = Math.min(scale, (tall * 0.3) / (HEIGHT + FOOT));
 			ox = w / 2;
-			oy = h / 2 + ((HEIGHT - FOOT) / 2) * scale;
+			oy = tall / 2 + ((HEIGHT - FOOT) / 2) * scale;
 		}
 		Object.assign(state, { w, h, dpr, scale, ox, oy });
 		caption.style.left = `${ox}px`;
 		caption.style.top = `${sy(-FOOT) + 10}px`;
-		pouringCaption.style.left = `${sx(SLANT.x)}px`;
-		pouringCaption.style.top = `${sy(SPOUT_Y) - 8}px`;
 		for (const l of liquids) l.blur.setAttribute('stdDeviation', String(Math.max(0.8, l.radius * scale * 1.1)));
 		drawGlass();
 		drawLayers();
+		placedFor = -1;
+		placeKey();
 	};
 	const sizing = new ResizeObserver(resize);
 	sizing.observe(glass);
@@ -115,6 +195,7 @@ export function initPour(root: HTMLElement, signal: AbortSignal) {
 			tick(1 / 60);
 		for (const l of state.layers) l.shown = 1;
 		draw();
+		placeKey();
 	};
 	const set = (contents: string[]) => {
 		state.wanted = new Set(contents);
@@ -128,6 +209,7 @@ export function initPour(root: HTMLElement, signal: AbortSignal) {
 		const contents: string[] = Array.isArray(p.contents) ? p.contents : authored;
 		if (contents.length !== state.wanted.size || contents.some((id) => !state.wanted.has(id))) set(contents);
 	});
+	root.addEventListener('pour:again', () => set([...state.wanted]), { signal });
 	host?.addEventListener('viz:enter', () => {
 		state.colour = colours();
 		drawGlass();
@@ -149,6 +231,7 @@ export function initPour(root: HTMLElement, signal: AbortSignal) {
 		last = now;
 		for (; behind >= STEP; behind -= STEP) tick(STEP);
 		draw();
+		placeKey();
 	};
 	if (reduceMotion) settle();
 	requestAnimationFrame(frame);

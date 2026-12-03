@@ -5,13 +5,15 @@ import { STORIES } from './graph/stories';
 
 interface Props {
 	focus?: string;
+	tour?: boolean;
 }
 
-const { focus } = Astro.props;
+const { focus, tour = false } = Astro.props;
 import './graph/style/colours.css';
 import './graph/style/search.css';
 import './graph/style/notes.css';
 import './graph/style/story.css';
+import './graph/style/tour.css';
 ---
 
 <figure class="milk-graph" data-milk-graph="/milk-graph.json" data-focus={focus}>
@@ -49,6 +51,24 @@ import './graph/style/story.css';
 		</button>
 		<div class="milk-story-body"></div>
 	</aside>
+	{
+		tour && (
+			<aside class="milk-stop" aria-label="Slide" data-no-swipe inert>
+				<button type="button" class="milk-story-close milk-stop-close" aria-label="Hide the slide">
+					<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4L12 12M12 4L4 12"></path></svg>
+				</button>
+				<div class="milk-stop-body"></div>
+			</aside>
+		)
+	}
+	{
+		tour && (
+			<button type="button" class="milk-stop-resume" data-no-swipe hidden>
+				<span class="milk-stop-t3">T3</span>
+				<span class="milk-stop-say"></span>
+			</button>
+		)
+	}
 	{
 		Object.entries(STORIES).map(([id, Story]) => (
 			<template data-milk-story={id}>

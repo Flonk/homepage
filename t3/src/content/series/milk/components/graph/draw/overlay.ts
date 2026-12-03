@@ -2,10 +2,25 @@ import type { Node } from '../client/base';
 import { el, out } from '../render/dom';
 import { html as sourcesHtml } from '../render/Sourcing';
 import { credit } from '../render/Picture';
-import type { Bubble, Drawing, Overlay } from './types';
+import type { Box } from '../layout';
+import type { Bubble, Drawing, Overlay, Viewport } from './types';
 
 const EDGE = 12;
 const GAP = 6;
+
+export const placeBeside = (viewport: Viewport, pop: HTMLElement, box: Box) => {
+	const [x0, y0] = viewport.pictureToScreen(box.x0, box.y0);
+	const [x1, y1] = viewport.pictureToScreen(box.x1, box.y1);
+	const { canvas } = viewport;
+	const w = pop.offsetWidth;
+	const h = pop.offsetHeight;
+	const left = Math.max(EDGE, Math.min(x0, viewport.paneWidth - w - EDGE));
+	const below = y1 + GAP + h <= viewport.paneHeight - EDGE || y0 - GAP - h < EDGE;
+	const top = Math.max(EDGE, below ? Math.min(y1 + GAP, viewport.paneHeight - h - EDGE) : y0 - GAP - h);
+	pop.style.left = `${canvas.offsetLeft + left}px`;
+	pop.style.top = `${canvas.offsetTop + top}px`;
+	pop.style.transformOrigin = `${(x0 + x1) / 2 - left}px ${(below ? y0 : y1) - top}px`;
+};
 
 export const makeOverlay = (G: Drawing): Overlay => {
 	const { viewport, search } = G;
@@ -58,6 +73,7 @@ export const makeOverlay = (G: Drawing): Overlay => {
 
 	const open = (b: Bubble) => {
 		const n = b.node;
+		if (b.kind === 't3' && G.tour?.opensAt(n)) return;
 		const says = { t3: () => [told(n)], wikipedia: () => wikipedia(n), claude: () => about(n) }[b.kind]();
 		body.replaceChildren(heading(displayName(n), b.kind), ...says);
 		body.scrollTop = 0;
@@ -65,17 +81,7 @@ export const makeOverlay = (G: Drawing): Overlay => {
 		pop.classList.toggle('is-claude', b.kind === 'claude');
 		pop.setAttribute('aria-label', b.kind === 't3' ? `A story of ${displayName(n)}` : `About ${displayName(n)}`);
 
-		const [x0, y0] = viewport.pictureToScreen(b.box.x0, b.box.y0);
-		const [x1, y1] = viewport.pictureToScreen(b.box.x1, b.box.y1);
-		const { canvas } = viewport;
-		const w = pop.offsetWidth;
-		const h = pop.offsetHeight;
-		const left = Math.max(EDGE, Math.min(x0, viewport.paneWidth - w - EDGE));
-		const below = y1 + GAP + h <= viewport.paneHeight - EDGE || y0 - GAP - h < EDGE;
-		const top = below ? Math.min(y1 + GAP, Math.max(EDGE, viewport.paneHeight - h - EDGE)) : y0 - GAP - h;
-		pop.style.left = `${canvas.offsetLeft + left}px`;
-		pop.style.top = `${canvas.offsetTop + top}px`;
-		pop.style.transformOrigin = `${(x0 + x1) / 2 - left}px ${(below ? y0 : y1) - top}px`;
+		placeBeside(viewport, pop, b.box);
 		pop.classList.add('is-open');
 		pop.inert = false;
 		overlay.shown = b;

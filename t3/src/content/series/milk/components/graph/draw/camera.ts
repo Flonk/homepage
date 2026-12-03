@@ -55,6 +55,7 @@ export const makeCamera = (G: Drawing): Camera => {
 			viewport.zoom = e.transform;
 			if (G.pointer.shownRemark) G.pointer.showRemark(null);
 			if (G.overlay.shown) G.overlay.close();
+			G.tour?.follow();
 			G.frames.moving = true;
 			clearTimeout(stillTimer);
 			stillTimer = window.setTimeout(() => {

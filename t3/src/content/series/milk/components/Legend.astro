@@ -1,0 +1,70 @@
+---
+interface Item {
+	id?: string;
+	label: string;
+	swatch: string;
+	size?: string;
+	note?: string;
+}
+
+interface Props {
+	items: Item[];
+	label?: string;
+	class?: string;
+}
+
+const { items, label, class: className } = Astro.props;
+---
+
+<ul class:list={['milk-legend', className]} aria-label={label}>
+	{
+		items.map((item) => (
+			<li data-part={item.id} style={`--swatch: ${item.swatch}${item.size ? `; --swatch-size: ${item.size}` : ''}`}>
+				<span class="swatch" />
+				{item.label}
+				{item.note && <span class="note">{item.note}</span>}
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.milk-legend {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.2rem 0.75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-family: var(--font-sans);
+		font-size: 0.72rem;
+		line-height: 1.4;
+		color: var(--deck-ink);
+	}
+	li {
+		display: flex;
+		align-items: center;
+		gap: 0.35em;
+		white-space: nowrap;
+		transition: opacity 0.3s ease;
+	}
+	.swatch {
+		display: grid;
+		place-items: center;
+		width: 0.8em;
+		height: 0.8em;
+	}
+	.swatch::before {
+		content: '';
+		width: var(--swatch-size, 0.8em);
+		height: var(--swatch-size, 0.8em);
+		border-radius: 50%;
+		background: var(--swatch);
+		box-shadow: 0 0 0 1px color-mix(in oklab, var(--deck-ink) 25%, transparent);
+	}
+	.note {
+		color: var(--deck-ink-dim);
+		font-variant-numeric: tabular-nums;
+	}
+</style>

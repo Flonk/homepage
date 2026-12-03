@@ -4,48 +4,15 @@ description: ""
 pubDate: "October 22 2026"
 accent: "oklch(0.8 0.05 70)"
 chromeGrain: 2
-format: "deck"
-deckLayout: "sidebar"
-ground: "light"
+format: "tour"
 ---
 
-import DeckCard from "../../../components/DeckCard.astro";
-import DeckViz from "../../../components/DeckViz.astro";
+import TourStop from "../../../components/TourStop.astro";
 import VizPair from "../../../components/VizPair.astro";
-import VizPhase from "../../../components/VizPhase.astro";
 import VizStill from "../../../components/VizStill.astro";
-import MilkGraph from "./components/MilkGraph.astro";
 import MilkLink from "./components/MilkLink.astro";
-import Sources from "./components/Sources.astro";
 
-<DeckViz>
-  <VizPhase name="products">
-    <MilkGraph focus="rennetCurd" />
-  </VizPhase>
-  <VizPhase name="curd">
-    <VizStill
-      src="/assets/2026-10-22-milk-7-cheese/curd.jpg"
-      alt="A pot of curdled milk: white clumps of curd floating in thin, yellowish whey."
-      credit="Curdled milk. leesean from New York, USA, CC BY-SA 2.0"
-    />
-  </VizPhase>
-  <VizPhase name="cut">
-    <VizPair>
-      <VizStill
-        src="/assets/2026-10-22-milk-7-cheese/cutting.jpg"
-        alt="A steel cheese vat full of cut curd and whey, with a mechanical stirrer turning through it and a cheesemaker reaching in with a paddle."
-        credit="Cut: Separating the curd and whey. Jesse Gillies, CC BY 2.0"
-      />
-      <VizStill
-        src="/assets/2026-10-22-milk-7-cheese/fresh.jpg"
-        alt="A round of white queso fresco on a plate, with a wedge cut out of it."
-        credit="Drained: Queso fresco. Geoff, CC BY-SA 3.0"
-      />
-    </VizPair>
-  </VizPhase>
-</DeckViz>
-
-<DeckCard vizProps={{ phase: "products", focus: "rennetCurd" }}>
+<TourStop at="rennetCurd">
   ## Cheese
 
   Ah, cheese. Like winemaking, it is an art as much as a science, with countless varieties and techniques that have evolved over centuries. Cheese.com lists over 2000 cheeses and if I walk over to my local cheesemonger he will have many that aren't even on that list.
@@ -55,9 +22,15 @@ import Sources from "./components/Sources.astro";
   > — Charles de Gaulle, about France
 
   Talking about cheese in like 10 slides will barely scratch the surface of what there is to know. Nevertheless, most cheese starts with the same basic process: milk, acid or rennet, and time.
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "curd" }}>
+<TourStop at="rennetCurd" side fit col="15rem" ratio={0.9}>
+  <VizStill slot="visual"
+    src="/assets/2026-10-22-milk-7-cheese/curd.jpg"
+    alt="A pot of curdled milk: white clumps of curd floating in thin, yellowish whey."
+    credit="Curdled milk. leesean from New York, USA, CC BY-SA 2.0"
+  />
+
   ## Cows make cheese
 
   When a young calf drinks its mother's milk, it is consuming all of the nutrients it needs to grow. To get these nutrients out of the milk, the calf's digestive system makes the milk curdle in its stomach, by adding rennet, an enzyme.
@@ -67,9 +40,22 @@ import Sources from "./components/Sources.astro";
   This is the same process cheesemakers use to make cheese: they add rennet to milk, let it set into a gel, and then separate the curds from the whey. Rennet was actually collected from the stomachs of young calves until not very long ago, though since the 1970s, microbial and genetically engineered rennet have become common.
 
   Some cheeses are also made by using acid to curdle the milk, but this usually results in a softer, more delicate curd compared to rennet-curd cheeses.
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "cut" }}>
+<TourStop at="freshCheese" fit>
+  <VizPair slot="visual">
+    <VizStill
+      src="/assets/2026-10-22-milk-7-cheese/cutting.jpg"
+      alt="A steel cheese vat full of cut curd and whey, with a mechanical stirrer turning through it and a cheesemaker reaching in with a paddle."
+      credit="Cut: Separating the curd and whey. Jesse Gillies, CC BY 2.0"
+    />
+    <VizStill
+      src="/assets/2026-10-22-milk-7-cheese/fresh.jpg"
+      alt="A round of white queso fresco on a plate, with a wedge cut out of it."
+      credit="Drained: Queso fresco. Geoff, CC BY-SA 3.0"
+    />
+  </VizPair>
+
   ## Cut, drain, done
 
   In a dairy, the set gel is cut with wire harps into small cubes, and stirred so the whey can run out of them. The smaller the cubes, the more whey escapes.
@@ -77,9 +63,9 @@ import Sources from "./components/Sources.astro";
   Drain the whey off, press the curd together lightly, add a bit of salt, and you already have cheese: <MilkLink to="freshCheese">fresh cheese</MilkLink> like <MilkLink to="quesoFresco">queso fresco</MilkLink> is little more than this, eaten within days.
 
   Every other cheese basically takes this curd, and then tries to facilitate the right kinds of microbes to grow so you get all these complex flavours that make cheese so interesting.
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "products", focus: "brieDeMeaux" }}>
+<TourStop at="brieDeMeaux">
   ## Brie
 
   Take <MilkLink to="brieDeMeaux">Brie de Meaux</MilkLink>, a <MilkLink to="bloomy">bloomy-rind</MilkLink> cheese from just east of Paris.
@@ -87,9 +73,9 @@ import Sources from "./components/Sources.astro";
   Unlike in lots of other cheeses, the curd is barely pressed, leaving a lot of water in it. The wheels are salted, and the surface is covered with *Penicillium camemberti*, a white mould. Within about two weeks it has grown the fuzzy white rind, and its enzymes start digesting the cheese from the outside in. After six to eight weeks the chalky curd has turned into the creamy interior that Brie is known for.
 
   <MilkLink to="parmigianoReggiano">Parmesan</MilkLink> is the opposite end. The raw milk is partly skimmed, the curd is cut into grains the size of rice and cooked to over 50 °C in copper vats, then pressed into huge wheels, soaked in brine and aged for at least a year. By then it has dried out so much that it breaks into crumbly, crunchy flakes instead of slicing.
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "products", focus: "bloomy" }}>
+<TourStop at="bloomy">
   ## Mould and smear
 
   A lot of the flavour comes from what grows on the cheese while it ripens.
@@ -99,9 +85,9 @@ import Sources from "./components/Sources.astro";
   <MilkLink to="blue">Blue cheese</MilkLink> is pierced with needles, and the blue mould grows along the air channels.
 
   <MilkLink to="washed">Washed-rind</MilkLink> cheeses are rubbed with brine every few days, which lets sticky orange smear bacteria take over the rind. They're the reason <MilkLink to="epoisses">Époisses</MilkLink> smells like feet.
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "products", focus: "alpine" }}>
+<TourStop at="alpine">
   ## Tricks of the trade
 
   Every family has its one trick:
@@ -111,12 +97,12 @@ import Sources from "./components/Sources.astro";
   - <MilkLink to="washedCurd">Gouda</MilkLink> curd has some of its whey swapped for water, so less acid forms and it stays smooth and sweet.
   - <MilkLink to="pastaFilata">Mozzarella</MilkLink> curd is soured, then kneaded and stretched in hot water until it's stringy.
   - <MilkLink to="brined">Feta</MilkLink> ripens and is sold under brine, so it never grows a rind at all.
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "products", focus: "insect" }}>
+<TourStop at="insect">
   ## The weird ones
 
   Some cheeses let animals do the ripening. The rind of <MilkLink to="mimolette">Mimolette</MilkLink> and German <MilkLink to="milbenkase">Milbenkäse</MilkLink> is eaten by cheese mites, and Sardinia's <MilkLink to="casuMarzu">casu marzu</MilkLink> is full of live fly larvae that turn the inside to goo.
 
   And at the other end, there's <MilkLink to="processed">processed cheese</MilkLink>: real cheese ground up, melted with emulsifying salts and poured into slices that melt perfectly every time. <MilkLink to="americanCheese">American cheese</MilkLink> is the famous one.
-</DeckCard>
+</TourStop>

@@ -15,7 +15,7 @@ const page = ({ image }: SchemaContext) =>
 		title: z.string(),
 		part: z.string().optional(),
 		description: z.string().default(''),
-		format: z.enum(['prose', 'deck']).default('prose'),
+		format: z.enum(['prose', 'deck', 'tour']).default('prose'),
 		ground: z.enum(['light', 'dark']).default('light'),
 		deckSplit: z.number().min(20).max(80).default(50),
 		deckLayout: z.enum(['stacked', 'sidebar']).default('stacked'),

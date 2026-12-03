@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
 import DeckPost from '../../layouts/DeckPost.astro';
+import TourPost from '../../layouts/TourPost.astro';
 import type { SeriesLink } from '../../series';
 import { loadSite, type Page } from '../../site';
 
@@ -45,6 +46,14 @@ const { page, prevPart, nextPart, seriesParts, to } = Astro.props;
 const Content = page && (await render(page.entry)).Content;
 
 const Layout = page?.data.format === 'deck' ? DeckPost : BlogPost;
+const tour =
+	page?.data.format === 'tour'
+		? await Promise.all(
+				(page.series?.chapters ?? [page])
+					.filter((p) => p.data.format === 'tour' && (!p.data.hidden || p === page || page.series?.data.hidden))
+					.map(async (p) => ({ href: p.href, title: p.data.title, fullTitle: p.fullTitle ?? p.data.title, Content: (await render(p.entry)).Content })),
+			)
+		: null;
 ---
 
 {to ? (
@@ -58,6 +67,14 @@ const Layout = page?.data.format === 'deck' ? DeckPost : BlogPost;
 		</head>
 		<body><a href={to}>{to}</a></body>
 	</html>
+) : tour && page ? (
+	<TourPost {...page.data} fullTitle={page.fullTitle}>
+		{tour.map(({ href, title, fullTitle, Content }) => (
+			<div data-tour-chapter data-href={href} data-title={title} data-full-title={fullTitle}>
+				<Content />
+			</div>
+		))}
+	</TourPost>
 ) : (
 	page && Content && (
 		<Layout

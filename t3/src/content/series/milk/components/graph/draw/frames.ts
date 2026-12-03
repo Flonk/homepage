@@ -8,6 +8,7 @@ import { makeGrid } from './grid';
 
 const OVERVIEW_PX = 4096;
 const OVERVIEW_AT_ONCE = 16;
+const GLOW = 'oklch(0.86 0.15 85 / 0.9)';
 
 export const makeFramePainter = (G: Drawing): FramePainter => {
 	const { signal, layout, viewport, highlight, pillPainter, sprites } = G;
@@ -112,6 +113,20 @@ export const makeFramePainter = (G: Drawing): FramePainter => {
 		for (const n of relabel) {
 			if (layout.hasStepLabel(n) && inSight(layout.stepLabelBox(n))) pillPainter.drawStepLabel(ctx, n, asUnder);
 			if (layout.hasCardChain(n) && inSight(layout.cardChainOf(n).area)) pillPainter.drawCardChain(ctx, n, asUnder);
+		}
+		const glowing = G.tour?.glowing();
+		if (glowing && inSight(layout.pillShadowBox(glowing))) {
+			ctx.save();
+			ctx.shadowColor = GLOW;
+			ctx.shadowBlur = 26 * dpr;
+			ctx.fillStyle = GLOW;
+			ctx.beginPath();
+			if (glowing === layout.root) ctx.arc(glowing.x, glowing.y, layout.milkRadius, 0, Math.PI * 2);
+			else ctx.roundRect(glowing.x - glowing.w / 2, glowing.y - glowing.h / 2, glowing.w, glowing.h, glowing.h * 0.2);
+			ctx.fill();
+			ctx.fill();
+			ctx.restore();
+			if (glowing !== layout.root) for (const sprite of sprites.pillSpritesOf([glowing])) sprite.draw(ctx, s);
 		}
 		drawSelectedOnTop(s);
 		if (inSight(layout.pillShadowBox(layout.root))) pillPainter.drawMilk(ctx, layout.root, s);

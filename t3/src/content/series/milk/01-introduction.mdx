@@ -4,24 +4,13 @@ description: ""
 pubDate: "October 18 2026"
 accent: "oklch(0.8 0.05 70)"
 chromeGrain: 2
-format: "deck"
-deckLayout: "sidebar"
-ground: "light"
+format: "tour"
 ---
 
-import DeckCard from "../../../components/DeckCard.astro";
-import DeckViz from "../../../components/DeckViz.astro";
-import VizPhase from "../../../components/VizPhase.astro";
-import MilkGraph from "./components/MilkGraph.astro";
+import TourStop from "../../../components/TourStop.astro";
 import MilkLink from "./components/MilkLink.astro";
 
-<DeckViz>
-  <VizPhase name="products">
-    <MilkGraph />
-  </VizPhase>
-</DeckViz>
-
-<DeckCard>
+<TourStop>
   ## Milk
 
   Milk! It's one of the most versatile animal products in the world, perhaps second only to meat.
@@ -31,17 +20,17 @@ import MilkLink from "./components/MilkLink.astro";
   Humans then went one step further and evolved to keep drinking it as adults -- Lactase persistence is one of the strongest signals of recent natural selection anywhere in our genome.
 
   Now, keeping 270 million cows perpetually pregnant so they give milk is at best ethically questionable, but let's not talk politics today.
-</DeckCard>
+</TourStop>
 
-<DeckCard>
+<TourStop>
   ## Milk Products
 
   The sheer amount of dairy products is staggering. Sure, you know <MilkLink to="yoghurt">yogurt</MilkLink>, <MilkLink to="rennetCurd">cheese</MilkLink>, and <MilkLink to="butter">butter</MilkLink>. If you're a gym bro with a protein shake habit, you might also be familiar with <MilkLink to="wpi">whey isolate</MilkLink> which is essentially cheese byproduct.
 
   But did you know that milk makes it's way into pretty much every <MilkLink to="inhalers">Asthma inhaler</MilkLink> and onto <MilkLink to="beerLabelGlue">beer bottles</MilkLink>? Have you heard of <MilkLink to="bakedMilk">baked milk</MilkLink>? No? Didn't think so. In mongolia they even ferment milk and then <MilkLink to="arkhi">distill it into liquor</MilkLink>. That must taste so strange!
-</DeckCard>
+</TourStop>
 
-<DeckCard>
+<TourStop>
   ## Disclaimer
 
   I'm just a dude with a Claude subscription. I've tried being thorough but especially the regional milk products can be tricky, and often there is no good data available. Also, industrial recipes offen differ
@@ -50,4 +39,4 @@ import MilkLink from "./components/MilkLink.astro";
   Anyway, feel free to drop me a message if you notice any grave mistakes.
 
   Let's start at the beginning!
-</DeckCard>
+</TourStop>

@@ -4,41 +4,16 @@ description: ""
 pubDate: "October 21 2026"
 accent: "oklch(0.8 0.05 70)"
 chromeGrain: 2
-format: "deck"
-deckLayout: "sidebar"
-ground: "light"
+format: "tour"
 ---
 
-import DeckCard from "../../../components/DeckCard.astro";
-import DeckViz from "../../../components/DeckViz.astro";
-import VizPhase from "../../../components/VizPhase.astro";
+import TourStop from "../../../components/TourStop.astro";
 import VizStill from "../../../components/VizStill.astro";
 import VizPair from "../../../components/VizPair.astro";
-import MilkGraph from "./components/MilkGraph.astro";
 import MilkLink from "./components/MilkLink.astro";
 import Sources from "./components/Sources.astro";
 
-<DeckViz>
-  <VizPhase name="products">
-    <MilkGraph focus="yoghurt" />
-  </VizPhase>
-  <VizPhase name="styles">
-    <VizPair>
-      <VizStill
-        src="/assets/2026-10-21-milk-6-yoghurt/set.jpg"
-        alt="An opened yoghurt cup with a spoon lifting out a firm, clean-edged chunk of set yoghurt."
-        credit="Set: Bayernland Echt Bulgara Joghurt. Roy Zuo, CC BY-SA 4.0"
-      />
-      <VizStill
-        src="/assets/2026-10-21-milk-6-yoghurt/stirred.jpg"
-        alt="A cup of natural yoghurt with a spoon pulling up a smooth, flowing ribbon of stirred yoghurt."
-        credit="Stirred: Ehrmann natural yoghurt. Tiia Monto, CC BY-SA 4.0"
-      />
-    </VizPair>
-  </VizPhase>
-</DeckViz>
-
-<DeckCard vizProps={{ phase: "products" }}>
+<TourStop at="yoghurt">
   ## Yoghurt
 
   <MilkLink to="yoghurt">Yoghurt</MilkLink> is milk fermented by two bacteria working together: *Streptococcus thermophilus* and *Lactobacillus delbrueckii* subsp. *bulgaricus*. Ferment milk with anything else and, strictly speaking, what you get isn't yoghurt.
@@ -48,18 +23,31 @@ import Sources from "./components/Sources.astro";
   <Sources links={[
     { label: "Codex Alimentarius: Standard for Fermented Milks (CXS 243-2003)", href: "https://www.fao.org/input/download/standards/400/CXS_243e.pdf" },
   ]} />
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "styles" }}>
+<TourStop at="yoghurt" fit>
+  <VizPair slot="visual">
+    <VizStill
+      src="/assets/2026-10-21-milk-6-yoghurt/set.jpg"
+      alt="An opened yoghurt cup with a spoon lifting out a firm, clean-edged chunk of set yoghurt."
+      credit="Set: Bayernland Echt Bulgara Joghurt. Roy Zuo, CC BY-SA 4.0"
+    />
+    <VizStill
+      src="/assets/2026-10-21-milk-6-yoghurt/stirred.jpg"
+      alt="A cup of natural yoghurt with a spoon pulling up a smooth, flowing ribbon of stirred yoghurt."
+      credit="Stirred: Ehrmann natural yoghurt. Tiia Monto, CC BY-SA 4.0"
+    />
+  </VizPair>
+
   ## Set and stirred
 
   Yoghurt right after it is made is reminiscent of cheese curd, and when you take a spoonful of it, it holds it's shape. This is referred to as *set-style yoghurt* and though uncommon nowadays, you can still find it in supermarkets; it's made by fermenting the milk directly in the cup it's sold in. *Stirred yoghurt* is made by taking the yoghurt and stirring it a bit. This makes it nice and creamy.
 
   Plain natural stirred yoghurt is my guilty pleasure. It tastes like creamy nonsense, I could eat kilos of it and frequently do. In fact I'm having one right now! Set-style I'm very much not a fan of, it has uneven texture and then sometimes some whey separates and yeah it's just weird I don't know.
-</DeckCard>
+</TourStop>
 
 
-<DeckCard vizProps={{ phase: "products", focus: "greek" }}>
+<TourStop at="greek">
   ## Greek yoghurt
 
   <MilkLink to="greek">Greek yoghurt</MilkLink> is yoghurt with some of the whey strained off, through cloth or, industrially, in a centrifuge. The remaining yoghurt is thicker, and higher in fat and protein. The middle east also has <MilkLink to="labneh">Labneh</MilkLink>, which is essentially Greek yoghurt strained even further.
@@ -67,10 +55,10 @@ import Sources from "./components/Sources.astro";
   The whey that comes out is sour <MilkLink to="acidWhey">acid whey</MilkLink>. Getting rid of it is so hard that it is considered a form of environmental pollution.
 
   Some greek yoghurt is sold as 0% fat -- this is achieved by fermenting skim milk instead of regular milk. This is exactly how <MilkLink to="skyr">Skyr</MilkLink> is made, too!
-</DeckCard>
+</TourStop>
 
 
-<DeckCard vizProps={{ phase: "products", focus: "skyr" }}>
+<TourStop at="skyr">
   ## Skyr
 
   <MilkLink to="skyr">Skyr</MilkLink> might be Iceland's most famous export next to Björk.
@@ -87,18 +75,18 @@ import Sources from "./components/Sources.astro";
     { label: "Wikipedia: Skyr", href: "https://en.wikipedia.org/wiki/Skyr" },
     { label: "Tetra Pak Dairy Processing Handbook: Fermented milk products", href: "https://dairyprocessinghandbook.tetrapak.com/chapter/fermented-milk-products" },
   ]} />
-</DeckCard>
+</TourStop>
 
 
-<DeckCard vizProps={{ phase: "products", focus: "ayran" }}>
+<TourStop at="ayran">
   ## Ayran
 
   If you add water rather than remove it, and add some salt, you get the famous turkish <MilkLink to="ayran">Ayran</MilkLink> -- or doogh, or salted lassi, depending on where you are.
 
   Ayran was a bit of an acquired taste for me but I grew to enjoy it; it's now a must when grabbing kebab from the local kebab shop.
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "products", focus: "probioticYoghurt" }}>
+<TourStop at="probioticYoghurt">
   ## Quasi-yoghurt
 
   Most people would likely assume that <MilkLink to="yakult">Yakult</MilkLink> is some form of yoghurt drink, but given that it is fermented with *L. casei Shirota*, and not via traditional yoghurt bacteria, it legally and technically isn't yoghurt at all.
@@ -109,9 +97,9 @@ import Sources from "./components/Sources.astro";
     { label: "Wikipedia: Actimel", href: "https://en.wikipedia.org/wiki/Actimel" },
     { label: "Wikipedia: Yakult", href: "https://en.wikipedia.org/wiki/Yakult" },
   ]} />
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "products", focus: "viili" }}>
+<TourStop at="viili">
   ## Viili
 
   To close off the yoghurt chapter I'd like to highlight Finland's oddball <MilkLink to="viili">Viili</MilkLink>, which is *slimy* yoghurt.
@@ -135,4 +123,4 @@ import Sources from "./components/Sources.astro";
   <Sources links={[
     { label: "Wikipedia: Viili", href: "https://en.wikipedia.org/wiki/Viili" },
   ]} />
-</DeckCard>
+</TourStop>

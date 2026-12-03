@@ -4,32 +4,16 @@ description: ""
 pubDate: "October 19 2026"
 accent: "oklch(0.8 0.05 70)"
 chromeGrain: 2
-format: "deck"
-deckLayout: "sidebar"
-ground: "light"
+format: "tour"
 ---
 
-import DeckCard from "../../../components/DeckCard.astro";
-import DeckViz from "../../../components/DeckViz.astro";
-import VizPhase from "../../../components/VizPhase.astro";
-import MilkGraph from "./components/MilkGraph.astro";
+import TourStop from "../../../components/TourStop.astro";
 import MilkLink from "./components/MilkLink.astro";
 import MilkPour from "./components/MilkPour.astro";
+import PourPair from "./components/PourPair.astro";
 import Sources from "./components/Sources.astro";
 
-<DeckViz>
-  <VizPhase name="products">
-    <MilkGraph focus="rawCream" />
-  </VizPhase>
-  <VizPhase name="separated">
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", height: "100%" }}>
-      <MilkPour label="Cream" shares={{ water: 57.7, lactose: 2.84, fat: 36.1, protein: 2.84, minerals: 0.53 }} />
-      <MilkPour label="Skimmed milk" shares={{ water: 90.8, lactose: 4.86, fat: 0.18, protein: 3.37, minerals: 0.75 }} after />
-    </div>
-  </VizPhase>
-</DeckViz>
-
-<DeckCard>
+<TourStop at="rawCream">
   ## Cream
 
   I just said that fat globules in the milk make it so you don't see an oily layer floating on top.
@@ -38,9 +22,14 @@ import Sources from "./components/Sources.astro";
 
   This is how cream was harvested traditionally -- just let the milk sit and skim the cream off the top. After a day you get to eat fresh cream, and if you leave it for a bit longer, the cream will
   turn sour -- that's <MilkLink to="culturedCream">sour cream</MilkLink>!
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "separated" }}>
+<TourStop at="rawCream" side col="24rem">
+  <PourPair slot="visual">
+    <MilkPour label="Skimmed milk" shares={{ water: 90.8, lactose: 4.86, fat: 0.18, protein: 3.37, minerals: 0.75 }} />
+    <MilkPour label="Cream" shares={{ water: 57.7, lactose: 2.84, fat: 36.1, protein: 2.84, minerals: 0.53 }} after />
+  </PourPair>
+
   ## Industrial Cream
 
   In industrial settings cream is made by centrifuging milk. Since fat is lighter than water, spinning the milk very fast flings the heavier <MilkLink to="skimRaw">skimmed milk</MilkLink> outwards, while the fat gathers towards the middle and is drawn off as <MilkLink to="rawCream">raw cream</MilkLink>.
@@ -51,18 +40,18 @@ import Sources from "./components/Sources.astro";
     { label: "USDA: heavy cream", href: "https://fdc.nal.usda.gov/food-details/170859/nutrients" },
     { label: "USDA: skimmed milk", href: "https://fdc.nal.usda.gov/food-details/173432/nutrients" },
   ]} />
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "products" }}>
+<TourStop at="cream">
   ## Industrial Cream
 
   Cream products exist with varying fat contents, but they are all just centrifuged cream with skim milk mixed back to <MilkLink to="cream">hit a target fet percentage</MilkLink>.
 
   That's right -- heavy cream and half-and-half are more or less the same thing.
 
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ phase: "products" }}>
+<TourStop at="skimmed">
   ## Skim Milk
 
   <MilkLink to="skimmed">Skim Milk</MilkLink> has historically been a low-value byproduct used for animal feed, but the remaining proteins and sugars are still valuable and have found applications in industrial settings. <MilkLink to="skimmedPowder">Skim milk powder</MilkLink> is in a lot of <MilkLink to="milkChocolate">candy bars</MilkLink> like mars or snickers, and microfiltration is used to turn skim milk into <MilkLink to="wpi">whey protein isolate</MilkLink>, (again for the gym bros; also made from whey).
@@ -70,9 +59,9 @@ import Sources from "./components/Sources.astro";
   <MilkLink to="acidCasein">Casein</MilkLink> makes for a good <MilkLink to="caseinGlue">adhesive</MilkLink> that can be used to get beer labels to stick on wet bottles (and that can still be washed off easily), and <MilkLink to="galalith">Galalith</MilkLink> is a plastic made from casein that was used for buttons and jewelry.
 
   Oh, and of course my personal favourite -- they use skim milk powder as <MilkLink to="filmSetCocaine">fake cocaine</MilkLink> on film sets. Let's snort some lactose, yo!
-</DeckCard>
+</TourStop>
 
-<DeckCard>
+<TourStop at="clotted">
   ## We need more fat!
 
   Cream has ~35% fat, but fat is delicious and high in calories, so a lot of effort throughout the ages has gone into isolating and concentrating more of it.
@@ -80,4 +69,4 @@ import Sources from "./components/Sources.astro";
   <MilkLink to="clotted">Kaymak</MilkLink>, serbian staple food, is made by slowly heating milk or cream and then letting it cool, allowing the fat to rise and form a thick layer that is skimmed off. If you've never had it you should try! The 60+% fat content will give you heart palpitations but it is absolutely delicious.
 
   The most common approach however is churning cream into <MilkLink to="butter">Butter</MilkLink>.
-</DeckCard>
+</TourStop>

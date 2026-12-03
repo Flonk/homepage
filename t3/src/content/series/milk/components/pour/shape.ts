@@ -55,6 +55,7 @@ export const FINE = 0.0112;
 export const FINEST = FINE / 2;
 export const DRAWN = 1.6;
 const FILL = 0.68;
+export const FILLED = FILL * HEIGHT;
 export const ROOM = 2.1;
 export let area = 0;
 for (let y = 0; y < FILL * HEIGHT; y += 0.005) area += 2 * halfWidth(y) * 0.005;

@@ -5,7 +5,7 @@ import { loadSite, newestFirst } from '../site';
 
 const builtAt = Date.now();
 const [latest] = (await loadSite()).pages
-	.filter((page) => !page.data.hidden && page.data.format !== 'deck')
+	.filter((page) => !page.data.hidden && page.data.format === 'prose')
 	.filter((page) => page.data.pubDate.valueOf() <= builtAt)
 	.sort(newestFirst);
 

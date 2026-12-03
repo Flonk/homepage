@@ -4,25 +4,14 @@ description: ""
 pubDate: "October 20 2026"
 accent: "oklch(0.8 0.05 70)"
 chromeGrain: 2
-format: "deck"
-deckLayout: "sidebar"
-ground: "light"
+format: "tour"
 ---
 
-import DeckCard from "../../../components/DeckCard.astro";
-import DeckViz from "../../../components/DeckViz.astro";
-import VizPhase from "../../../components/VizPhase.astro";
-import MilkGraph from "./components/MilkGraph.astro";
+import TourStop from "../../../components/TourStop.astro";
 import MilkLink from "./components/MilkLink.astro";
 import Sources from "./components/Sources.astro";
 
-<DeckViz>
-  <VizPhase name="products">
-    <MilkGraph focus="homogenised" />
-  </VizPhase>
-</DeckViz>
-
-<DeckCard>
+<TourStop at="homogenised">
   ## Homogenization
 
   To prevent a layer of cream forming on top of milk, the milk in your fridge will have been <MilkLink to="homogenised">homogenised</MilkLink>.
@@ -34,9 +23,9 @@ import Sources from "./components/Sources.astro";
   <Sources links={[
     { label: "Tetra Pak Dairy Processing Handbook: Homogenizers", href: "https://dairyprocessinghandbook.tetrapak.com/chapter/homogenizers" },
   ]} />
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ focus: "pasteurised" }}>
+<TourStop at="pasteurised">
   ## Pasteurization
 
   <MilkLink to="pasteurised">Pasteurization</MilkLink> is a heat treatment process famously invented by Louis Pasteur to kill harmful bacteria in food and beverages, making it shelf-stable for a longer period.
@@ -50,9 +39,9 @@ import Sources from "./components/Sources.astro";
     { label: "US 21 CFR 1240.61", href: "https://www.law.cornell.edu/cfr/text/21/1240.61" },
     { label: "Tetra Pak Dairy Processing Handbook", href: "https://dairyprocessinghandbook.tetrapak.com/chapter/pasteurized-and-esl-dairy-products" },
   ]} />
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ focus: "uht" }}>
+<TourStop at="uht">
   ## Sterilization
 
   Pasteurization kills most bacteria but not all, and not their spores. To get shelf-life into months, you have to heat it to higher temperatures.
@@ -64,9 +53,9 @@ import Sources from "./components/Sources.astro";
   <Sources links={[
     { label: "Tetra Pak Dairy Processing Handbook: Long life dairy products", href: "https://dairyprocessinghandbook.tetrapak.com/chapter/long-life-dairy-products" },
   ]} />
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ focus: "certified" }}>
+<TourStop at="certified">
   ## Raw milk
 
   You can also drink unpasteurized milk straight from the cow, and some shops or farm even sell <MilkLink to="certified">raw milk</MilkLink>.
@@ -75,4 +64,4 @@ import Sources from "./components/Sources.astro";
   <MilkLink to="certified">Raw milk</MilkLink> can taste a bit cow-y and I usually don't buy milk for straight up consumption so I'll rarely spend the money, but do try it out, it's super creamy and a little sweet!
 
   Keep in mind that it will turn sour after a few days, and go off faster than pasteurized milk.
-</DeckCard>
+</TourStop>

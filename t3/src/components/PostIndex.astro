@@ -44,12 +44,12 @@ const entries: Entry[] = [
 
 const slideTitles = (post: Post): string[] | null => {
 	const body = post.entry.body;
-	if (post.data.format !== 'deck' || !body) return null;
+	if (post.data.format === 'prose' || !body) return null;
 	return body
-		.split(/<DeckCard\b/)
+		.split(/<(?:DeckCard|TourStop)\b/)
 		.slice(1)
 		.map((card, i) => {
-			const heading = card.split('</DeckCard>')[0].match(/^\s*#{1,6}\s+(.+)$/m)?.[1];
+			const heading = card.split(/<\/(?:DeckCard|TourStop)>/)[0].match(/^\s*#{1,6}\s+(.+)$/m)?.[1];
 			if (!heading) return `Card ${i + 1}`;
 			return heading
 				.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')

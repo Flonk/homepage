@@ -18,11 +18,13 @@ import { makeOverlay } from './overlay';
 import { makeBubbles } from './bubbles';
 import { makeCheeseList } from './cheeseList';
 import { linked } from './link';
+import { makeTour, tourOf } from './tour';
 
 export function draw(figure: HTMLElement, signal: AbortSignal, data: Graph, filtered = false) {
 	setSpacing(parseFloat(getComputedStyle(figure).letterSpacing) || 0);
 	const G = { figure, signal, data, filtered, layout: layout(data) } as Drawing;
 	const told = new Set([...figure.querySelectorAll<HTMLTemplateElement>('template[data-milk-story]')].map((t) => t.dataset.milkStory));
+	for (const s of tourOf()?.stops ?? []) if (s.at) told.add(s.at);
 	for (const n of G.layout.nodes) if (told.has(n.id)) n.story = true;
 	G.bubbles = makeBubbles(G);
 	G.viewport = makeViewport(G);
@@ -39,6 +41,8 @@ export function draw(figure: HTMLElement, signal: AbortSignal, data: Graph, filt
 	G.selector = makeSelector(G);
 	G.overlay = makeOverlay(G);
 	G.cheeseList = makeCheeseList(G);
+	const tour = makeTour(G);
+	G.tour = tour;
 
 	G.viewport.canvasSelection.call(G.camera.zoomBehavior);
 	G.frames.sizeToPane();
@@ -48,7 +52,9 @@ export function draw(figure: HTMLElement, signal: AbortSignal, data: Graph, filt
 	const link = linked();
 	const open = link ? G.layout.nodes.find((n) => n.id === link) : undefined;
 	if (link && !open) console.warn(`MilkGraph: no node ${link} to open on`);
+	const ours = !!open && tour?.anchor() === link;
+	tour?.start(!filtered && (!open || ours));
 	if (filtered) return;
-	if (open) G.search.goTo(open);
-	else if (figure.dataset.focus) G.selector.focusOn(figure.dataset.focus, false);
+	if (open && !ours) G.search.goTo(open);
+	else if (!tour && figure.dataset.focus) G.selector.focusOn(figure.dataset.focus, false);
 }

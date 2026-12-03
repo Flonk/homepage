@@ -4,10 +4,9 @@ import type { Layer, Pour } from './state';
 export function liquidDrawing(
 	state: Pour,
 	layersCtx: CanvasRenderingContext2D,
-	pouringCaption: HTMLElement,
 	traceGlass: (ctx: CanvasRenderingContext2D, fresh?: boolean) => void,
 ) {
-	const { parts, liquids, sx, sy } = state;
+	const { liquids, sx, sy } = state;
 
 	const drawLayers = () => {
 		const { w, h, dpr, scale, layers, colour } = state;
@@ -44,17 +43,10 @@ export function liquidDrawing(
 		}
 		c.restore();
 	};
-	let named = -1;
 	const draw = () => {
 		if (state.turned) drawLayers();
 		state.turned = false;
 		const { w, h, dpr, scale, pouring, layers, colour, rgba } = state;
-		const now = pouring && pouring.poured < liquids[pouring.part].quota ? pouring.part : -1;
-		if (now !== named) {
-			named = now;
-			if (now >= 0) pouringCaption.textContent = parts[now].label;
-			pouringCaption.classList.toggle('is-on', now >= 0);
-		}
 		liquids.forEach((l, i) => {
 			const { ctx } = l;
 			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

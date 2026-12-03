@@ -1,0 +1,310 @@
+---
+interface Props {
+	at?: string;
+	side?: boolean | 'always';
+	fit?: boolean;
+	col?: string;
+	ratio?: number;
+}
+
+const { at, side, fit, col, ratio } = Astro.props;
+const own = [col && `--side-col: ${col}`, ratio && `--photo-ratio: ${ratio}`].filter(Boolean).join('; ');
+const visual = Astro.slots.has('visual');
+---
+
+<section
+	class="tour-stop"
+	data-tour-stop
+	data-at={at}
+	data-wide={visual ? '' : undefined}
+	data-side={visual && side ? (side === 'always' ? 'always' : '') : undefined}
+	data-fit={visual && fit ? '' : undefined}
+	style={own || undefined}
+	hidden
+>
+	<div class="tour-frame">
+		{
+			visual && (
+				<div class="tour-visual" data-viz-stage>
+					<slot name="visual" />
+				</div>
+			)
+		}
+		<div class="tour-text prose deck-prose">
+			<slot />
+		</div>
+		<nav class="tour-steps" aria-label="Slides">
+			<button type="button" class="tour-step" data-tour-prev>‹</button>
+			<span class="tour-count" data-tour-count aria-live="polite"></span>
+			<button type="button" class="tour-step" data-tour-next>›</button>
+		</nav>
+	</div>
+</section>
+
+<style>
+	.tour-stop {
+		container: stop / inline-size;
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+		min-height: 0;
+	}
+	.tour-stop[hidden] {
+		display: none;
+	}
+	.tour-frame {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+		min-height: 0;
+	}
+
+	.tour-visual {
+		flex: none;
+		container: viz / size;
+		display: grid;
+		grid-template: 'pane' minmax(0, 1fr) / minmax(0, 1fr);
+		height: min(22rem, 38dvh);
+		margin: 0.5rem 0.5rem 0;
+		border-radius: calc(var(--radius-large) - 0.5rem);
+		--deck-ground: var(--ground-100);
+		--deck-ink: var(--ink-100);
+		--deck-ink-dim: var(--ink-400);
+		overflow: hidden;
+	}
+	.tour-visual > :global(*) {
+		grid-area: pane;
+		min-width: 0;
+		min-height: 0;
+	}
+
+	.tour-text {
+		flex: 1 1 auto;
+		min-height: 3rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding: 1rem 0.5rem 0.5rem;
+	}
+	.tour-text :global(> :first-child) {
+		margin-top: 0;
+		padding-right: 2.5rem;
+	}
+	.tour-text :global(> :last-child) {
+		margin-bottom: 0;
+	}
+	.tour-visual + .tour-text :global(> :first-child) {
+		padding-right: 1rem;
+	}
+
+	.tour-steps {
+		flex: none;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.5rem 0.75rem;
+		border-top: 1px solid var(--edge-100);
+	}
+	.tour-count {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--ink-400);
+		text-align: center;
+	}
+	.tour-step {
+		min-width: 2.5rem;
+		padding: 0.3em 0.75em;
+		font-family: var(--font-mono);
+		font-size: 1rem;
+		line-height: 1.2;
+		white-space: nowrap;
+		color: var(--ink-300);
+		background: transparent;
+		border: 1px solid var(--edge-100);
+		border-radius: var(--radius-medium);
+		cursor: pointer;
+		transition:
+			color 0.15s ease,
+			border-color 0.15s ease;
+	}
+	.tour-step:hover:not(:disabled),
+	.tour-step:focus-visible {
+		color: var(--ink-accent);
+		border-color: var(--ink-accent);
+	}
+	.tour-step:disabled {
+		opacity: 0.3;
+		cursor: default;
+	}
+	.tour-step.is-chapter {
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: var(--ground-100);
+		background: var(--accent);
+		border-color: var(--accent);
+	}
+	.tour-step.is-chapter:hover {
+		color: var(--ground-100);
+		filter: brightness(1.1);
+	}
+	.tour-stop[data-fit] .tour-visual {
+		container: viz / inline-size;
+		height: auto;
+		grid-template-rows: auto;
+		place-items: center;
+	}
+	.tour-stop .tour-visual :global(.milk-pour) {
+		--glass: color-mix(in oklab, var(--deck-ink) 28%, transparent);
+		--glass-tint: color-mix(in oklab, var(--deck-ink) 4%, transparent);
+		--glass-shine: rgb(255 255 255 / 0.1);
+		--water: oklch(0.52 0.03 215);
+		--fat: oklch(0.7 0.11 85);
+		--lactose: oklch(0.78 0.01 90);
+		--protein: oklch(0.6 0.07 50);
+		--minerals: oklch(0.58 0.025 250);
+	}
+	.tour-stop .tour-visual :global(:is(.viz-table, .lactase, .fat)) {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0.6rem 0.75rem;
+		background: none;
+		backdrop-filter: none;
+		box-shadow: none;
+		border-radius: 0;
+		place-self: center;
+	}
+	.tour-stop .tour-visual :global(.viz-table) {
+		width: min-content;
+		max-width: 100%;
+		font-size: 0.76rem;
+	}
+	.tour-stop .tour-visual :global(.viz-table tbody th) {
+		width: auto;
+		padding-right: 1.2em;
+	}
+	.tour-stop .tour-visual :global(.lactase) {
+		--sugar: color-mix(in oklab, var(--deck-ink) 14%, var(--deck-ground));
+		justify-self: center;
+		width: min(15rem, 100%);
+		max-height: none;
+	}
+	.tour-stop .tour-visual :global(.lactase svg) {
+		max-height: none;
+	}
+	.tour-stop .tour-visual :global(.fat .lens) {
+		width: min(16rem, calc(100cqw - 2rem), 34dvh);
+	}
+
+	.tour-visual:global(:has(.viz-still)) {
+		margin: 0;
+		border-radius: 0;
+		background: none;
+	}
+	.tour-stop .tour-visual :global(.viz-pair) {
+		container-type: normal;
+		height: auto;
+	}
+	.tour-stop .tour-visual :global(.viz-pair-inner) {
+		height: auto;
+		padding: 0;
+		gap: 2px;
+		grid-template-columns: 1fr 1fr;
+		grid-template-rows: auto;
+	}
+	.tour-stop .tour-visual :global(.viz-still) {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: var(--cell, 4 / 3);
+	}
+	.tour-stop .tour-visual :global(.viz-pair .viz-still) {
+		--cell: 1 / 1;
+	}
+	.tour-stop .tour-visual :global(.viz-still img) {
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		max-height: none;
+		object-fit: cover;
+	}
+	.tour-stop .tour-visual :global(.viz-still figcaption) {
+		position: absolute;
+		inset: auto 0 0;
+		padding: 1.4rem 0.5rem 0.35rem;
+		font-family: var(--font-sans);
+		font-size: 0.6rem;
+		line-height: 1.3;
+		letter-spacing: normal;
+		color: #fff;
+		text-align: left;
+		background: linear-gradient(transparent, rgb(0 0 0 / 0.65));
+	}
+
+	.tour-stop[data-side='always'] .tour-frame {
+		display: grid;
+		grid-template-columns: var(--side-col, 9rem) minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr) auto;
+	}
+	.tour-stop[data-side='always'] .tour-steps {
+		grid-column: 1 / -1;
+	}
+	.tour-stop[data-side='always'] .tour-visual + .tour-text :global(> :first-child) {
+		padding-right: 2.5rem;
+	}
+	.tour-stop[data-side] .tour-visual:global(:has(.viz-still:only-child)) {
+		position: relative;
+		align-self: stretch;
+		min-height: calc(var(--side-col, 9rem) / var(--photo-ratio, 0.65));
+		height: auto;
+	}
+	.tour-stop[data-side='always'] .tour-visual :global(.viz-still:only-child) {
+		position: absolute;
+		inset: 0;
+		aspect-ratio: auto;
+	}
+
+	@container stop (min-width: 40rem) {
+		.tour-stop[data-side] .tour-frame {
+			display: grid;
+			grid-template-columns: var(--side-col, 20rem) minmax(0, 1fr);
+			grid-template-rows: minmax(0, 1fr) auto;
+		}
+		.tour-stop[data-side] .tour-steps {
+			grid-column: 1 / -1;
+		}
+		.tour-stop[data-side] .tour-visual {
+			align-self: start;
+			height: min(22rem, 50dvh);
+			margin: 0.5rem 0 0.5rem 0.5rem;
+		}
+		.tour-stop[data-side][data-fit] .tour-visual {
+			height: auto;
+			align-self: stretch;
+		}
+		.tour-stop[data-side]:not([data-fit]) .tour-visual {
+			align-self: stretch;
+			height: auto;
+			min-height: 15rem;
+		}
+		.tour-stop[data-side] .tour-visual:global(:has(.pour-pair)) {
+			min-height: 21rem;
+		}
+		.tour-stop[data-side] .tour-visual + .tour-text :global(> :first-child) {
+			padding-right: 2.5rem;
+		}
+		.tour-stop[data-side] .tour-visual:global(:has(.viz-still:only-child)) {
+			align-self: stretch;
+			margin: 0;
+			height: auto;
+		}
+		.tour-stop[data-side] .tour-visual :global(.viz-still:only-child) {
+			position: absolute;
+			inset: 0;
+			aspect-ratio: auto;
+		}
+		.tour-stop .tour-visual :global(.viz-pair .viz-still) {
+			--cell: 4 / 3;
+		}
+	}
+</style>

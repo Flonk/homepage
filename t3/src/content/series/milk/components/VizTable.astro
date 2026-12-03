@@ -12,7 +12,17 @@ const { name, columns, rows, sources = [] } = Astro.props;
 <figure class="viz-table" data-viz-overlay={name} data-viz-active="false" inert>
 	<table>
 		<thead>
-			<tr>{columns.map((c) => <th scope="col">{c}</th>)}</tr>
+			<tr>
+				{columns.map((c) => {
+					const [label, unit] = c.split('|');
+					return (
+						<th scope="col">
+							{label}
+							{unit && <span class="unit">{unit}</span>}
+						</th>
+					);
+				})}
+			</tr>
 		</thead>
 		<tbody>
 			{
@@ -86,7 +96,14 @@ const { name, columns, rows, sources = [] } = Astro.props;
 	}
 	thead th {
 		font-weight: 600;
+		vertical-align: bottom;
 		border-bottom-color: color-mix(in oklab, var(--deck-ink) 30%, transparent);
+	}
+	.unit {
+		display: block;
+		font-size: 0.85em;
+		font-weight: 400;
+		color: var(--deck-ink-dim);
 	}
 	td,
 	thead th:not(:first-child) {

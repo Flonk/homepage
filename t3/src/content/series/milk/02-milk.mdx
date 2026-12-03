@@ -4,72 +4,19 @@ description: ""
 pubDate: "October 19 2026"
 accent: "oklch(0.8 0.05 70)"
 chromeGrain: 2
-format: "deck"
-deckLayout: "sidebar"
-ground: "light"
+format: "tour"
 ---
 
-import DeckCard from "../../../components/DeckCard.astro";
-import DeckViz from "../../../components/DeckViz.astro";
+import TourStop from "../../../components/TourStop.astro";
 import FatGlobules from "./components/FatGlobules.astro";
 import LactaseSplit from "./components/LactaseSplit.astro";
 import MilkPour from "./components/MilkPour.astro";
 import Sources from "./components/Sources.astro";
 import VizTable from "./components/VizTable.astro";
 
-<DeckViz>
-  <MilkPour />
-  <LactaseSplit />
-  <FatGlobules />
-  <VizTable
-    name="proteins"
-    columns={["Protein", "g/L", "of protein"]}
-    rows={[
-      { cells: ["Caseins (total)", "28", "~82 %"], total: true },
-      { cells: ["αs1-casein", "10.6", "~31 %"], sub: true },
-      { cells: ["β-casein", "10.1", "~30 %"], sub: true },
-      { cells: ["κ-casein", "3.9", "~11 %"], sub: true },
-      { cells: ["αs2-casein", "3.4", "~10 %"], sub: true },
-      { cells: ["Whey proteins (total)", "6.0", "~18 %"], total: true },
-      { cells: ["β-lactoglobulin", "3.2", "~9 %"], sub: true },
-      { cells: ["α-lactalbumin", "1.2", "~3.5 %"], sub: true },
-      { cells: ["Immunoglobulins", "1.1", "~3 %"], sub: true },
-      { cells: ["Serum albumin", "0.4", "~1 %"], sub: true },
-      { cells: ["Proteose-peptones", "0.2–0.4", "~1 %"], sub: true },
-      { cells: ["Lactoferrin", "0.02–0.2", "<0.6 %"], sub: true },
-      { cells: ["Lactoperoxidase", "0.03", "~0.1 %"], sub: true },
-    ]}
-    sources={[
-      { label: "Wu et al. 2016, table 3", href: "https://jasbsci.biomedcentral.com/articles/10.1186/s40104-016-0078-8/tables/3" },
-      { label: "Polymers 2021, table 2", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8468757/table/polymers-13-03164-t002" },
-      { label: "Whey protein review 2024, table 1", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11023716/table/tab1" },
-    ]}
-  />
-  <VizTable
-    name="minerals"
-    columns={["Mineral", "mg/L, range", "mg/kg, US mean"]}
-    rows={[
-      { cells: ["Potassium", "1100–1500", "1340"] },
-      { cells: ["Calcium", "1100–1300", "1060"] },
-      { cells: ["Chloride", "800–1200", "–"] },
-      { cells: ["Phosphorus", "800–1000", "830"] },
-      { cells: ["Sodium", "250–640", "420"] },
-      { cells: ["Magnesium", "70–140", "98"] },
-      { cells: ["Zinc", "2.5–7", "3.7"] },
-      { cells: ["Iron", "0.1–0.7", "0.7"] },
-      { cells: ["Iodine", "0.05–0.6", "0.34"] },
-      { cells: ["Copper", "0.1–0.35", "0.09"] },
-      { cells: ["Manganese", "0.01–0.05", "0.04"] },
-      { cells: ["Selenium", "0.02–0.04", "0.01"] },
-    ]}
-    sources={[
-      { label: "Univ. of Guelph, Dairy Science and Technology", href: "https://books.lib.uoguelph.ca/dairyscienceandtechnologyebook/chapter/minerals/" },
-      { label: "Pennington et al. 1987, FDA Total Diet Study", href: "https://agris.fao.org/search/fr/records/65df0e1d0f3e94b9e5d47ebf" },
-    ]}
-  />
-</DeckViz>
+<TourStop side col="18rem">
+  <MilkPour slot="visual" />
 
-<DeckCard>
   ## What is milk made of?
 
   According to the *Tetra Pak Dairy Processing Handbook*, cow's milk is about 87.5 % water, with the remaining 12.5 % consisting of lactose, fat, protein, and minerals. That's every macronutrient category!
@@ -79,9 +26,11 @@ import VizTable from "./components/VizTable.astro";
   <Sources links={[
     { label: "Tetra Pak Dairy Processing Handbook: The chemistry of milk", href: "https://dairyprocessinghandbook.tetrapak.com/chapter/chemistry-milk" },
   ]} />
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ overlay: "lactase" }}>
+<TourStop side fit col="16rem">
+  <LactaseSplit slot="visual" />
+
   ## Lactose — 4.8 %
 
   Lactose is a simple sugar, making up about 4.8 % of cow's milk.
@@ -90,15 +39,42 @@ import VizTable from "./components/VizTable.astro";
 
   Everyone else remains lactose intolerant to some degree, the symptoms of which are best descibed to you by your friends. Thankfully
   there are lactase supplements available so everyone can enjoy fresh mozzarella.
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ overlay: "fat" }}>
+<TourStop side fit col="18rem">
+  <FatGlobules slot="visual" />
+
   ## Fat — 3.9 %
 
   The fat in milk exists in tiny globules suspended in the water, which is why you don't see an oily layer floating on top. Fat globules are also what makes milk white, by scattering light.
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ overlay: "proteins" }}>
+<TourStop side fit col="18rem">
+  <VizTable slot="visual"
+      name="proteins"
+      columns={["Protein", "Amount|g/L", "Share|of protein"]}
+      rows={[
+        { cells: ["Caseins (total)", "28", "~82 %"], total: true },
+        { cells: ["αs1-casein", "10.6", "~31 %"], sub: true },
+        { cells: ["β-casein", "10.1", "~30 %"], sub: true },
+        { cells: ["κ-casein", "3.9", "~11 %"], sub: true },
+        { cells: ["αs2-casein", "3.4", "~10 %"], sub: true },
+        { cells: ["Whey proteins (total)", "6.0", "~18 %"], total: true },
+        { cells: ["β-lactoglobulin", "3.2", "~9 %"], sub: true },
+        { cells: ["α-lactalbumin", "1.2", "~3.5 %"], sub: true },
+        { cells: ["Immunoglobulins", "1.1", "~3 %"], sub: true },
+        { cells: ["Serum albumin", "0.4", "~1 %"], sub: true },
+        { cells: ["Proteose-peptones", "0.2–0.4", "~1 %"], sub: true },
+        { cells: ["Lactoferrin", "0.02–0.2", "<0.6 %"], sub: true },
+        { cells: ["Lactoperoxidase", "0.03", "~0.1 %"], sub: true },
+      ]}
+      sources={[
+        { label: "Wu et al. 2016, table 3", href: "https://jasbsci.biomedcentral.com/articles/10.1186/s40104-016-0078-8/tables/3" },
+        { label: "Polymers 2021, table 2", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8468757/table/polymers-13-03164-t002" },
+        { label: "Whey protein review 2024, table 1", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11023716/table/tab1" },
+      ]}
+    />
+
   ## Protein — 3.4 %
 
   Proteins are long chains of amino acids that fold into specific shapes to perform various functions in animals' bodies.
@@ -111,12 +87,35 @@ import VizTable from "./components/VizTable.astro";
 
   Caseins and the two big whey proteins, β-lactoglobulin and α-lactalbumin, are made in the udder. The rest, like serum albumin and most of the antibodies, leak in from the cow's blood.
 
-</DeckCard>
+</TourStop>
 
-<DeckCard vizProps={{ overlay: "minerals" }}>
+<TourStop side fit col="18rem">
+  <VizTable slot="visual"
+      name="minerals"
+      columns={["Mineral", "Range|mg/L", "US mean|mg/kg"]}
+      rows={[
+        { cells: ["Potassium", "1100–1500", "1340"] },
+        { cells: ["Calcium", "1100–1300", "1060"] },
+        { cells: ["Chloride", "800–1200", "–"] },
+        { cells: ["Phosphorus", "800–1000", "830"] },
+        { cells: ["Sodium", "250–640", "420"] },
+        { cells: ["Magnesium", "70–140", "98"] },
+        { cells: ["Zinc", "2.5–7", "3.7"] },
+        { cells: ["Iron", "0.1–0.7", "0.7"] },
+        { cells: ["Iodine", "0.05–0.6", "0.34"] },
+        { cells: ["Copper", "0.1–0.35", "0.09"] },
+        { cells: ["Manganese", "0.01–0.05", "0.04"] },
+        { cells: ["Selenium", "0.02–0.04", "0.01"] },
+      ]}
+      sources={[
+        { label: "Univ. of Guelph, Dairy Science and Technology", href: "https://books.lib.uoguelph.ca/dairyscienceandtechnologyebook/chapter/minerals/" },
+        { label: "Pennington et al. 1987, FDA Total Diet Study", href: "https://agris.fao.org/search/fr/records/65df0e1d0f3e94b9e5d47ebf" },
+      ]}
+    />
+
   ## Minerals — 0.8 %
 
   Potassium, calcium, chloride and phosphate above all.
 
   I will quiz you about all this later!
-</DeckCard>
+</TourStop>

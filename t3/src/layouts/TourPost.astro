@@ -1,0 +1,107 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import MilkGraph from '../content/series/milk/components/MilkGraph.astro';
+
+interface Props {
+	title: string;
+	fullTitle?: string;
+	description: string;
+	accent?: string;
+	chromeShift?: number;
+	chromeGrain?: number;
+	hidden: boolean;
+}
+
+const { title, fullTitle, description, accent, chromeShift, chromeGrain, hidden } = Astro.props;
+const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-shift: ${chromeShift}`]
+	.filter(Boolean)
+	.join('; ');
+---
+
+<html lang="en" class="is-tour" style={own || undefined} data-grain={chromeGrain}>
+	<head>
+		<BaseHead title={fullTitle ?? title} description={description} />
+		{hidden && <meta name="robots" content="noindex, nofollow" />}
+	</head>
+
+	<body class="tour-page">
+		<main class="tour-main">
+			<MilkGraph tour />
+			<nav class="tour-corner" aria-label="Site">
+				<a class="tour-corner-button tour-corner-house" href="/" aria-label="Home page">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 9.5V20h4v-5.5h3V20h4V9.5" /></svg>
+				</a>
+			</nav>
+			<div class="tour-pool" data-tour hidden>
+				<slot />
+			</div>
+		</main>
+
+		<style>
+			.tour-page {
+				--deck-ground: oklch(from var(--accent) 0.94 min(c, 0.012) h);
+				--deck-ink: oklch(from var(--accent) 0.3 min(c, 0.02) h);
+				--deck-ink-dim: oklch(from var(--accent) 0.55 min(c, 0.02) h);
+				height: 100dvh;
+				overflow: hidden;
+			}
+			.tour-main {
+				flex: 1;
+				min-height: 0;
+				display: grid;
+				max-width: none;
+				width: 100%;
+				margin: 0;
+				padding: 0;
+				position: relative;
+				background: var(--deck-ground);
+			}
+			.tour-corner {
+				position: absolute;
+				z-index: 5;
+				left: 0.75rem;
+				bottom: 0.75rem;
+				display: flex;
+			}
+			.tour-corner-button {
+				display: grid;
+				place-items: center;
+				width: 2.5rem;
+				height: 2.5rem;
+				padding: 0;
+				border: 0;
+				border-radius: 50%;
+				background: none;
+				box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.25);
+				cursor: pointer;
+				transition: scale 0.15s ease;
+			}
+			.tour-corner-button:hover,
+			.tour-corner-button:focus-visible {
+				scale: 1.08;
+			}
+			.tour-corner-house {
+				background: #000;
+				color: #fff;
+			}
+			.tour-corner-house svg {
+				width: 1.2rem;
+				height: 1.2rem;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+			:global(html.is-tour) {
+				--page-border: 0px;
+				--frame-bottom: 0px;
+				--chrome-top: 0px;
+			}
+			:global(html.is-tour)::before,
+			:global(html.is-tour)::after {
+				display: none;
+			}
+		</style>
+	</body>
+</html>

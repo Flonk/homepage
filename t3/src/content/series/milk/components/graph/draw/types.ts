@@ -26,6 +26,13 @@ export interface Drawing {
 	selector: Selector;
 	overlay: Overlay;
 	cheeseList: CheeseList;
+	tour?: Tour;
+}
+
+export interface Tour {
+	opensAt(n: Node): boolean;
+	follow(): void;
+	glowing(): Node | null;
 }
 
 export interface CheeseList {
@@ -196,5 +203,6 @@ export interface Selector {
 	select(n: Node | null): void;
 	selectStep(n: Node): void;
 	close(): void;
-	focusOn(id: string | null, glide: boolean): void;
+	focusOn(id: string | null, glide: boolean, to?: ZoomTransform): void;
+	framingOf(n: Node | null): ZoomTransform;
 }
