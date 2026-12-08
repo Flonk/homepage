@@ -704,6 +704,11 @@ const railCards = entries.flatMap((entry) =>
 	.tree > .nodes > li:first-child .cover {
 		border-top-left-radius: calc(var(--content-radius, 13px) - 3px);
 	}
+	@media (max-width: 1099px) {
+		:global(.is-home) .tree > .nodes > li:first-child .cover {
+			border-top-left-radius: 0;
+		}
+	}
 
 	.folder:hover .cover:not(.is-ink) {
 		filter: brightness(1.1);
@@ -1072,15 +1077,21 @@ const railCards = entries.flatMap((entry) =>
 </script>
 
 <script is:inline>
-	if (!window.seriesTap) {
-		window.seriesTap = true;
+	if (!window.seriesTapCapture) {
+		window.seriesTapCapture = true;
 		document.addEventListener('click', (e) => {
 			const summary = e.target.closest?.('.split.is-home li.series > details > summary');
 			if (!summary || !matchMedia('(max-width: 1099px)').matches) return;
 			const first = summary.closest('li.series').querySelector('a[href]');
 			if (!first) return;
 			e.preventDefault();
-			first.click();
-		});
+			e.stopPropagation();
+			const go = document.createElement('a');
+			go.href = first.href;
+			go.hidden = true;
+			document.body.append(go);
+			go.click();
+			go.remove();
+		}, true);
 	}
 </script>

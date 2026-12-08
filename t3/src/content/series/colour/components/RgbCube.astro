@@ -87,6 +87,9 @@ const {
 		--pad-right: clamp(1rem, 8cqw, 7rem);
 		--bar-gap: clamp(0.75rem, 2cqw, 1.75rem);
 		--cube-scale: 0.55;
+		--cq-inset: max(var(--viz-gutter), calc((100cqw - var(--viz-content)) / 2 + var(--viz-gutter)));
+		--bars-end: calc(var(--cq-inset) + 9.75rem);
+		--cube-side: min(100cqh, 100cqw - var(--bars-end) - var(--cq-inset));
 
 		--viz-max: none;
 
@@ -138,6 +141,9 @@ const {
 		z-index: 1;
 		flex: 0 0 auto;
 		aspect-ratio: 1;
+		align-self: center;
+		width: var(--cube-side);
+		margin-inline-start: max(0px, 2 * var(--bars-end) - 100cqw - var(--pad-left) + var(--pad-right) + var(--cube-side));
 		min-width: 0;
 		min-height: 0;
 		display: flex;
@@ -214,6 +220,7 @@ const {
 		}
 
 		.stage {
+			margin-inline-start: 0;
 			grid-row: 1;
 			justify-self: center;
 			align-self: center;
@@ -287,6 +294,9 @@ const {
 		}
 		.stage {
 			flex-shrink: 1;
+			margin-inline-start: 0;
+			align-self: stretch;
+			width: auto;
 		}
 	}
 
@@ -322,6 +332,7 @@ const {
 		}
 
 		.stage {
+			margin-inline-start: 0;
 			grid-area: 1 / 2;
 			height: 100%;
 			width: auto;
@@ -340,6 +351,7 @@ const {
 		}
 
 		.stage {
+			margin-inline-start: 0;
 			width: 100%;
 		}
 

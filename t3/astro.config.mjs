@@ -37,6 +37,20 @@ let stopSmallweb = () => {};
 
 export default defineConfig({
   site: "https://t3.at",
+  vite: {
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: (id) =>
+            /\/src\/lib\/(?:page|text|easing|animate|canvas)\.ts$/.test(id)
+              ? "core"
+              : /\/src\/lib\/(?!designSystem)|\/series\/colour\/components\/(?:[a-z-]+\/)?[^/]+\.ts$/.test(id)
+                ? "viz"
+                : undefined,
+        },
+      },
+    },
+  },
   redirects: Object.fromEntries(
     Object.entries(moved).map(([from, to]) => [from.replace(/\/$/, ""), to]),
   ),
