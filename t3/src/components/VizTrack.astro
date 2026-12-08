@@ -499,5 +499,5 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 		document
 			.querySelectorAll<HTMLElement>('[data-viz-track]')
 			.forEach((root) => initTrack(root, signal));
-	});
+	}, { first: true });
 </script>

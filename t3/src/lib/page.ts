@@ -1,14 +1,30 @@
-export function eachPage(setup: (signal: AbortSignal) => void): void {
-	let page: Element | null = null;
-	const run = () => {
-		if (page === document.body) return;
-		page = document.body;
-		const leaving = new AbortController();
-		document.addEventListener('astro:before-swap', () => leaving.abort(), { once: true });
-		setup(leaving.signal);
-	};
-	document.addEventListener('astro:after-swap', run);
-	document.addEventListener('astro:page-load', run);
+type Setup = { setup: (signal: AbortSignal) => void; first: boolean; ran: Element | null };
+const setups: Setup[] = [];
+let current: Element | null = null;
+let leaving = new AbortController();
+const runSetups = () => {
+	if (current !== document.body) {
+		current = document.body;
+		leaving = new AbortController();
+		const left = leaving;
+		document.addEventListener('astro:before-swap', () => left.abort(), { once: true });
+	}
+	for (const first of [true, false])
+		for (const s of setups)
+			if (s.first === first && s.ran !== document.body) {
+				s.ran = document.body;
+				try {
+					s.setup(leaving.signal);
+				} catch (error) {
+					reportError(error);
+				}
+			}
+};
+document.addEventListener('astro:after-swap', runSetups);
+document.addEventListener('astro:page-load', runSetups);
+
+export function eachPage(setup: (signal: AbortSignal) => void, { first = false } = {}): void {
+	setups.push({ setup, first, ran: null });
 }
 
 document.addEventListener('astro:before-preparation', (e) => {
