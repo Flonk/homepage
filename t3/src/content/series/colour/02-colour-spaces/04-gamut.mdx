@@ -28,10 +28,10 @@ import Swatch from "../components/Swatch.astro";
 <DeckCard vizProps={{ phase: "chart", gamuts: [], fill: "all", wavelengths: true }}>
   ## Every colour, laid out flat
 
-  Which colors can be displayed by your screen? Well, it depends,
+  Which colours can be displayed by your screen? Well, it depends,
   obviously monitors from 20 years ago weren't as capable as modern ones. The CIE chromaticity chart is often used to visualize a monitor's *gamut*, which is the range of colours it can display.
 
-  Since colors are 3d and this chart is 2d, it's necessarily a simplification of the full gamut. The CIE are nerds though and have thought about this carefully -- the chart basically shows hues and saturations, but not brightness.
+  Since colours are 3d and this chart is 2d, it's necessarily a simplification of the full gamut. The CIE are nerds though and have thought about this carefully -- the chart basically shows hues and saturations, but not brightness.
 
   Along the curved edge sit the spectral colours, or the pure wavelengths of light. The dashed line at the bottom represents the non-spectral "impossible" colours like pink and purple. Colours outside the horseshoe don't exist in reality.
 
@@ -78,9 +78,9 @@ import Swatch from "../components/Swatch.astro";
 <DeckCard vizProps={{ phase: "solid" }}>
   ## Gamut and OKLCH
 
-  Our favourite color space OKLCH can display colors in any gamut. Remember the "max safe chroma" line that you're not supposed to cross, otherwise your monitor will clip the color to the nearest one it can show?
+  Our favourite colour space OKLCH can display colours in any gamut. Remember the "max safe chroma" line that you're not supposed to cross, otherwise your monitor will clip the colour to the nearest one it can show?
 
-  Well, wide-gamut monitors that can show more colors will simply not clip as aggressively; and when specifying oklch colors in CSS, you don't need to provide a gamut explicitly.
+  Well, wide-gamut monitors that can show more colours will simply not clip as aggressively; and when specifying oklch colours in CSS, you don't need to provide a gamut explicitly.
 
   ```css
   .oklch {
@@ -88,6 +88,6 @@ import Swatch from "../components/Swatch.astro";
   }
   ```
 
-  Actually, when your browser has to clip any color in any color space to something your monitor can represent, the CSS standard specifies that calculations should happen in oklch so the clipped colors render faithfully. Basically, convert color to oklch, reduce chroma, convert back to whatever you were using.
+  Actually, when your browser has to clip any colour in any colour space to something your monitor can represent, the CSS standard specifies that calculations should happen in oklch so the clipped colours render faithfully. Basically, convert colour to oklch, reduce chroma, convert back to whatever you were using.
   
 </DeckCard>
