@@ -1,5 +1,6 @@
 import type { Node, Arrow, Graph } from '../client/base';
 import type { Box, GraphLayout } from '../layout';
+import type { Hero } from '../layout/types';
 import type { Pen } from '../render/canvas';
 import type { Selection } from 'd3-selection';
 import type { Transition } from 'd3-transition';
@@ -16,6 +17,7 @@ export interface Drawing {
 	appearance: Appearance;
 	highlight: Highlight;
 	pillPainter: PillPainter;
+	heroPainter: HeroPainter;
 	markPainter: MarkPainter;
 	panelPainter: PanelPainter;
 	sprites: SpriteCache;
@@ -114,6 +116,11 @@ export interface PillPainter {
 	drawCardChain: Painter;
 	drawLine(g: Pen, x0: number, y0: number, x1: number, y1: number, width: number, colour: string): void;
 	drawCaption(g: Pen, text: string, x: number, y: number, k?: number): void;
+}
+
+export interface HeroPainter {
+	drawHero(g: Pen, h: Hero, s: number): boolean;
+	heroAt(x: number, y: number): Hero | null;
 }
 
 export type Remark = { node: Node; kind: 'unsure'; text: string; r: number; x: number; y: number };

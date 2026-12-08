@@ -1,6 +1,6 @@
 import { type Pen, shownAt, font, roundRect, pillBody } from '../render/canvas';
 import { SHOWN } from '../settings';
-import { type Node, PICTURE_GAP, FONT, MONO, LINK_ROOM, LINE, LINK_MARK, PAD_X } from '../client/base';
+import { type Node, PICTURE_GAP, FONT, MONO, LINK_ROOM, LINE, LINK_MARK, PAD_X, ROOT_WORD, measure } from '../client/base';
 import { drawStrip } from '../render/Processing';
 import type { Drawing, PillPainter } from './types';
 
@@ -31,7 +31,7 @@ export const makePillPainter = (G: Drawing): PillPainter => {
 	};
 
 	const drawMilk = (g: Pen, milk: Node, s: number) => {
-		const r = layout.milkRadius;
+		const r = milk === layout.root ? layout.milkRadius : milk.w / 2;
 		g.beginPath();
 		g.arc(milk.x, milk.y, r, 0, Math.PI * 2);
 		g.fillStyle = colours.milk;
@@ -52,11 +52,11 @@ export const makePillPainter = (G: Drawing): PillPainter => {
 		g.lineWidth = 2;
 		g.strokeStyle = colours.rim;
 		g.stroke();
-		g.font = font(layout.milkLabelFont, '700');
+		g.font = font(milk === layout.root ? layout.milkLabelFont : (ROOT_WORD * 2 * r * 100) / measure(milk.label, 100, '700'), '700');
 		g.fillStyle = '#000';
 		g.textAlign = 'center';
 		g.textBaseline = 'middle';
-		g.fillText(layout.milkLabel, milk.x, milk.y);
+		g.fillText(milk === layout.root ? layout.milkLabel : milk.label, milk.x, milk.y);
 	};
 
 	const drawLine = (g: Pen, x0: number, y0: number, x1: number, y1: number, width: number, colour: string) => {
@@ -85,6 +85,10 @@ export const makePillPainter = (G: Drawing): PillPainter => {
 	};
 
 	const drawPill = (g: Pen, d: Node, s: number) => {
+		if (d.round) {
+			drawMilk(g, d, s);
+			return true;
+		}
 		let whole = true;
 		const x = d.x - d.w / 2;
 		const y = d.y - d.h / 2;

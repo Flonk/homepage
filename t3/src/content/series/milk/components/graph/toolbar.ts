@@ -32,7 +32,7 @@ const countsOf = (n: Node): [SectionKind, number][] =>
 const hasAny = (n: Node) => !!(n.wikipedia || n.about || n.story || n.regions?.length || n.beasts?.length);
 const hasCaptions = (n: Node) => !!(n.regions?.length || n.beasts?.length);
 
-export const toolbarHeight = (n: Node) => n.h * BUBBLE.r * (BUBBLE.h + BUBBLE.tail + BUBBLE.clear + (hasAny(n) ? BUBBLE.header : 0) + (hasCaptions(n) ? BUBBLE.names : 0));
+export const toolbarHeight = (n: Node) => (hasAny(n) ? n.h * BUBBLE.r * (BUBBLE.h + BUBBLE.tail + BUBBLE.clear + BUBBLE.header + (hasCaptions(n) ? BUBBLE.names : 0)) : 0);
 
 export const toolbarOf = (n: Node) => {
 	const r = n.h * BUBBLE.r;
@@ -56,3 +56,5 @@ export const toolbarOf = (n: Node) => {
 	}
 	return { r, y0, y1, sections, section: (kind: SectionKind) => sections.find((s) => s.kind === kind) };
 };
+
+export const toolbarOverhang = (n: Node) => Math.max(0, ...toolbarOf(n).sections.map((s) => n.x - n.w / 2 - s.x0));

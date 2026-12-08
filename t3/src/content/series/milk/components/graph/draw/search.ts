@@ -3,6 +3,7 @@ import { el } from '../render/dom';
 import type { Drawing, Search } from './types';
 import { searchOf } from './page';
 import { keepLinked } from './link';
+import { cheeseTree } from '../layout/cheeseTree';
 
 const MOST_MATCHES = 8;
 
@@ -15,16 +16,32 @@ const rank = (e: Entry, q: string) => (e.normalised.startsWith(q) ? 0 : e.normal
 export const makeSearch = (G: Drawing): Search => {
 	const { layout, viewport, highlight, camera } = G;
 	const entries: Entry[] = [];
-	for (const n of layout.nodes) {
+	const shown = layout.nodes.filter((n) => !layout.inventory?.has(n));
+	const byId = new Map(shown.map((n) => [n.id, n]));
+	const pills = new Set(layout.nodesWithPills.filter((n) => n.w > 0));
+	const madeFrom = (n: Node) => {
+		let p = layout.parent.get(n);
+		while (p?.hub) p = layout.parent.get(p);
+		return p;
+	};
+	const kids = new Map<string, string[]>();
+	for (const n of shown) {
+		const p = madeFrom(n);
+		if (p) kids.set(p.id, [...(kids.get(p.id) ?? []), n.id]);
+	}
+	const cheeses = cheeseTree((id) => byId.has(id), (id) => byId.get(id) && madeFrom(byId.get(id)!)?.id, (id) => kids.get(id) ?? []);
+	const drawnFor = (n: Node) => cheeses.chainOf(n.id).map((id) => byId.get(id)).find((k) => k && pills.has(k)) ?? n;
+	for (const n of shown) {
 		if (n.hub || n.link) continue;
+		const at = drawnFor(n);
 		const parent = layout.parent.get(n);
 		entries.push({ label: displayName(n), normalised: normalise(displayName(n)), node: n, hint: n.example && parent ? `example of ${displayName(parent)}` : '' });
 		for (const a of n.aka ?? []) entries.push({ label: a, normalised: normalise(a), node: n, hint: `= ${displayName(n)}` });
 		const drawn = n.everyone ? new Set(layout.nodes.filter((k) => layout.parent.get(k) === n).map((k) => k.id)) : null;
 		if (n.everyone)
 			for (const c of n.everyone.filter((c) => !drawn!.has(c.id)))
-				for (const a of [c.label, ...(c.aka ?? [])]) entries.push({ label: a, normalised: normalise(a), node: n, hint: `a ${displayName(n)}`, listed: c.id });
-		else for (const a of n.offTable ?? []) entries.push({ label: a, normalised: normalise(a), node: n, hint: `a ${displayName(n)}` });
+				for (const a of [c.label, ...(c.aka ?? [])]) entries.push({ label: a, normalised: normalise(a), node: at, hint: `→ ${displayName(at)}`, ...(at === n && { listed: c.id }) });
+		else for (const a of n.offTable ?? []) entries.push({ label: a, normalised: normalise(a), node: at, hint: `→ ${displayName(at)}` });
 	}
 	const box = searchOf(G.figure)!;
 	const field = box.querySelector('input')!;

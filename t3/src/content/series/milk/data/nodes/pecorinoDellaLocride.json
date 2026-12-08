@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino della Locride",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A sheep's-milk pecorino from the Locride area of Calabria.",
 		"sources": {
@@ -20,5 +21,6 @@
 			"text": "Listed under Calabria as a sheep's-milk pecorino."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

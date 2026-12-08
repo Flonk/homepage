@@ -581,6 +581,13 @@ const HSL = [
 			gap: 0.4rem;
 		}
 
+		.plate.rgb,
+		.plate.hsl {
+			background: none;
+			box-shadow: none;
+			backdrop-filter: none;
+		}
+
 		.plate.set .bars {
 			flex: 1;
 			min-inline-size: 0;
@@ -597,13 +604,15 @@ const HSL = [
 			flex-direction: row;
 			align-items: center;
 			gap: 0.5rem;
-			--track-size: 1.9rem;
+			--track-size: 0.6rem;
 		}
 
 		.bar-name {
 			order: -1;
 			inline-size: 1ch;
 			font-size: 0.75rem;
+			color: #fff;
+			text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
 		}
 
 		.plate .bar :global(.track) {

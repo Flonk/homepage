@@ -1,0 +1,28 @@
+{
+	"from": [
+		"rennetCurd"
+	],
+	"to": [
+		"latinPressed"
+	],
+	"text": "Farm curd is pressed into moulds and ripened, a craft brought over by European settlers.",
+	"sources": {
+		"unsourced": true,
+		"text": "No source recorded for how it is made yet."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "press"
+			},
+			{
+				"type": "ferment",
+				"does": "ripen"
+			}
+		],
+		"sources": {
+			"unsourced": true,
+			"text": "No source recorded for how it is made yet."
+		}
+	}
+}

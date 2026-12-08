@@ -1,0 +1,47 @@
+{
+	"from": [
+		"ovinePressed"
+	],
+	"to": [
+		"kefalotyri"
+	],
+	"variant": true,
+	"text": "Kefalotyri is a cooked hard cheese of sheep's or goat's milk. It has no protected name or single legal recipe.",
+	"sources": {
+		"links": [
+			{
+				"name": "Bosnea et al. 2025, Fermentation 11(12):673",
+				"url": "https://doi.org/10.3390/fermentation11120673"
+			},
+			{
+				"name": "Wikipedia: Kefalotyri",
+				"url": "https://en.wikipedia.org/wiki/Kefalotyri"
+			}
+		],
+		"text": "The table, the facts and the words on how it is made, from these."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "ferment",
+				"does": "ripen",
+				"seconds": {
+					"min": 7776000
+				}
+			}
+		],
+		"sources": {
+			"links": [
+				{
+					"name": "Bosnea et al. 2025, Fermentation 11(12):673",
+					"url": "https://doi.org/10.3390/fermentation11120673"
+				},
+				{
+					"name": "Wikipedia: Kefalotyri",
+					"url": "https://en.wikipedia.org/wiki/Kefalotyri"
+				}
+			],
+			"text": "The table, the facts and the words on how it is made, from these."
+		}
+	}
+}

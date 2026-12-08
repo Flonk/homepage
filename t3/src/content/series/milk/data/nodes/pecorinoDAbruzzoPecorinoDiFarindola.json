@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino d'Abruzzo / Pecorino di Farindola",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A sheep pecorino from Abruzzo, the Farindola version.",
 		"sources": {
@@ -20,5 +21,6 @@
 			"text": "Listed as a pecorino from Abruzzo, the Farindola version."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

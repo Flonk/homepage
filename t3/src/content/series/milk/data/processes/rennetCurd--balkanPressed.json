@@ -1,0 +1,28 @@
+{
+	"from": [
+		"rennetCurd"
+	],
+	"to": [
+		"balkanPressed"
+	],
+	"text": "The curd is pressed and ripened dry on a shelf instead of being kept in brine.",
+	"sources": {
+		"unsourced": true,
+		"text": "No source recorded for how it is made yet."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "press"
+			},
+			{
+				"type": "ferment",
+				"does": "ripen"
+			}
+		],
+		"sources": {
+			"unsourced": true,
+			"text": "No source recorded for how it is made yet."
+		}
+	}
+}

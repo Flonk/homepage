@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino delle Balze Volterrane",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A DOP sheep pecorino listed for Tuscany.",
 		"sources": {
@@ -25,5 +26,6 @@
 		}
 	},
 	"estimated": true,
+	"cooked": "warmed",
 	"protected": "PDO"
 }

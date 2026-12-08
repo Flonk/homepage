@@ -8,8 +8,10 @@ export const STANDING = { famous: FAME, pick: 1.35, outlier: 0.85 };
 
 export const CARD_SIZE = 1.5;
 
-export const ARROW_LEAST = 2.7;
+export const ARROW_LEAST = 1.2;
 export const ARROW_GROWTH = 0.75;
+export const EXAMPLE_WEIGHT = 0.1;
+export const EXAMPLE_LEAST = 0.5;
 
 export const SHOWN = { text: 2.5, photo: 6, bubble: 8 };
 

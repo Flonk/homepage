@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino della Lunigiana",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A sheep pecorino from Lunigiana, in Tuscany. Historically, Lunigiana cheese was set with cardoon rennet.",
 		"sources": {
@@ -24,5 +25,6 @@
 			"text": "Listed as a sheep cheese from Tuscany; the Cucina toscana article gives Lunigiana cheese with cardoon rennet, historically."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

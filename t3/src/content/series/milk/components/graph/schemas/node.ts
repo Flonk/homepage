@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
 import { Own } from './sourcing';
-import { Country, ProductId, Firm, Protected, Rind, Setting, Days, Percent, PH, Picture, About, Wikipedia, Beasts, Production } from './terms';
+import { Country, ProductId, Firm, Protected, Rind, Setting, Cooked, Days, Percent, PH, Picture, About, Wikipedia, Beasts, Production } from './terms';
 
 export const Composition = z.strictObject({
 	fat: Percent.optional(),
@@ -52,6 +52,7 @@ export const Node = z
 		days: Days.optional(),
 		estimated: z.literal(true).optional(),
 		setting: z.union([Setting, z.literal('none')]).optional(),
+		cooked: Cooked.optional(),
 		rind: Rind.optional(),
 		protected: Protected.optional(),
 		place: z

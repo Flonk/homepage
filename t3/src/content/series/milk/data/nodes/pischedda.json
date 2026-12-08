@@ -1,13 +1,14 @@
 {
 	"label": "Pischedda",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A Sardinian cheese made from sheep's milk, named in a list of Sardinian cheeses.",
 		"sources": {
@@ -20,5 +21,6 @@
 			"text": "The words on what it is and how it is made, from these."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

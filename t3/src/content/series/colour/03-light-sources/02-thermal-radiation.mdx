@@ -1,0 +1,140 @@
+---
+title: "Thermal Radiation"
+accent: "oklch(0.5 0.172 305)"
+chromeShift: -24
+format: "deck"
+ground: "dark"
+description: ""
+pubDate: "December 8 2026"
+---
+
+import DeckCard from "../../../../components/DeckCard.astro";
+import DeckViz from "../../../../components/DeckViz.astro";
+import VizPhase from "../../../../components/VizPhase.astro";
+import BlackbodyCurve from "../components/BlackbodyCurve.astro";
+import BlackbodyGallery from "../components/BlackbodyGallery.astro";
+import ChromaticityChart from "../components/ChromaticityChart.astro";
+import GreyCardBalance from "../components/GreyCardBalance.astro";
+import PhotoEditor from "../components/PhotoEditor.astro";
+import ThermalJiggle from "../components/ThermalJiggle.astro";
+import VizPhoto from "../components/VizPhoto.astro";
+
+<DeckViz>
+  <VizPhase name="jiggle">
+    <ThermalJiggle />
+  </VizPhase>
+  <VizPhase name="gallery">
+    <BlackbodyGallery />
+  </VizPhase>
+  <VizPhase name="curve">
+    <BlackbodyCurve />
+  </VizPhase>
+  <VizPhase name="locus">
+    <ChromaticityChart gamuts={[]} white planckian />
+  </VizPhase>
+  <VizPhase name="candle">
+    <PhotoEditor
+      src="/assets/2026-12-08-color-light-sources/candlelit-dining.webp"
+      alt="A dining room at night lit by candles: a table with a white cloth, wine bottles, glasses and fruit, tall candles on the table and wall sconces in front of dark portraits."
+      credit="Dimenshteyn / Pexels"
+      asShot={1900}
+      flip={[1900, 6500]}
+      every={[7, 3]}
+      locked
+    />
+  </VizPhase>
+  <VizPhase name="greycard">
+    <GreyCardBalance
+      src="/assets/2026-11-14-white-balance/grey-card.jpg"
+      alt="A smiling boy in a grey argyle sweater vest holds up a grey card with a white and a black patch, in front of a hedge."
+      position="50% 35%"
+    />
+  </VizPhase>
+  <VizPhase name="dress">
+    <VizPhoto
+      src="/assets/2026-12-08-color-light-sources/dress.jpg"
+      alt="The dress: a photo of a striped lace dress that some people see as blue and black, and others as white and gold."
+      credit="Cecilia Bleasdale, 2015"
+    />
+  </VizPhase>
+</DeckViz>
+
+<DeckCard>
+  ## Thermal Radiation
+
+  The second reason why you see things is heat.
+
+  When particles are hot, they move around, and when charged particles change direction, they emit light. Most of this light will be reabsorbed by other particles nearby, but some
+  will escape, for your eyes to detect.
+
+  To put it differently, hot things glow. We call this *thermal radiation*.
+
+  The above diagram is way oversimplified, as particles are not really hard balls that bounce off each other. Consider it more of a vibe visualization.
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "gallery" }}>
+  ## Blackbodies
+
+  Objects that don't reflect any light and emit only thermal radiation are called *blackbodies*. No perfect blackbody exists in reality (not even black holes!), but many objects come close.
+
+  Interestingly, the color of a blackbody is perfectly determined by just it's temperature.
+
+  This is where the term *color temperature* comes from, which you might have seen in photo editors, or when buying light bulbs.
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "curve" }}>
+  ## Colour Temperature
+
+  If you push temperature too far into either direction, the blackbody's spectrum will shift mostly out of visible range.
+
+  That's why the range of blackbody colours that we can see is limited: deep red for cooler objects, through white for our sun, and bluish white for the hottest objects.
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "locus" }}>
+  ## The Blackbody Curve
+
+  Our favourite colour nerds, the CIE, have also defined the *blackbody curve* on the chromaticity chart.
+
+  It is perhaps unsurprising that the D65 white point sits so close to a 6500K blackbody, the temperature of our sun -- after all, humans have evolved under sunlight and our visual system will percieve it as the most neutral color.
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "candle" }}>
+  ## White Balance
+
+  Photos taken under non-sunlight conditions will need to be color corrected, via what's called *white balance* adjustment.
+
+  The white balance slider in photoshop will confusingly show blue at the cold end and orange at the hot end, but this is because white balance does the *inverse* of blackbody radiation:
+
+  The candles in this room will fill the room with 1900K light, a deep orange glow, and you need to mix blue back into the image to achieve neutral colors.
+
+  We only need to do this for photographs. Our brain does it automatically!
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "greycard" }}>
+  ## Tint
+
+  Real world light coniditons are rarely perfect blackbodies -- think cloud coverage, fluorescent lights, or funky pink lighting at your aunts gender reveal party.
+  
+  This is why photo editors offer a second slider called *tint*, allowing you to color-correct along the green-magenta axis.
+
+  You'll occasionally see photographers take a photo of a grey card, which they know to be neutral. With the two sliders they can later push the grey card to the D65 white point in post-processing, making the photos appear neutral again.
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "dress" }}>
+  ## What Colour Is the Dress?
+
+  To this day this is one of the most upsetting optical illusions for me.
+
+  I mean they later revealed the dress to be blue and black, but come on it is CLEARLY not. I don't care about what the truth is, how can anyone see blue here?
+
+  This is like neutral, clear white. I don't get it. I mean I do get it, it's chromatic adaptation and colour constancy, and my brain doing white balance for me. But, I just don't get it.
+
+  <img
+    src="/assets/2026-12-08-color-light-sources/limmy.webp"
+    alt="Comedian Limmy squinting in confusion, captioned 'i dun get it'."
+    width="411"
+    height="420"
+    style={{ display: "block", width: "9rem", height: "auto", padding: 0, margin: "0 auto" }}
+  />
+</DeckCard>
+  

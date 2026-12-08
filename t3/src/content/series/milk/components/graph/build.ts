@@ -187,6 +187,7 @@ const exampleOf = (id: string) => {
 		standing: tables.standing.get(id) ?? (famous.has(id) ? ('famous' as const) : undefined),
 		fame: fame.get(id),
 		protected: n.protected,
+		cooked: n.cooked,
 		composition: n.composition,
 		facts: [...(cheese ? cheeseFacts(n) : []), ...(n.facts ?? []).map(({ k, v }) => ({ k, v }))],
 		raw: n.raw,

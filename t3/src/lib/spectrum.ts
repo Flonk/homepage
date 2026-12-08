@@ -468,3 +468,22 @@ export const CMYK_SOLIDS: { label: string; xy: [number, number] }[] = [
 	{ label: 'Y', xy: [0.4399, 0.4959] },
 	{ label: 'G', xy: [0.2223, 0.5276] },
 ];
+
+const reflectedLinear = (reflect: (nm: number) => number) => {
+	const sum = [0, 0, 0];
+	for (let nm = CIE_FIRST_NM; nm <= CIE_LAST_NM; nm += CIE_STEP_NM) {
+		const xyz = spectralXyz(nm);
+		const r = reflect(nm);
+		sum[0] += xyz[0] * r;
+		sum[1] += xyz[1] * r;
+		sum[2] += xyz[2] * r;
+	}
+	return apply(XYZ_TO_RGB, sum);
+};
+
+const WHITE_LINEAR = reflectedLinear(() => 1);
+
+export function reflectanceRgb(reflect: (nm: number) => number): [number, number, number] {
+	const lin = reflectedLinear(reflect);
+	return [0, 1, 2].map((i) => Math.round(255 * encode(lin[i] / WHITE_LINEAR[i]))) as [number, number, number];
+}

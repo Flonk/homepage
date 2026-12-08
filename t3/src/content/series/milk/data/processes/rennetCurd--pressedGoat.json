@@ -1,0 +1,28 @@
+{
+	"from": [
+		"rennetCurd"
+	],
+	"to": [
+		"pressedGoat"
+	],
+	"text": "Goat’s curd is pressed into firm wheels instead of being drained soft, then ripened under a natural rind.",
+	"sources": {
+		"unsourced": true,
+		"text": "No source recorded for how it is made yet."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "press"
+			},
+			{
+				"type": "ferment",
+				"does": "ripen"
+			}
+		],
+		"sources": {
+			"unsourced": true,
+			"text": "No source recorded for how it is made yet."
+		}
+	}
+}

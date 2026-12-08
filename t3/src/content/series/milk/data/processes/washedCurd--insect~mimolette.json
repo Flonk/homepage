@@ -1,0 +1,47 @@
+{
+	"from": [
+		"washedCurd"
+	],
+	"to": [
+		"insect"
+	],
+	"processing": {
+		"steps": [
+			{
+				"type": "ferment",
+				"does": "ripen",
+				"kinds": [
+					"animal"
+				],
+				"adds": {
+					"microbes": [
+						{
+							"name": "Acarus siro",
+							"kind": "animal",
+							"does": [
+								"ripening",
+								"rind"
+							]
+						}
+					],
+					"by": [
+						"place"
+					]
+				},
+				"seconds": {
+					"min": 7776000
+				},
+				"note": "Moisture is taken off the surface of the wheels."
+			}
+		],
+		"sources": {
+			"links": [
+				{
+					"name": "The Cheese Scientist: Mimolette, a story of cheese mites and Jack O'Lanterns",
+					"url": "https://cheesescientist.com/trivia/mimolette/"
+				}
+			],
+			"text": "The steps of Mimolette, a pressed uncooked cheese ripened with Acarus siro mites; the page gives no temperatures or humidity and does not say how the mites are introduced."
+		}
+	}
+}

@@ -1,0 +1,21 @@
+---
+interface Props {
+	class?: string;
+	[key: string]: unknown;
+}
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<span class:list={['blackbody-disc', className]} aria-hidden="true" {...rest}></span>
+
+<style>
+	.blackbody-disc {
+		display: block;
+		box-sizing: border-box;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: var(--glow);
+		box-shadow: 0 0 var(--halo, 1.5rem) color-mix(in srgb, var(--glow), transparent 50%);
+	}
+</style>

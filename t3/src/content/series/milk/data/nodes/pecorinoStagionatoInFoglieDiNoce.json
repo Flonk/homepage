@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino stagionato in foglie di noce",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A semi-hard sheep cheese from Montefollonico in the province of Siena, made from sheep brought from Sardinia. It is aged at least three months in terracotta jars with walnut leaves, and is listed as a traditional product (PAT).",
 		"sources": {
@@ -28,5 +29,6 @@
 		"translated": true
 	},
 	"estimated": true,
+	"cooked": "warmed",
 	"firm": "semi-hard"
 }

@@ -1,0 +1,83 @@
+{
+	"from": [
+		"pecorinoType"
+	],
+	"to": [
+		"pecorinoToscano"
+	],
+	"variant": true,
+	"text": "Two types share one rule: the soft fresco is cut small and not cooked, ripened a few weeks; the semi-hard stagionato is cut finer, may be cooked a little, salted longer and ripened four months or more. Only whole sheep's milk of Tuscany and nearby areas may be used.",
+	"sources": {
+		"links": [
+			{
+				"name": "Disciplinare di produzione Pecorino Toscano DOP (2014 amendment), ONAF",
+				"url": "https://www.onaf.it/uploads/public/formaggi/1904_5-mod-rich-1-disciplinare-pecorino-toscano-26.9.2014.pdf"
+			}
+		],
+		"text": "The table, the facts and the words on how it is made, from these."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "heat",
+				"does": "cook",
+				"temperature": {
+					"min": 40,
+					"max": 42
+				},
+				"seconds": {
+					"min": 600,
+					"max": 900
+				},
+				"note": "The curd is cooked only for the semi-hard type, aged four months or more."
+			},
+			{
+				"type": "mould",
+				"note": "The whey is drained by hand pressing, or in a steam-heated room."
+			},
+			{
+				"type": "ferment",
+				"does": "ripen",
+				"kinds": [
+					"lactic"
+				],
+				"adds": {
+					"microbes": [
+						{
+							"name": "native, natural or selected lactic cultures",
+							"kind": "bacterium",
+							"does": [
+								"acid"
+							]
+						}
+					],
+					"by": [
+						"starter"
+					]
+				},
+				"temperature": {
+					"min": 5,
+					"max": 15
+				},
+				"seconds": {
+					"min": 1728000
+				},
+				"humidity": {
+					"min": 75,
+					"max": 95
+				},
+				"note": "The cheese is ripened at least 20 days for the soft type, or 4 months for the semi-hard one."
+			}
+		],
+		"text": "Cultures are optional.",
+		"sources": {
+			"links": [
+				{
+					"name": "Disciplinare di produzione Pecorino Toscano DOP (2014 amendment), ONAF",
+					"url": "https://www.onaf.it/uploads/public/formaggi/1904_5-mod-rich-1-disciplinare-pecorino-toscano-26.9.2014.pdf"
+				}
+			],
+			"text": "The table, the facts and the words on how it is made, from these."
+		}
+	}
+}

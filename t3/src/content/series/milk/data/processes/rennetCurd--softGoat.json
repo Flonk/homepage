@@ -1,0 +1,30 @@
+{
+	"from": [
+		"rennetCurd"
+	],
+	"to": [
+		"softGoat"
+	],
+	"text": "Goat’s milk set with rennet drains in moulds without pressing and ripens only briefly, sometimes wrapped in a leaf, keeping a soft white paste.",
+	"sources": {
+		"unsourced": true,
+		"text": "No source recorded for how it is made yet."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "drain",
+				"by": "mould",
+				"note": "The curd is left to drain in moulds, unpressed."
+			},
+			{
+				"type": "ferment",
+				"does": "ripen"
+			}
+		],
+		"sources": {
+			"unsourced": true,
+			"text": "No source recorded for how it is made yet."
+		}
+	}
+}

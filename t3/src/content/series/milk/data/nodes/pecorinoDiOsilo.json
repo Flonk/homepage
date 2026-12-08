@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino di Osilo",
 	"example": true,
-	"family": "semiHard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A pecorino, a sheep's-milk cheese named after the town of Osilo in the province of Sassari, Sardinia. It is listed as a PDO cheese.",
 		"sources": {
@@ -25,5 +26,6 @@
 		}
 	},
 	"estimated": true,
+	"cooked": "warmed",
 	"protected": "PDO"
 }

@@ -28,7 +28,7 @@ export const GROUPS: S.Group[] = [
 	},
 	{
 		name: 'Cheese',
-		ids: ['rennetCurd', 'freshCheese', 'lacticCheese', 'soft', 'semiHard', 'hard', 'extraHard', 'bloomy', 'blue', 'washed', 'alpine', 'cheddared', 'washedCurd', 'insect', 'tulum', 'processed', 'cheesePowder', 'grilling', 'pastaFilata', 'stracciatella', 'lumpCheese', 'steamedCheese', 'bryndza', 'sunDriedCheese', 'brined'],
+		ids: ['rennetCurd', 'freshCheese', 'lacticCheese', 'stracchinoType', 'softGoat', 'mountainCheese', 'italianMountain', 'caciottaType', 'pressedGoat', 'iberianPressed', 'britishFarmhouse', 'northEastPressed', 'balkanPressed', 'latinPressed', 'smokedCheese', 'farmhousePressed', 'ovinePressed', 'pecorinoType', 'grana', 'bloomy', 'blue', 'washed', 'alpine', 'cheddared', 'washedCurd', 'insect', 'tulum', 'processed', 'cheesePowder', 'grilling', 'pastaFilata', 'stracciatella', 'lumpCheese', 'steamedCheese', 'bryndza', 'sunDriedCheese', 'brined'],
 	},
 	{
 		name: 'Whey',

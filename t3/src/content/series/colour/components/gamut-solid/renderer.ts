@@ -5,7 +5,7 @@ import { DOT_FS, DOT_VS, EDGE_FS, EDGE_VS, SOLID_FS, SOLID_VS } from './shaders'
 
 export type RGBA = [number, number, number, number];
 
-export type Outline = { space: Space; seen: RGBA; hidden: RGBA; ghost: boolean };
+export type Outline = { space: Space; seen: RGBA; hidden: RGBA };
 
 type Frame = {
 	rotation: Float32Array;
@@ -121,13 +121,6 @@ export function createRenderer(gl: GL, display: Space, spaces: Space[]) {
 			for (const [loc, size, at] of attrs) {
 				gl.enableVertexAttribArray(loc);
 				gl.vertexAttribPointer(loc, size, gl.FLOAT, false, WIRE_STRIDE * F, at * F);
-			}
-			if (o.ghost) {
-				gl.disable(gl.DEPTH_TEST);
-				gl.uniform4f(edgeU.colour, ...o.hidden);
-				gl.drawArrays(gl.TRIANGLES, 0, piece.wireCount);
-				gl.enable(gl.DEPTH_TEST);
-				continue;
 			}
 			gl.depthFunc(gl.GREATER);
 			gl.uniform4f(edgeU.colour, ...o.hidden);

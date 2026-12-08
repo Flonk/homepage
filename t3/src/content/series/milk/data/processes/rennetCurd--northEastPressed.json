@@ -1,0 +1,28 @@
+{
+	"from": [
+		"rennetCurd"
+	],
+	"to": [
+		"northEastPressed"
+	],
+	"text": "The curd is pressed into wheels or blocks and ripened, without its whey being washed out.",
+	"sources": {
+		"unsourced": true,
+		"text": "No source recorded for how it is made yet."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "press"
+			},
+			{
+				"type": "ferment",
+				"does": "ripen"
+			}
+		],
+		"sources": {
+			"unsourced": true,
+			"text": "No source recorded for how it is made yet."
+		}
+	}
+}

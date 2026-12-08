@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino a latte crudo abbucciato",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A raw-milk sheep's pecorino from Tuscany, Italy, of the abbucciato kind.",
 		"sources": {
@@ -24,5 +25,6 @@
 			"text": "Listed as a sheep cheese from Tuscany; Table 1 names Abbucciato Aretino under Tuscany."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

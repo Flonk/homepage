@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino dei Sibillini",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A pressed sheep cheese from the Monti Sibillini area of the Marche, listed among the Slow Food presidia.",
 		"sources": {
@@ -20,5 +21,6 @@
 			"text": "Listed under Presidi Slow Food in the Marche regional product list."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

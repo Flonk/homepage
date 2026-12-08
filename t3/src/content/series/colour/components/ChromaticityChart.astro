@@ -89,6 +89,7 @@ const {
 
 	.key :global(dd) {
 		margin: 0;
+		white-space: nowrap;
 		color: var(--ink-dim);
 	}
 
@@ -255,6 +256,14 @@ const {
 			return inside;
 		}
 
+		const placeKey = () => {
+			const width = keyEl.offsetWidth;
+			const beside = plot.x + plot.w + 14;
+			const fits = beside + width <= w - 4;
+			root.style.setProperty('--key-left', `${Math.round(fits ? beside : w - width - 12)}px`);
+			root.style.setProperty('--key-top', `${Math.round(fits ? plot.y : 12)}px`);
+		};
+
 		const resize = () => {
 			dpr = pixelRatio();
 			const r = canvas.getBoundingClientRect();
@@ -272,8 +281,7 @@ const {
 				w: side,
 				h: side,
 			};
-			root.style.setProperty('--key-left', `${Math.round(plot.x + plot.w + 14)}px`);
-			root.style.setProperty('--key-top', `${Math.round(plot.y)}px`);
+			placeKey();
 		};
 
 		const tracePath = (points: [number, number][]) => {
@@ -535,6 +543,7 @@ const {
 				row.append(dt, dd);
 				keyEl.append(row);
 			}
+			placeKey();
 		};
 
 		const sizing = new ResizeObserver(() => {

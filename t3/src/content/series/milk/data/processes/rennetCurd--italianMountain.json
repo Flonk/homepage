@@ -1,0 +1,29 @@
+{
+	"from": [
+		"rennetCurd"
+	],
+	"to": [
+		"italianMountain"
+	],
+	"text": "Summer-pasture milk is set in the malga, and the curd is warmed a little or not at all, pressed into wheels and ripened in a cool cellar.",
+	"sources": {
+		"unsourced": true,
+		"text": "No source recorded for how it is made yet."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "press"
+			},
+			{
+				"type": "ferment",
+				"does": "ripen",
+				"note": "The wheels are ripened in a cool cellar for months."
+			}
+		],
+		"sources": {
+			"unsourced": true,
+			"text": "No source recorded for how it is made yet."
+		}
+	}
+}

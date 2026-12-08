@@ -104,7 +104,7 @@ const railCards = entries.flatMap((entry) =>
 				{
 					href: entry.posts[0].href,
 					cover: covers[entry.name],
-					label: `${entry.posts.length} parts`,
+					date: undefined,
 					wip: entry.series.data.wip,
 					name: entry.name,
 					blurb: blurbs[entry.name],
@@ -141,7 +141,6 @@ const railCards = entries.flatMap((entry) =>
 										</span>
 									</span>
 									<span class="meta is-foot">
-										<span data-series-count>{entry.posts.length} parts</span>
 										{entry.series.data.wip && <span class="wip">WIP</span>}
 									</span>
 									{covers[entry.name] &&
@@ -343,10 +342,12 @@ const railCards = entries.flatMap((entry) =>
 												))}
 										</span>
 										<span class="rail-body">
-											<span class="label">
-												{card.date ? <FormattedDate date={card.date} /> : card.label}
-												{card.wip && <span class="wip">WIP</span>}
-											</span>
+											{(card.date || card.wip) && (
+												<span class="label">
+													{card.date && <FormattedDate date={card.date} />}
+													{card.wip && <span class="wip">WIP</span>}
+												</span>
+											)}
 											<span class="name">{card.name}</span>
 											{card.blurb && <span class="blurb">{card.blurb}</span>}
 										</span>
@@ -964,8 +965,6 @@ const railCards = entries.flatMap((entry) =>
 				time.setAttribute('datetime', newest.toISOString());
 				time.textContent = newest.toLocaleDateString('en-us', { year: 'numeric', month: 'short', day: '2-digit' });
 			}
-			const count = group.querySelector('[data-series-count]');
-			if (count) count.textContent = `${out} part${out === 1 ? '' : 's'}`;
 			group.querySelectorAll('li.book').forEach((book) => {
 				book.hidden = !book.querySelector('li[data-pubdate]:not([hidden])');
 			});

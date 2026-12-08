@@ -19,9 +19,11 @@ export interface ProductTree {
 	sharedStepPrefix(nodes: Node[]): string[];
 }
 
+export type Stand = { w: number; h: number; line: number; made: number };
 export interface LayoutOptions {
 	milkRadius?: number;
 	inward?: boolean;
+	stands?: Map<string, Stand>;
 }
 
 export interface NodeSizes {
@@ -141,6 +143,8 @@ export interface StepLabelPlacement {
 	cardChainOf(n: Node): CardChainPlacement;
 }
 
+export type Hero = { x: number; y: number; r: number; cheese: Node; family: Node };
+
 export interface GraphLayout {
 	root: Node;
 	nodes: Node[];
@@ -183,4 +187,14 @@ export interface GraphLayout {
 	arrowBox: Map<Arrow, Box>;
 
 	bounds: Bounds;
+	inventory: Inventory | null;
+	heroes: Hero[];
+}
+
+export type InventoryCell = { box: Box; said: string; tray?: true };
+export interface Inventory {
+	box: Box;
+	cells: InventoryCell[];
+	captionFont: number;
+	has(n: Node): boolean;
 }

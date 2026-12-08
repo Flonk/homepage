@@ -1,4 +1,4 @@
-import type { Node, About, Protected } from '../schema';
+import type { Node, About, Protected, Cooked } from '../schema';
 import { MILK } from './Beasts';
 import { nameOf } from './Regions';
 import { SAID as SET } from './Setting';
@@ -12,9 +12,15 @@ export const about = (n: Node): About | undefined =>
 export const facts = (n: Node) => [
 	...(n.beasts ? [{ k: 'Milk', v: milkOf(n, ', ') }] : []),
 	...(n.setting ? [{ k: 'Set by', v: SET[n.setting] }] : []),
+	...(n.cooked ? [{ k: 'Curd', v: CURD[n.cooked] }] : []),
 	...(n.rind ? [{ k: 'Rind', v: n.rind }] : []),
 	...(n.protected ? [{ k: 'Protected', v: n.protected }] : []),
 ];
+export const CURD: Record<Cooked, string> = {
+	unheated: 'not heated',
+	warmed: 'warmed, to about 40–48 °C',
+	cooked: 'cooked, above about 48 °C',
+};
 export const SEAL: Record<Protected, string> = {
 	PDO: 'Protected designation of origin (PDO)',
 	PGI: 'Protected geographical indication (PGI)',

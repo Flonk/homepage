@@ -1,13 +1,14 @@
 {
 	"label": "Cacio magno",
 	"example": true,
-	"family": "semiHard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "An aged sheep's-milk cheese from Lazio, made in a plain version and a version with herbs.",
 		"sources": {
@@ -24,5 +25,6 @@
 			"text": "Its milk, versions and place, from these."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

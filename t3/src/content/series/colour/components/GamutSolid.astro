@@ -363,6 +363,7 @@ const gradId = `gamut-swatch-${Math.random().toString(36).slice(2, 9)}`;
 		.bars {
 			gap: 0.3rem;
 			padding: 0.55em;
+			overflow: clip;
 		}
 		.bar {
 			--track-size: 1rem;
@@ -372,17 +373,28 @@ const gradId = `gamut-swatch-${Math.random().toString(36).slice(2, 9)}`;
 			min-width: 0;
 		}
 		.legend {
+			align-self: center;
 			max-inline-size: none;
+			margin-inline: -10rem;
 			white-space: nowrap;
 			padding: 0.25rem 0.35rem;
 			font-size: 0.5rem;
 			letter-spacing: 0.02em;
 		}
 		.key {
-			font-size: 0.65rem;
+			display: none;
 		}
 		.oklch-string {
 			font-size: 0.85rem;
+		}
+		.gamut-solid:has(.fill-switch) {
+			padding-bottom: 3.25rem;
+		}
+		.gamut-solid:has(.fill-switch) .stage {
+			position: static;
+		}
+		.gamut-solid:has(.fill-switch) .readout-text {
+			bottom: 3.5rem;
 		}
 	}
 
@@ -418,16 +430,13 @@ const gradId = `gamut-swatch-${Math.random().toString(36).slice(2, 9)}`;
 		[1, 3, 5].map((i) => parseInt(SPACE_INK[s].slice(i, i + 2), 16) / 255) as [number, number, number];
 
 	const outlinesFor = (gamuts: Space[], filled: Space): Outline[] => {
-		if (gamuts.length === 1) return [{ space: filled, seen: WIRE_SEEN, hidden: WIRE_HIDDEN, ghost: false }];
-		return gamuts.map((space) => {
-			const rgb = inkRgb(space);
-			return {
-				space,
-				seen: [...rgb, 0.95],
-				hidden: [...rgb, 0.3],
-				ghost: NARROW_FIRST.indexOf(space) < NARROW_FIRST.indexOf(filled),
-			};
-		});
+		if (gamuts.length === 1) return [{ space: filled, seen: WIRE_SEEN, hidden: WIRE_HIDDEN }];
+		return gamuts
+			.filter((space) => NARROW_FIRST.indexOf(space) >= NARROW_FIRST.indexOf(filled))
+			.map((space) => {
+				const rgb = inkRgb(space);
+				return { space, seen: [...rgb, 0.95], hidden: [...rgb, 0.3] };
+			});
 	};
 
 	const wander = (t: number, reach: Space, nested: boolean): Colour => {

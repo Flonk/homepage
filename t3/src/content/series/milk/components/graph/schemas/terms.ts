@@ -7,6 +7,7 @@ export const Firm = z.enum(['fresh', 'soft', 'semi-soft', 'semi-hard', 'hard', '
 export const Protected = z.enum(['PDO', 'PGI', 'TSG']);
 export const Rind = z.enum(['washed', 'none', 'natural', 'bloomy', 'brine', 'other', 'waxed']);
 export const Setting = z.enum(['rennet', 'rennet-acid', 'acid', 'acid-heat', 'plant', 'heat']);
+export const Cooked = z.enum(['unheated', 'warmed', 'cooked']);
 export const Days = z.tuple([z.number().min(0), z.number().min(0)]).refine(([a, b]) => a <= b, 'from the least to the most');
 
 export const Range = z
@@ -73,6 +74,7 @@ export type Production = z.infer<typeof Production>;
 export const drawnFigure = (production: Production) => production[0];
 export type Protected = z.infer<typeof Protected>;
 export type Setting = z.infer<typeof Setting>;
+export type Cooked = z.infer<typeof Cooked>;
 export type Group = z.infer<typeof Group>;
 export type Range = z.infer<typeof Range>;
 

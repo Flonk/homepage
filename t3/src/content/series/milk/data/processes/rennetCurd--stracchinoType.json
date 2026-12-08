@@ -1,0 +1,31 @@
+{
+	"from": [
+		"rennetCurd"
+	],
+	"to": [
+		"stracchinoType"
+	],
+	"text": "The curd drains in moulds without pressing and ripens cool for days to a few weeks, so it stays soft and moist under a thin rind or none.",
+	"sources": {
+		"unsourced": true,
+		"text": "No source recorded for how it is made yet."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "drain",
+				"by": "mould",
+				"note": "The curd is left to drain in moulds, unpressed."
+			},
+			{
+				"type": "ferment",
+				"does": "ripen",
+				"note": "The cheese is ripened for days to a few weeks."
+			}
+		],
+		"sources": {
+			"unsourced": true,
+			"text": "No source recorded for how it is made yet."
+		}
+	}
+}

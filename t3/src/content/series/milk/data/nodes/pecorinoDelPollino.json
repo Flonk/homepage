@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino del Pollino",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A sheep's-milk cheese from the Pollino area of the Calabrian highlands, aged from about two months to over a year.",
 		"sources": {
@@ -24,5 +25,6 @@
 			"text": "The milk and the ageing range from the Fine Dining Lovers article; listed under Calabria in the Wikipedia article."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

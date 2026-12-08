@@ -1,0 +1,41 @@
+{
+	"from": [
+		"washedCurd"
+	],
+	"to": [
+		"quesoChihuahua"
+	],
+	"variant": true,
+	"sources": {
+		"links": [
+			{
+				"name": "Wikipedia: Chihuahua cheese",
+				"url": "https://en.wikipedia.org/wiki/Chihuahua_cheese"
+			}
+		],
+		"text": "The table, the facts and the words on how it is made, from these. No source opened gives the coagulant, cultures, cooking or pressing; only the composition limits are known."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "mould",
+				"note": "The cheese is shaped into wheels.",
+				"minor": true
+			},
+			{
+				"type": "ferment",
+				"does": "ripen",
+				"note": "The cheese is aged only briefly, long enough for its flavour and texture to develop."
+			}
+		],
+		"sources": {
+			"links": [
+				{
+					"name": "Wisconsin Cheese: Queso Chihuahua cheese",
+					"url": "https://wisconsincheese.com/about-cheese/queso-chihuahua-cheese"
+				}
+			],
+			"text": "The order of the steps, from this page, which gives no temperatures, times or ageing length."
+		}
+	}
+}

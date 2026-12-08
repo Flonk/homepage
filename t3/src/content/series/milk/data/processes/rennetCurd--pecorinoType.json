@@ -1,0 +1,28 @@
+{
+	"from": [
+		"rennetCurd"
+	],
+	"to": [
+		"pecorinoType"
+	],
+	"text": "Sheep’s milk is set, often with lamb rennet, and the firm curd is pressed into moulds or baskets and ripened from weeks to more than a year.",
+	"sources": {
+		"unsourced": true,
+		"text": "No source recorded for how it is made yet."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "press"
+			},
+			{
+				"type": "ferment",
+				"does": "ripen"
+			}
+		],
+		"sources": {
+			"unsourced": true,
+			"text": "No source recorded for how it is made yet."
+		}
+	}
+}

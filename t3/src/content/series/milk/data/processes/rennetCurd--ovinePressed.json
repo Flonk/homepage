@@ -1,0 +1,32 @@
+{
+	"from": [
+		"rennetCurd"
+	],
+	"to": [
+		"ovinePressed"
+	],
+	"text": "Sheep’s milk is richer in fat and protein than cow’s, so its curd sets firm; it is cut small, pressed hard, salted and ripened for months.",
+	"sources": {
+		"unsourced": true,
+		"text": "No source recorded for how it is made yet."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "cut",
+				"note": "The curd is cut small."
+			},
+			{
+				"type": "press"
+			},
+			{
+				"type": "ferment",
+				"does": "ripen"
+			}
+		],
+		"sources": {
+			"unsourced": true,
+			"text": "No source recorded for how it is made yet."
+		}
+	}
+}

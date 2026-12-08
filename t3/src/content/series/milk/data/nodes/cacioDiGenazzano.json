@@ -1,13 +1,14 @@
 {
 	"label": "Cacio di Genazzano",
 	"example": true,
-	"family": "semiHard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A sheep's-milk cacio, a pecorino-type cheese, from Genazzano in the province of Rome.",
 		"sources": {
@@ -24,5 +25,6 @@
 			"text": "Its name, milk and place, from these."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

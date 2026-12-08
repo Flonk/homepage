@@ -1,0 +1,52 @@
+---
+title: "Luminescence"
+accent: "oklch(0.5 0.172 305)"
+chromeShift: -24
+format: "deck"
+ground: "dark"
+description: ""
+pubDate: "December 8 2026"
+---
+
+import DeckCard from "../../../../components/DeckCard.astro";
+import DeckViz from "../../../../components/DeckViz.astro";
+import VizPhase from "../../../../components/VizPhase.astro";
+import ImageTriptych from "../components/ImageTriptych.astro";
+
+<DeckViz>
+  <VizPhase name="luminescence">
+    <ImageTriptych
+      images={[
+        {
+          src: "/assets/2026-12-08-color-light-sources/neon.webp",
+          alt: "Bent glass neon tubes glowing hot pink, white and yellow against a dark wall.",
+          tag: "Neon",
+          credit: "Ryunosuke Kikuno / Unsplash",
+        },
+        {
+          src: "/assets/2026-12-08-color-light-sources/plankton.webp",
+          alt: "Waves on a Maldives beach at night glowing electric blue with bioluminescent plankton, palm trees and stars behind.",
+          tag: "Plankton",
+          focus: "50% 80%",
+          credit: "Ahmed Nishaath / Unsplash",
+        },
+        {
+          src: "/assets/2026-12-08-color-light-sources/beaker.webp",
+          alt: "A lab beaker of layered liquids glowing magenta, blue and lime green under ultraviolet light.",
+          tag: "Fluorescence",
+          credit: "Nancy Zjaba / Pexels",
+        },
+      ]}
+    />
+  </VizPhase>
+</DeckViz>
+
+<DeckCard>
+  ## Luminescence
+
+  For completeness, the third category of why you see things is called *luminescence*, also known as "everything else". In particular, anything other than thermal radiaton -- an anglerfish glowing in the deep dark sea is not heating up it's antenna to 4000 degrees kelvin. Instead, light can be a byproduct of many chemical reactions, electrical processes, or interactions with other forms of energy.
+
+  LEDs are perhaps the best example of luminescence in everyday life. Oldschool light bulbs with a tungsten filament actually would heat up to thousands of degrees to thermally radiate,  whereas LEDs generate light more directly from electrical energy, saving a lot of power.
+
+  Funnily enough, LEDs still have kelvin ratings, but this just indicates the blackbody color they are trying to emulate. Humans like their lamps to have blackbody colors as it's what our eyes are accustomed to.
+</DeckCard>

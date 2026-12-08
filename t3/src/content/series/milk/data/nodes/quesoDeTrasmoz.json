@@ -1,7 +1,7 @@
 {
 	"label": "Queso de Trasmoz",
 	"example": true,
-	"family": "hard",
+	"family": "ovinePressed",
 	"regions": [
 		"ES"
 	],
@@ -9,6 +9,7 @@
 		"sheep",
 		"cow"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A cured cheese made from raw milk by a cooperative in Trasmoz, Zaragoza. The sheep's-milk one is made with red wine.",
 		"sources": {
@@ -21,5 +22,6 @@
 			"text": "What it is and how it is made, from this guide."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "unheated"
 }

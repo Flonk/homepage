@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino del Matese",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A sheep's pecorino from the Matese massif, on the border of Molise and Campania.",
 		"sources": {
@@ -20,5 +21,6 @@
 			"text": "Its row in the national table of traditional products: an ovine pecorino from Molise."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

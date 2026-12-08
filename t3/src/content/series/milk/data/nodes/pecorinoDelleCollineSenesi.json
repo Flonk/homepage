@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino delle colline senesi",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A sheep pecorino from the Siena hills, in Tuscany.",
 		"sources": {
@@ -20,5 +21,6 @@
 			"text": "Listed as a sheep cheese from Tuscany."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

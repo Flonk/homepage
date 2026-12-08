@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino di Norcia del pastore",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A cylindrical sheep's-milk cheese from the upper Valnerina in Umbria, with a yellow rind that darkens with age and a piquant taste that mellows with age. It is pit- or cave-ripened for 120 to 180 days and is listed as a traditional product (PAT).",
 		"sources": {
@@ -32,6 +33,7 @@
 		"translated": true
 	},
 	"estimated": true,
+	"cooked": "warmed",
 	"days": [
 		120,
 		180

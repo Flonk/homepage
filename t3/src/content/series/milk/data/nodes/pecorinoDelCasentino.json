@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino del Casentino",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A sheep's pecorino from the Casentino, in Tuscany.",
 		"sources": {
@@ -24,5 +25,6 @@
 			"text": "Listed as a sheep cheese from Tuscany; Table 1 names Pecorino del Casentino under Tuscany."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

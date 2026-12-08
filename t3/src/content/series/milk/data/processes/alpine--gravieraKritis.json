@@ -1,0 +1,68 @@
+{
+	"from": [
+		"alpine"
+	],
+	"to": [
+		"gravieraKritis"
+	],
+	"variant": true,
+	"sources": {
+		"links": [
+			{
+				"name": "PDO summary, Graviera Kritis (Ministerial Decision 313047/1994), as quoted in a search result; the PDF itself could not be opened",
+				"url": "https://old.dalrrd.gov.za/doaDev/sideMenu/foodSafety/doc/Graviera Kritis.pdf"
+			},
+			{
+				"name": "Wikipedia, Graviera",
+				"url": "https://en.wikipedia.org/wiki/Graviera"
+			}
+		],
+		"text": "The table, the facts and the words on how it is made, from these."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "custom",
+				"name": "rest",
+				"temperature": {
+					"min": 14,
+					"max": 16
+				},
+				"seconds": {
+					"min": 86400,
+					"max": 86400
+				},
+				"minor": true
+			},
+			{
+				"type": "brine",
+				"note": "The cheese is left in brine for a time that depends on its size."
+			},
+			{
+				"type": "ferment",
+				"does": "ripen",
+				"temperature": {
+					"min": 14,
+					"max": 18
+				},
+				"seconds": {
+					"min": 7776000
+				}
+			}
+		],
+		"text": "Popular guides say 5 months.",
+		"sources": {
+			"links": [
+				{
+					"name": "PDO summary, Graviera Kritis (Ministerial Decision 313047/1994), as quoted in a search result; the PDF itself could not be opened",
+					"url": "https://old.dalrrd.gov.za/doaDev/sideMenu/foodSafety/doc/Graviera Kritis.pdf"
+				},
+				{
+					"name": "Wikipedia, Graviera",
+					"url": "https://en.wikipedia.org/wiki/Graviera"
+				}
+			],
+			"text": "The table, the facts and the words on how it is made, from these."
+		}
+	}
+}

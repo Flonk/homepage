@@ -1,0 +1,677 @@
+---
+import VizTrack from '../../../../components/VizTrack.astro';
+import BlackbodyDisc from './BlackbodyDisc.astro';
+import Pill from '../../../../components/Pill.astro';
+import { lightenRgb } from '../../../../lib/oklch';
+import { rgbCss } from '../../../../lib/rgb';
+import { blackbodyGlowRgb } from '../../../../lib/blackbody';
+
+interface Props {
+	kelvin?: number;
+	min?: number;
+	max?: number;
+	every?: number;
+	starFor?: number;
+}
+
+const { kelvin = 1050, min = 20, max = 6000, every = 15, starFor = 5 } = Astro.props;
+const STOPS = 60;
+const ramp = (lift: number) =>
+	`linear-gradient(to right, ${Array.from({ length: STOPS + 1 }, (_, i) => {
+		const rgb = blackbodyGlowRgb(min + ((max - min) * i) / STOPS);
+		return `${rgbCss(lift ? lightenRgb(rgb, lift) : rgb)} ${((100 * i) / STOPS).toFixed(2)}%`;
+	}).join(', ')})`;
+---
+
+<div class="jiggle" data-jiggle data-kelvin={kelvin} data-every={every} data-star-for={starFor}>
+	<canvas
+		role="img"
+		aria-label="Hot electrons fly in straight lines and bounce off each other and off slow, heavy protons. Only when an electron hits a proton does it send out a little wave of light; when that light hits another electron it is swallowed and the electron speeds up. Then the view zooms out until the gas is a whole star, glowing in the colour of its temperature."
+		data-canvas></canvas>
+	<BlackbodyDisc class="star" data-star />
+	<Pill class="zoom" sides={['PLASMA', 'STAR']} label="Zoom out to the whole star" data-zoom />
+	<div class="scale" aria-hidden="true">
+		<span class="bar" data-scale-bar></span>
+		<span data-scale-label></span>
+	</div>
+	<div class="controls" style={`--track-edge: ${ramp(0.2)}`}>
+		<div class="head">
+			<span>Temperature</span>
+			<span class="value" data-temperature>{kelvin} K</span>
+		</div>
+		<VizTrack
+			backdrop={ramp(0)}
+			values={[kelvin]}
+			min={min}
+			max={max}
+			step={10}
+			labels={['Temperature of the surroundings, in kelvin']}
+			size="1.1rem"
+		/>
+		<div class="ends" aria-hidden="true">
+			<span>{min} K</span>
+			<span>{max} K</span>
+		</div>
+	</div>
+</div>
+
+<style>
+	.jiggle {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		min-width: 0;
+		min-height: 0;
+		--viz-max: none;
+		color: oklch(0.82 0.15 85);
+		border-color: oklch(0.58 0.08 250);
+		outline-color: oklch(0.55 0.09 25);
+	}
+
+	.controls {
+		position: absolute;
+		z-index: 1;
+		left: 50%;
+		bottom: 1.25rem;
+		transform: translateX(-50%);
+		display: grid;
+		gap: 0.45rem;
+		width: min(24rem, calc(100% - 2.5rem));
+		--track-border: 1px solid transparent;
+		font-family: var(--font-mono);
+		color: var(--deck-ink, #eceff4);
+	}
+
+	.head {
+		display: flex;
+		justify-content: space-between;
+		font-size: 0.75rem;
+	}
+
+	.value {
+		font-variant-numeric: tabular-nums;
+	}
+
+	.jiggle :global(.star) {
+		position: absolute;
+		left: 50%;
+		top: 40%;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.jiggle :global(.zoom) {
+		position: absolute;
+		z-index: 1;
+		top: 1rem;
+		left: 1.25rem;
+	}
+
+	.scale {
+		position: absolute;
+		z-index: 1;
+		top: 1rem;
+		right: 1.25rem;
+		display: grid;
+		justify-items: end;
+		gap: 0.35rem;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-variant-numeric: tabular-nums;
+		color: var(--deck-ink, #eceff4);
+	}
+
+	.bar {
+		display: block;
+		height: 0.4rem;
+		border: 1px solid currentColor;
+		border-top: 0;
+	}
+
+	.ends {
+		display: flex;
+		justify-content: space-between;
+		font-size: 0.55rem;
+		letter-spacing: 0.06em;
+		color: var(--deck-ink-dim, #8d8676);
+	}
+
+	.jiggle canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+</style>
+
+<script>
+	import { eachPage } from '../../../../lib/page';
+	import { pixelRatio } from '../../../../lib/canvas';
+	import { rgbCss, rgbaCss, type Rgb } from '../../../../lib/rgb';
+	import { lightenRgb, oklchRgb } from '../../../../lib/oklch';
+	import { blackbodyGlowRgb, blackbodyRgb } from '../../../../lib/blackbody';
+
+	const RADIUS = 9;
+	const PROTON_RADIUS = 13;
+	const PROTON_MASS = 1836;
+	const ABSORB_NEAR = 45;
+	const AREA_PER_ATOM = 9000;
+	const SIGMA = 55;
+	const SPEED = 150;
+	const AMPLITUDE = 3;
+	const PERIOD = 10;
+	const WIGGLE = 4;
+	const KICK = 25;
+	const QUANTUM = (KICK * KICK) / 2;
+	const SPARK = 0.4;
+	const SPARK_REACH = 16;
+	const HOT: Rgb = [255, 96, 64];
+	const READ_EVERY = 0.25;
+	const BATH_SECONDS = 1.5;
+	const NEAR_M_PER_PX = 1e-11;
+	const STAR_M = 6.96e8;
+	const STAR_SHARE = 0.22;
+	const STAR_Y = 0.4;
+	const FADE = 0.3;
+	const NUDGE = 0.15;
+	const OUT = 0.5;
+	const FIELD_AREA = 2500;
+	const BAR_MIN_PX = 48;
+	const UNITS: [number, string][] = [
+		[1e3, 'km'],
+		[1, 'm'],
+		[1e-3, 'mm'],
+		[1e-6, 'µm'],
+		[1e-9, 'nm'],
+		[1e-12, 'pm'],
+	];
+
+	type Atom = {
+		x: number;
+		y: number;
+		vx: number;
+		vy: number;
+		flash: number;
+		heat: number;
+		proton: boolean;
+		m: number;
+		r: number;
+	};
+	type Photon = { x: number; y: number; dx: number; dy: number; age: number; from: [Atom, Atom] };
+	type Spark = { x: number; y: number; age: number };
+
+	function cssRgb(css: string, fallback: Rgb): Rgb {
+		const oklch = css.match(/oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)/);
+		if (oklch) return oklchRgb(Number(oklch[1]) / (oklch[2] ? 100 : 1), Number(oklch[3]), Number(oklch[4]));
+		const rgb = css.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/);
+		if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+		return fallback;
+	}
+
+	function mix(a: Rgb, b: Rgb, t: number): Rgb {
+		return a.map((v, i) => v + (b[i] - v) * t) as Rgb;
+	}
+
+	function ease(t: number) {
+		return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+	}
+
+	const clamp = (t: number) => Math.min(1, Math.max(0, t));
+
+	function scaleText(metres: number) {
+		const [size, unit] = UNITS.find(([size]) => metres >= size * 0.999) ?? UNITS[UNITS.length - 1];
+		return `${Math.round(metres / size).toLocaleString('en-US')} ${unit}`;
+	}
+
+	function gauss() {
+		return Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+	}
+
+	function initJiggle(root: HTMLElement, signal: AbortSignal) {
+		if (root.dataset.ready === 'true') return;
+		root.dataset.ready = 'true';
+
+		const host =
+			root.closest<HTMLElement>('[data-viz-phase]') ?? root.closest<HTMLElement>('[data-viz-stage]');
+		const reference = Number(root.dataset.kelvin) || 1050;
+		const canvas = root.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+		const g = canvas.getContext('2d')!;
+		const still = matchMedia('(prefers-reduced-motion: reduce)');
+		let photon: Rgb = [246, 114, 43];
+		let body: Rgb = [200, 120, 60];
+		let proton: Rgb = [170, 80, 70];
+		let label = '#eceff4';
+		let labelFont = 'monospace';
+		function readColours() {
+			const cs = getComputedStyle(root);
+			label = cs.getPropertyValue('--deck-ink').trim() || label;
+			labelFont = cs.getPropertyValue('--font-mono').trim() || labelFont;
+			photon = cssRgb(cs.color, photon);
+			body = cssRgb(cs.borderTopColor, body);
+			proton = cssRgb(cs.outlineColor, proton);
+		}
+
+		const thermometer = root.querySelector<HTMLElement>('[data-temperature]');
+		const controls = root.querySelector<HTMLElement>('.controls');
+		let sinceRead = 0;
+		let target = reference;
+		let since = 0;
+		let away = false;
+		const pill = root.querySelector<HTMLButtonElement>('[data-zoom]');
+		const every = Number(root.dataset.every) || 0;
+		const starFor = Number(root.dataset.starFor) || every;
+		let timer = 0;
+		function setAway(to: boolean) {
+			away = to;
+			pill?.setAttribute('aria-checked', String(to));
+			if (pill) pill.dataset.at = to ? '1' : '0';
+			if (still.matches) {
+				since = to ? OUT : 0;
+				setZoom(since);
+				draw();
+			}
+		}
+		function stopTurning() {
+			clearTimeout(timer);
+			timer = 0;
+		}
+		function startTurning() {
+			stopTurning();
+			if (every <= 0 || still.matches) return;
+			timer = window.setTimeout(
+				() => {
+					setAway(!away);
+					startTurning();
+				},
+				(away ? starFor : every) * 1000,
+			);
+		}
+		pill?.addEventListener('click', () => {
+			setAway(!away);
+			startTurning();
+		});
+		let metresPerPx = NEAR_M_PER_PX;
+		const disc = root.querySelector<HTMLElement>('[data-star]');
+		const starOf = (kelvin: number) => blackbodyGlowRgb(kelvin);
+		let star: Rgb = starOf(reference);
+		let starFrom: Rgb = star;
+		let starTo: Rgb = star;
+		let starT = 1;
+		const bar = root.querySelector<HTMLElement>('[data-scale-bar]');
+		const barLabel = root.querySelector<HTMLElement>('[data-scale-label]');
+		let shownMetres = 0;
+		function readScale() {
+			const least = BAR_MIN_PX * metresPerPx;
+			const decade = 10 ** Math.ceil(Math.log10(least) - 1e-9);
+			const metres = [1, 2, 5, 10].map((k) => (k * decade) / 10).find((m) => m >= least) ?? decade;
+			if (bar) bar.style.width = `${(metres / metresPerPx).toFixed(1)}px`;
+			if (metres !== shownMetres && barLabel) barLabel.textContent = scaleText(metres);
+			shownMetres = metres;
+		}
+		function farMetresPerPx() {
+			return STAR_M / (STAR_SHARE * Math.max(1, Math.min(w, h)));
+		}
+		let gasAlpha = 1;
+		let gasScale = 1;
+		let starAlpha = 0;
+		let starScale = 1;
+		function setZoom(since: number) {
+			const gasT = clamp(since / FADE);
+			const starT = clamp((since - (OUT - FADE)) / FADE);
+			gasAlpha = 1 - gasT;
+			gasScale = 1 - NUDGE * ease(gasT);
+			starAlpha = starT;
+			starScale = 1 - NUDGE * (1 - ease(starT));
+			metresPerPx = since < OUT / 2 ? NEAR_M_PER_PX / gasScale : farMetresPerPx() / starScale;
+			readScale();
+		}
+		const kelvinOf = (meanEnergy: number) => (reference * meanEnergy) / (SIGMA * SIGMA);
+		const meanSquare = () =>
+			atoms.reduce((sum, a) => sum + (a.m * (a.vx * a.vx + a.vy * a.vy)) / 2, 0) / (atoms.length || 1);
+		function readTemperature() {
+			if (!atoms.length) return;
+			const measured = kelvinOf(meanSquare());
+			starFrom = star;
+			starTo = starOf(measured);
+			starT = 0;
+			if (thermometer) thermometer.textContent = `${Math.round(measured / 10) * 10} K`;
+		}
+
+		function bathe(dt: number) {
+			const now = meanSquare();
+			if (!now) return;
+			const want = (SIGMA * SIGMA * target) / reference;
+			const scale = 1 + (want / now - 1) * Math.min(1, dt / BATH_SECONDS);
+			const boost = Math.sqrt(scale);
+			for (const a of atoms) {
+				a.vx *= boost;
+				a.vy *= boost;
+				if (scale > 1) a.heat = Math.min(1, a.heat + (scale - 1) * 6);
+			}
+		}
+
+		let field: { x: number; y: number; r: number; rgb: string }[] = [];
+		let atoms: Atom[] = [];
+		let photons: Photon[] = [];
+		let sparks: Spark[] = [];
+		let w = 0;
+		let h = 0;
+		let fh = 0;
+
+		function layout() {
+			const dpr = pixelRatio();
+			w = canvas.clientWidth;
+			h = canvas.clientHeight;
+			fh = controls ? Math.max(h / 2, controls.offsetTop - 12) : h;
+			canvas.width = Math.round(w * dpr);
+			canvas.height = Math.round(h * dpr);
+			g.setTransform(dpr, 0, 0, dpr, 0, 0);
+			const want = Math.max(4, Math.round((w * fh) / AREA_PER_ATOM));
+			atoms = [];
+			for (let tries = 0; atoms.length < want && tries < want * 50; tries++) {
+				const isProton = atoms.length % 2 === 1;
+				const r = isProton ? PROTON_RADIUS : RADIUS;
+				const m = isProton ? PROTON_MASS : 1;
+				const x = r + Math.random() * (w - 2 * r);
+				const y = r + Math.random() * (fh - 2 * r);
+				if (atoms.some((a) => Math.hypot(a.x - x, a.y - y) < a.r + r + RADIUS)) continue;
+				const sigma = SIGMA / Math.sqrt(m);
+				atoms.push({ x, y, vx: sigma * gauss(), vy: sigma * gauss(), flash: 0, heat: 0, proton: isProton, m, r });
+			}
+			photons = [];
+			sparks = [];
+			field = Array.from({ length: Math.round((w * h) / FIELD_AREA) }, () => {
+				const kelvin = 3000 + Math.random() ** 2 * 12000;
+				const dim = 0.25 + Math.random() * 0.6;
+				return {
+					x: Math.random() * w,
+					y: Math.random() * h,
+					r: Math.random() < 0.08 ? 1.3 : 0.7,
+					rgb: rgbaCss(blackbodyRgb(kelvin), dim),
+				};
+			});
+			readTemperature();
+			setZoom(since);
+		}
+
+		function emit(x: number, y: number, a: Atom, b: Atom) {
+			const before = (a.m * (a.vx * a.vx + a.vy * a.vy) + b.m * (b.vx * b.vx + b.vy * b.vy)) / 2;
+			if (before <= QUANTUM) return;
+			const keep = Math.sqrt((before - QUANTUM) / before);
+			a.vx *= keep;
+			a.vy *= keep;
+			b.vx *= keep;
+			b.vy *= keep;
+			const t = Math.random() * Math.PI * 2;
+			photons.push({ x, y, dx: Math.cos(t), dy: Math.sin(t), age: 0, from: [a, b] });
+			sparks.push({ x, y, age: 0 });
+		}
+
+		function apart(a: { x: number; y: number }, b: { x: number; y: number }) {
+			let dx = Math.abs(a.x - b.x);
+			let dy = Math.abs(a.y - b.y);
+			if (dx > w / 2) dx = w - dx;
+			if (dy > fh / 2) dy = fh - dy;
+			return Math.hypot(dx, dy);
+		}
+
+		function absorb(p: Photon) {
+			for (const a of atoms) {
+				if (a.proton) continue;
+				if (p.from.includes(a) && p.age < 0.3) continue;
+				if (apart(a, p) > a.r) continue;
+				if (!atoms.some((b) => b.proton && apart(a, b) < ABSORB_NEAR)) continue;
+				const before = a.vx * a.vx + a.vy * a.vy;
+				a.vx += p.dx * KICK;
+				a.vy += p.dy * KICK;
+				const now = Math.hypot(a.vx, a.vy) || 1;
+				const want = Math.sqrt(before + (2 * QUANTUM) / a.m);
+				a.vx *= want / now;
+				a.vy *= want / now;
+				a.flash = 1;
+				return true;
+			}
+			return false;
+		}
+
+		function collide(a: Atom, b: Atom) {
+			let nx = b.x - a.x;
+			let ny = b.y - a.y;
+			if (nx > w / 2) nx -= w;
+			if (nx < -w / 2) nx += w;
+			if (ny > fh / 2) ny -= fh;
+			if (ny < -fh / 2) ny += fh;
+			const d = Math.hypot(nx, ny);
+			if (d >= a.r + b.r || d === 0) return;
+			nx /= d;
+			ny /= d;
+			const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+			if (closing <= 0) return;
+			const impulse = (2 * a.m * b.m * closing) / (a.m + b.m);
+			a.vx -= (impulse / a.m) * nx;
+			a.vy -= (impulse / a.m) * ny;
+			b.vx += (impulse / b.m) * nx;
+			b.vy += (impulse / b.m) * ny;
+			if (a.proton !== b.proton) emit(a.x + nx * a.r, a.y + ny * a.r, a, b);
+		}
+
+		function step(dt: number) {
+			bathe(dt);
+			for (const a of atoms) {
+				a.x = (a.x + a.vx * dt + w) % w;
+				a.y = (a.y + a.vy * dt + fh) % fh;
+				a.flash = Math.max(0, a.flash - dt * 2.5);
+				a.heat = Math.max(0, a.heat - dt * 1.2);
+			}
+			for (let i = 0; i < atoms.length; i++) {
+				for (let j = i + 1; j < atoms.length; j++) collide(atoms[i], atoms[j]);
+			}
+			for (const p of photons) {
+				p.x = (p.x + p.dx * SPEED * dt + w) % w;
+				p.y = (p.y + p.dy * SPEED * dt + fh) % fh;
+				p.age += dt;
+			}
+			photons = photons.filter((p) => !absorb(p));
+			for (const k of sparks) k.age += dt;
+			sparks = sparks.filter((k) => k.age < SPARK);
+			starT = Math.min(1, starT + dt / READ_EVERY);
+			star = mix(starFrom, starTo, starT);
+			sinceRead += dt;
+			if (sinceRead >= READ_EVERY) {
+				sinceRead = 0;
+				readTemperature();
+			}
+		}
+
+		function drawPhoton(p: Photon) {
+			const length = PERIOD * 2.5;
+			const grown = Math.min(length, p.age * SPEED);
+			g.strokeStyle = rgbCss(photon);
+			g.lineWidth = 1.4;
+			g.beginPath();
+			const nx = -p.dy;
+			const ny = p.dx;
+			for (let s = length - grown; s <= length; s += 1) {
+				const along = s - length;
+				const envelope = Math.sin((Math.PI * s) / length);
+				const off = AMPLITUDE * envelope * Math.sin(2 * Math.PI * (along / PERIOD - p.age * WIGGLE));
+				const x = p.x + p.dx * along + nx * off;
+				const y = p.y + p.dy * along + ny * off;
+				if (s === length - grown) g.moveTo(x, y);
+				else g.lineTo(x, y);
+			}
+			g.stroke();
+		}
+
+		function drawAtom(a: Atom) {
+			const base = a.proton ? proton : body;
+			const own = a.heat > 0 ? mix(base, HOT, a.heat) : base;
+			const tone = a.flash > 0 ? mix(own, photon, a.flash) : own;
+			g.fillStyle = rgbCss(tone);
+			g.beginPath();
+			g.arc(a.x, a.y, a.r - 0.5, 0, Math.PI * 2);
+			g.fill();
+			g.strokeStyle = rgbCss(lightenRgb(tone, 0.2));
+			g.lineWidth = 1;
+			g.stroke();
+			g.fillStyle = label;
+			g.fillText(a.proton ? 'p⁺' : 'e⁻', a.x, a.y + 0.5);
+		}
+
+		function drawSpark(k: Spark) {
+			const t = k.age / SPARK;
+			g.strokeStyle = rgbaCss(photon, 0.5 * (1 - t));
+			g.lineWidth = 1.5;
+			g.beginPath();
+			g.arc(k.x, k.y, 2 + SPARK_REACH * Math.sqrt(t), 0, Math.PI * 2);
+			g.stroke();
+		}
+
+		function drawGas() {
+			for (const p of photons) drawPhoton(p);
+			for (const a of atoms) drawAtom(a);
+			for (const k of sparks) drawSpark(k);
+		}
+
+		function drawStar() {
+			if (starAlpha > 0) {
+				g.globalAlpha = starAlpha;
+				g.fillStyle = '#000';
+				g.fillRect(0, 0, w, h);
+				for (const f of field) {
+					g.fillStyle = f.rgb;
+					g.beginPath();
+					g.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+					g.fill();
+				}
+				g.globalAlpha = 1;
+			}
+			if (!disc) return;
+			const size = 2 * STAR_SHARE * Math.min(w, h);
+			disc.style.opacity = String(starAlpha);
+			if (!starAlpha) return;
+			disc.style.width = `${size}px`;
+			disc.style.transform = `translate(-50%, -50%) scale(${starScale})`;
+			disc.style.setProperty('--glow', rgbCss(star));
+			disc.style.setProperty('--halo', `${(size * 0.25).toFixed(1)}px`);
+		}
+
+		function draw() {
+			g.clearRect(0, 0, w, h);
+			g.font = `600 14px ${labelFont}`;
+			g.textAlign = 'center';
+			g.textBaseline = 'middle';
+			const s = gasScale;
+			const gas = gasAlpha;
+			drawStar();
+			if (gas <= 0) return;
+			if (s >= 1) {
+				g.save();
+				g.beginPath();
+				g.rect(0, 0, w, fh);
+				g.clip();
+				drawGas();
+				g.restore();
+				return;
+			}
+			g.save();
+			g.globalAlpha = gas;
+			g.translate(w / 2, h * STAR_Y);
+			g.scale(s, s);
+			g.translate(-w / 2, -h * STAR_Y);
+			const reachX = w / (2 * s);
+			const reachY = fh / (2 * s);
+			const fromX = Math.floor((w / 2 - reachX) / w);
+			const toX = Math.floor((w / 2 + reachX) / w);
+			const fromY = Math.floor((h * STAR_Y - 2 * reachY) / fh);
+			const toY = Math.floor((h * STAR_Y + 2 * reachY) / fh);
+			for (let i = fromX; i <= toX; i++) {
+				for (let j = fromY; j <= toY; j++) {
+					g.save();
+					g.translate(i * w, j * fh);
+					drawGas();
+					g.restore();
+				}
+			}
+			g.restore();
+		}
+
+		let frame = 0;
+		let last = 0;
+		function tick(now: number) {
+			const dt = Math.min(0.05, (now - last) / 1000 || 0);
+			last = now;
+			step(dt);
+			since = away ? Math.min(OUT, since + dt) : Math.max(0, since - dt);
+			setZoom(since);
+			draw();
+			frame = requestAnimationFrame(tick);
+		}
+
+		function start() {
+			cancelAnimationFrame(frame);
+			setAway(false);
+			since = 0;
+			setZoom(0);
+			startTurning();
+			if (still.matches) {
+				if (!photons.length) for (let t = 0; t < 3; t += 1 / 60) step(1 / 60);
+				draw();
+				return;
+			}
+			last = performance.now();
+			frame = requestAnimationFrame(tick);
+		}
+
+		function stop() {
+			cancelAnimationFrame(frame);
+			frame = 0;
+			stopTurning();
+		}
+
+		host?.addEventListener('viz:props', () => {
+			if (!frame) start();
+		});
+		host?.addEventListener('viz:enter', start);
+		host?.addEventListener('viz:exit', stop);
+		still.addEventListener(
+			'change',
+			() => {
+				if (host?.dataset.vizActive === 'false') return;
+				start();
+			},
+			{ signal },
+		);
+
+		const sizes = new ResizeObserver(() => {
+			layout();
+			if (!frame) draw();
+		});
+		sizes.observe(canvas);
+		signal.addEventListener(
+			'abort',
+			() => {
+				stop();
+				sizes.disconnect();
+			},
+			{ once: true },
+		);
+
+		root.addEventListener(
+			'track:input',
+			(e) => {
+				target = Number((e as CustomEvent).detail.value);
+				if (!frame) start();
+			},
+			{ signal },
+		);
+
+		readColours();
+		layout();
+		if (!host || host.dataset.vizActive !== 'false') start();
+	}
+
+	eachPage((signal) => {
+		document.querySelectorAll<HTMLElement>('[data-jiggle]').forEach((root) => initJiggle(root, signal));
+	});
+</script>

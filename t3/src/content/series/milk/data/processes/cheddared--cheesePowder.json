@@ -1,0 +1,65 @@
+{
+	"from": [
+		"cheddared"
+	],
+	"to": [
+		"cheesePowder"
+	],
+	"processing": {
+		"steps": [
+			{
+				"type": "cut",
+				"how": "grind",
+				"note": "The cheese is ground and mixed with water."
+			},
+			{
+				"type": "add",
+				"what": "water and salts that bind calcium",
+				"share": {
+					"min": 3,
+					"max": 4
+				},
+				"note": "The mix is kept at 25–45 % solids, with phosphates, such as disodium phosphate, which bind the cheese's calcium so the fat emulsifies."
+			},
+			{
+				"type": "heat",
+				"does": "heat",
+				"temperature": {
+					"min": 80,
+					"max": 85
+				},
+				"seconds": {
+					"min": 45,
+					"max": 1200
+				},
+				"note": "The mix is held hot, in studies from 80 °C for 1–10 minutes to 85 °C for 45 seconds, and kept below 85 °C where possible so less flavour is lost."
+			},
+			{
+				"type": "filter",
+				"note": "The hot mix is passed through a sieve, which leaves the undissolved cheese behind.",
+				"minor": true
+			},
+			{
+				"type": "homogenise",
+				"bar": {
+					"min": 50,
+					"max": 150
+				},
+				"of": "cheese slurry"
+			},
+			{
+				"type": "dry",
+				"note": "The mix is spray-dried, often in two stages, into a soluble powder; in a lab-scale dryer, the air goes in at 174 °C and out at 68 °C."
+			}
+		],
+		"sources": {
+			"links": [
+				{
+					"name": "Deshwal et al. (2024), A Review on the Production and Characteristics of Cheese Powders, Foods 13, 2204",
+					"url": "https://mdpi-res.com/d_attachment/foods/foods-13-02204/article_deploy/foods-13-02204.pdf"
+				}
+			],
+			"text": "The steps of a cheese emulsion and its spray-drying and the ranges quoted from the studies the review lists; the review gives no single standard."
+		}
+	}
+}

@@ -3,6 +3,7 @@ import VizTrack from '../../../../components/VizTrack.astro';
 import { lightenRgb } from '../../../../lib/oklch';
 import { rgbCss, type Rgb } from '../../../../lib/rgb';
 import { wavelengthRgb } from '../../../../lib/spectrum';
+import { bandRgb, VISIBLE_NM } from './spectrumBands';
 
 interface Props {
 	from: number;
@@ -10,29 +11,39 @@ interface Props {
 	every: number;
 	floor?: number;
 	thumbs?: 0 | 1;
+	bands?: boolean;
 	class?: string;
 }
 
-const { from, to, every, floor = 0, thumbs = 0, class: className, ...rest } = Astro.props;
+const { from, to, every, floor = 0, thumbs = 0, bands = false, class: className, ...rest } = Astro.props;
 
 const STOPS = 96;
 const stops = Array.from({ length: STOPS + 1 }, (_, i) => {
 	const nm = from + ((to - from) * i) / STOPS;
-	return { rgb: wavelengthRgb(nm).map((c) => Math.max(floor, c)) as Rgb, at: (i / STOPS) * 100 };
+	const rgb = bands ? bandRgb(nm) : (wavelengthRgb(nm).map((c) => Math.max(floor, c)) as Rgb);
+	return { rgb, at: (i / STOPS) * 100 };
 });
 const ramp = (lift: number) =>
 	`linear-gradient(to right, ${stops
 		.map((s) => `${rgbCss(lift ? lightenRgb(s.rgb, lift) : s.rgb)} ${s.at.toFixed(2)}%`)
 		.join(', ')})`;
 
+const lead = (to - from) * (bands ? 0.07 : 0);
+const tail = (to - from) * (bands ? 0.13 : 0.03);
 const ticks: number[] = [];
-for (let nm = Math.ceil(from / every) * every; nm < to - (to - from) * 0.03; nm += every) ticks.push(nm);
+for (let nm = Math.ceil(from / every) * every; nm < to - tail; nm += every) {
+	if (!bands || nm > from + lead) ticks.push(nm);
+}
+const ultraviolet = bands && from < VISIBLE_NM[0];
+const infrared = bands && to > VISIBLE_NM[1];
 ---
 
 <div class:list={['spectrum-axis', className]} {...rest} style={`--spectrum-edge: ${ramp(0.2)}`}>
 	<VizTrack thumbs={thumbs} fill={false} drag={false} labels={['Wavelength']} backdrop={ramp(0)} />
 	<div class="ticks" aria-hidden="true">
+		{ultraviolet && <span class="edge lo">&lsaquo; UV</span>}
 		{ticks.map((nm) => <span style={`left: ${((nm - from) / (to - from)) * 100}%`}>{nm}</span>)}
+		{infrared && <span class="edge hi"><span class="long">Infrared</span><span class="short">IR</span> &rsaquo;</span>}
 	</div>
 </div>
 
@@ -56,5 +67,35 @@ for (let nm = Math.ceil(from / every) * every; nm < to - (to - from) * 0.03; nm 
 		top: 10px;
 		transform: translate(-50%, -50%);
 		white-space: nowrap;
+	}
+
+	.ticks .edge {
+		transform: translateY(-50%);
+	}
+
+	.ticks .lo {
+		left: 0;
+	}
+
+	.ticks .hi {
+		right: 0;
+	}
+
+	.ticks .edge span {
+		position: static;
+		transform: none;
+	}
+
+	.ticks .short {
+		display: none;
+	}
+
+	@container viz (max-width: 26rem) {
+		.ticks .long {
+			display: none;
+		}
+		.ticks .short {
+			display: inline;
+		}
 	}
 </style>

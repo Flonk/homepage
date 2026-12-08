@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino della Sabina",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A sheep pecorino from Sabina, sold plain and herbed.",
 		"sources": {
@@ -20,5 +21,6 @@
 			"text": "Listed among the Lazio traditional products as a plain and herbed sheep pecorino from Sabina."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

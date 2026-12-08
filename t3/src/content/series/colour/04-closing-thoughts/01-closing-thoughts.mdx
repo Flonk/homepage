@@ -1,0 +1,36 @@
+---
+title: "Closing Thoughts"
+accent: "oklch(0.5 0.172 305)"
+chromeShift: -24
+format: "deck"
+deckSplit: 35
+ground: "dark"
+description: ""
+pubDate: "December 8 2026"
+---
+
+import DeckCard from "../../../../components/DeckCard.astro";
+import DeckViz from "../../../../components/DeckViz.astro";
+import VizPhase from "../../../../components/VizPhase.astro";
+import GamutSolid from "../components/GamutSolid.astro";
+
+<DeckViz>
+  <VizPhase name="solid">
+    <GamutSolid />
+  </VizPhase>
+</DeckViz>
+
+<DeckCard vizProps={{ phase: "solid" }}>
+  ## Closing Thoughts
+
+  Anyway. There is so much more one could say about colour, light, and perception, and how it influences the technology we build.
+
+  I have around 20 more topics in the backlog I'd wish to cover, but at the same time I'd like to keep this series consumable in a single sitting, so this is a good a spot as any to wrap up for now.
+
+  I hope you enjoyed reading this series as much as me making it -- if you did, feel free to share it around, and maybe I will continue this series in the future!
+
+  If you want to get into more nitty-gritty details about the tristimulus and colour blindness, I'd like to again shout out [Ooqui](https://www.youtube.com/@ooqui/videos) who insipired me to make this series in the first place. Other topics I couldn't quite fit are [Colour Relativity](https://www.youtube.com/watch?v=21mPduQsm1g), how a purple color can appear skin tone if surrounded by the right context; and how to build palettes for your websites that are harmonious to look at and friendly for folks with colour blindness.
+
+  Anyway, that's enough waffling for now. See you in another post!
+
+</DeckCard>

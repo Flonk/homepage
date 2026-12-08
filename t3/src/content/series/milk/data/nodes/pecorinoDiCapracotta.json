@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino di Capracotta",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A sheep pecorino from Capracotta, in Molise.",
 		"sources": {
@@ -20,5 +21,6 @@
 			"text": "Listed in the Molise row of the national table as an ovine pecorino."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

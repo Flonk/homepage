@@ -1,13 +1,14 @@
 {
 	"label": "Formaggio pecorino dei Berici",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A sheep pecorino from the Berici hills in Vicenza, Veneto, on the list of traditional agrifood products (PAT).",
 		"sources": {
@@ -20,5 +21,6 @@
 			"text": "Its PAT listing, from this."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

@@ -4,6 +4,7 @@ import { blackbodyCss, blackbodyRgb } from '../../../../lib/blackbody';
 import { lightenRgb } from '../../../../lib/oklch';
 import { rgbCss } from '../../../../lib/rgb';
 import SpectrumAxis from './SpectrumAxis.astro';
+import BlackbodyDisc from './BlackbodyDisc.astro';
 
 interface Props {
 	kelvin?: number;
@@ -14,8 +15,7 @@ interface Props {
 const { kelvin = 5800, min = 1500, max = 12000 } = Astro.props;
 
 const FIRST_NM = 300;
-const LAST_NM = 2000;
-const NIGHT = 30;
+const LAST_NM = 1200;
 
 const heat = Array.from({ length: 12 }, (_, i) => blackbodyRgb(min + ((max - min) * i) / 11));
 const ramp = (lift: number) =>
@@ -28,10 +28,10 @@ const ramp = (lift: number) =>
 	data-kelvin={kelvin}
 	data-first-nm={FIRST_NM}
 	data-last-nm={LAST_NM}
-	style={`--glow: ${blackbodyCss(kelvin)}; --glow-edge: ${rgbCss(lightenRgb(blackbodyRgb(kelvin), 0.2))}`}
+	style={`--glow: ${blackbodyCss(kelvin)}`}
 >
 	<div class="glow">
-		<div class="swatch" aria-hidden="true"></div>
+		<BlackbodyDisc class="swatch" />
 	</div>
 
 	<div class="chart">
@@ -41,7 +41,7 @@ const ramp = (lift: number) =>
 				aria-label="Spectral radiance of a blackbody against wavelength, from ultraviolet through the visible band into infrared."
 				data-blackbody-canvas></canvas>
 		</div>
-		<SpectrumAxis class="strip" from={FIRST_NM} to={LAST_NM} every={250} floor={NIGHT} thumbs={0} />
+		<SpectrumAxis class="strip" from={FIRST_NM} to={LAST_NM} every={250} thumbs={0} bands />
 	</div>
 
 	<div class="controls" style={`--track-edge: ${ramp(0.2)}`}>
@@ -74,17 +74,22 @@ const ramp = (lift: number) =>
 		min-width: 0;
 		min-height: 0;
 		box-sizing: border-box;
-		display: flex;
-		flex-direction: column;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto min(20rem, 45%) minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr) auto;
+		grid-template-areas:
+			'. glow controls .'
+			'chart chart chart chart';
 		align-items: center;
-		gap: 1rem;
+		column-gap: 2.5rem;
+		row-gap: 1rem;
 		padding: 1.25rem;
 		font-family: var(--font-mono);
 		color: var(--deck-ink, #eceff4);
 	}
 
 	.glow {
-		flex: 1;
+		grid-area: glow;
 		min-height: 0;
 		align-self: stretch;
 		display: flex;
@@ -92,19 +97,13 @@ const ramp = (lift: number) =>
 		justify-content: center;
 	}
 
-	.swatch {
+	.glow :global(.swatch) {
 		width: clamp(3rem, 26cqh, 7.5rem);
-		aspect-ratio: 1;
-		box-sizing: border-box;
-		border-radius: 50%;
-		border: 1px solid var(--glow-edge);
-		background: var(--glow);
-		box-shadow:
-			0 0 2rem color-mix(in srgb, var(--glow), transparent 40%);
 	}
 
 	.chart {
-		flex: none;
+		grid-area: chart;
+		justify-self: center;
 		width: min(100%, 46rem);
 		display: grid;
 		gap: 7px;
@@ -123,10 +122,10 @@ const ramp = (lift: number) =>
 	}
 
 	.controls {
-		flex: none;
+		grid-area: controls;
 		display: grid;
 		gap: 0.45rem;
-		width: min(24rem, 100%);
+		width: 100%;
 		--track-border: 1px solid transparent;
 	}
 
@@ -147,14 +146,35 @@ const ramp = (lift: number) =>
 		letter-spacing: 0.06em;
 		color: var(--deck-ink-dim, #8d8676);
 	}
+
+	@container viz (max-width: 26rem) {
+		.blackbody {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: minmax(0, 1fr) auto auto;
+			grid-template-areas:
+				'glow'
+				'chart'
+				'controls';
+		}
+
+		.controls {
+			justify-self: center;
+			width: min(24rem, 100%);
+		}
+
+		.glow {
+			align-items: flex-start;
+		}
+	}
 </style>
 
 <script>
 	import { eachPage } from '../../../../lib/page';
 	import { pixelRatio } from '../../../../lib/canvas';
-	import { planck, blackbodyCss, blackbodyRgb, WIEN_NM_K } from '../../../../lib/blackbody';
+	import { planck, blackbodyCss, WIEN_NM_K } from '../../../../lib/blackbody';
 	import { lightenRgb } from '../../../../lib/oklch';
 	import { rgbCss } from '../../../../lib/rgb';
+	import { bandRgb } from './spectrumBands';
 
 	eachPage((signal) => {
 		for (const root of document.querySelectorAll<HTMLElement>('[data-blackbody]')) {
@@ -178,25 +198,30 @@ const ramp = (lift: number) =>
 				const top = planck(WIEN_NM_K / kelvin, kelvin);
 				const nmOf = (x: number) => firstNm + (x / w) * (lastNm - firstNm);
 				const yOf = (nm: number) => 2 + (h - 3) * (1 - planck(nm, kelvin) / top);
-				const glow = blackbodyCss(kelvin);
-
+				const STOPS = 240;
+				const fill = g.createLinearGradient(0, 0, w, 0);
+				const edge = g.createLinearGradient(0, 0, w, 0);
+				for (let i = 0; i <= STOPS; i++) {
+					const rgb = bandRgb(nmOf((w * i) / STOPS));
+					fill.addColorStop(i / STOPS, rgbCss(rgb));
+					edge.addColorStop(i / STOPS, rgbCss(lightenRgb(rgb, 0.2)));
+				}
 				g.beginPath();
 				g.moveTo(0, h);
 				for (let x = 0; x <= w; x++) g.lineTo(x, yOf(nmOf(x)));
 				g.lineTo(w, h);
 				g.closePath();
-				g.globalAlpha = 0.14;
-				g.fillStyle = glow;
+				g.fillStyle = fill;
 				g.fill();
-				g.globalAlpha = 1;
-
 				g.beginPath();
-				for (let x = 0; x <= w; x++) {
-					if (x === 0) g.moveTo(x, yOf(nmOf(x)));
-					else g.lineTo(x, yOf(nmOf(x)));
-				}
-				g.strokeStyle = glow;
-				g.lineWidth = 2;
+				g.moveTo(0.5, h - 0.5);
+				g.lineTo(0.5, yOf(nmOf(0.5)) + 0.5);
+				for (let x = 1; x < w; x++) g.lineTo(x, yOf(nmOf(x)) + 0.5);
+				g.lineTo(w - 0.5, yOf(nmOf(w - 0.5)) + 0.5);
+				g.lineTo(w - 0.5, h - 0.5);
+				g.closePath();
+				g.strokeStyle = edge;
+				g.lineWidth = 1;
 				g.lineJoin = 'round';
 				g.stroke();
 			};
@@ -205,7 +230,6 @@ const ramp = (lift: number) =>
 				kelvin = k;
 				label.textContent = `${Math.round(k / 50) * 50} K`;
 				root.style.setProperty('--glow', blackbodyCss(k));
-				root.style.setProperty('--glow-edge', rgbCss(lightenRgb(blackbodyRgb(k), 0.2)));
 				draw();
 			};
 

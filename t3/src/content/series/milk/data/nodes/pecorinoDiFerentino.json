@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino di Ferentino",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A pecorino made from sheep's milk at Ferentino, in the province of Frosinone in Lazio, listed as a traditional product (PAT).",
 		"sources": {
@@ -20,5 +21,6 @@
 			"text": "The words on what it is and how it is made, from these."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

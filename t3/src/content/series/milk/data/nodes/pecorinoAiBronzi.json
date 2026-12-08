@@ -1,13 +1,14 @@
 {
 	"label": "Pecorino ai bronzi",
 	"example": true,
-	"family": "hard",
+	"family": "pecorinoType",
 	"regions": [
 		"IT"
 	],
 	"beasts": [
 		"sheep"
 	],
+	"setting": "rennet",
 	"about": {
 		"text": "A sheep's pecorino from the Bronzi area of Lazio.",
 		"sources": {
@@ -20,5 +21,6 @@
 			"text": "Listed among the Lazio products as a sheep pecorino from the Bronzi area."
 		}
 	},
-	"estimated": true
+	"estimated": true,
+	"cooked": "warmed"
 }

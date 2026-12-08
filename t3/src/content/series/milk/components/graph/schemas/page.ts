@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
 import { Sourcing } from './sourcing';
-import { Country, ProductId, Firm, Protected, Days, About, Wikipedia, Beasts, Figure } from './terms';
+import { Country, ProductId, Firm, Protected, Cooked, Days, About, Wikipedia, Beasts, Figure } from './terms';
 import { Composition, Node } from './node';
 
 export const Chip = z.strictObject({ title: z.string(), said: z.string(), done: z.string(), microbes: z.string().optional(), note: z.string().optional() });
@@ -61,6 +61,7 @@ export const PageNode = z.strictObject({
 		.strictObject({ firm: Firm, days: Days, timeless: z.literal(true).optional(), row: z.string().optional(), column: z.string().optional() })
 		.optional(),
 	protected: Protected.optional(),
+	cooked: Cooked.optional(),
 	standing: z.enum(['famous', 'pick', 'outlier']).optional(),
 	fame: z.number().int().positive().optional(),
 	unsure: z.string().optional(),

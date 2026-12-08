@@ -10,11 +10,11 @@ pubDate: "August 21 2026"
 
 import DeckCard from "../../../../components/DeckCard.astro";
 import DeckViz from "../../../../components/DeckViz.astro";
+import VizPhase from "../../../../components/VizPhase.astro";
 import GamutSolid from "../components/GamutSolid.astro";
 import GradientStack from "../components/GradientStack.astro";
 import HueCircle from "../components/HueCircle.astro";
 import TailwindPalette from "../components/TailwindPalette.astro";
-import VizPhase from "../../../../components/VizPhase.astro";
 
 <DeckViz>
   <VizPhase name="solid">
@@ -64,7 +64,7 @@ import VizPhase from "../../../../components/VizPhase.astro";
 <DeckCard vizProps={{ phase: "gradients" }}>
   ## Gradients look better in OKLCH
 
-  Remember how gradients are just straight lines through a colour space? We can not only do this in RGB, but also in OKLCH.
+  Gradients are straight lines through a color space, so the way they look depends on the space you choose.
 
   Gradients in OKLCH will usually look visually better and more colourful than the same gradient in RGB, and browsers support it out of the box, so there is no reason not to use it!
 

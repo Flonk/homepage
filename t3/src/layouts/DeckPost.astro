@@ -92,6 +92,8 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 						if (split >= 20 && split <= 80) deck.style.setProperty('--deck-drag', `${split}%`);
 						const col = Number(localStorage.getItem(`deck-col:${location.pathname}`));
 						if (col > 0) deck.parentElement.style.setProperty('--deck-col', `${col}px`);
+						const side = Number(localStorage.getItem(`deck-side:${location.pathname}`));
+						if (side >= 25 && side <= 75) deck.style.setProperty('--deck-side', `${side}%`);
 					} catch {}
 				</script>
 	
@@ -102,7 +104,7 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 						</div>
 					)}
 					{prevPart && (
-						<a class="deck-arrow deck-jump" data-deck-jump-prev href={prevPart.href} hidden>
+						<a class="deck-arrow deck-jump" data-deck-jump-prev href={`${prevPart.href}#last`} hidden>
 							&#8249; Part {prevPart.part}
 						</a>
 					)}
@@ -120,7 +122,7 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 							href={nextPart.href}
 							hidden
 						>
-							Go to part {nextPart.part} &#8250;
+							<span class="deck-jump-verb">Go to </span>part {nextPart.part} &#8250;
 						</a>
 					)}
 					{hn && (
@@ -281,6 +283,7 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 				}
 			}
 
+
 			.deck-divider {
 				position: absolute;
 				top: var(--deck-at, 50%);
@@ -350,6 +353,30 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 				box-shadow: 0 1px 0 var(--groove-edge);
 				align-self: start;
 				width: 100%;
+			}
+
+			@media (max-width: 1099px) and (max-height: 600px) and (orientation: landscape) {
+				.deck {
+					grid-template-areas: 'viz text';
+					grid-template-columns: minmax(0, var(--deck-side, 50%)) minmax(0, 1fr);
+					grid-template-rows: minmax(0, 1fr);
+					transition: none;
+				}
+				.deck::before {
+					border-top: 0;
+					border-left: 1px solid var(--groove-cut);
+					box-shadow: -1px 0 0 var(--groove-edge);
+					align-self: stretch;
+					justify-self: start;
+					width: 0;
+				}
+				.deck-divider {
+					top: 50%;
+					left: var(--deck-side, 50%);
+				}
+				.deck-handle {
+					rotate: 90deg;
+				}
 			}
 
 			.deck-tools {
@@ -462,6 +489,26 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 					display: none;
 				}
 			}
+			@media (max-width: 1099px) {
+				.deck-nav:has(.deck-series-menu) {
+					padding-left: calc(1rem + var(--deck-menu-w, 2.5rem) + 0.6rem);
+				}
+				.deck-nav:has(.deck-comment) {
+					padding-right: calc(1rem + var(--deck-menu-w, 2.5rem) + 0.6rem);
+				}
+			}
+			@media (max-width: 480px) {
+				.deck-nav {
+					gap: 0.6rem;
+				}
+				.deck-jump-verb,
+				.deck-counter[data-single] {
+					display: none;
+				}
+				.deck-jump-on {
+					text-transform: capitalize;
+				}
+			}
 
 			.deck-arrow {
 				font-family: var(--font-mono);
@@ -549,12 +596,23 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 						localStorage.setItem(key, String(at));
 					} catch {}
 				};
+				const sideKey = `deck-side:${location.pathname}`;
+				const phoneSideways = matchMedia('(max-width: 1099px) and (max-height: 600px) and (orientation: landscape)');
+				const placeSide = (at: number, keep: boolean) => {
+					deck.style.setProperty('--deck-side', `${at}%`);
+					if (!keep) return;
+					try {
+						localStorage.setItem(sideKey, String(at));
+					} catch {}
+				};
 				const release = () => {
 					deck.style.removeProperty('--deck-drag');
+					deck.style.removeProperty('--deck-side');
 					main.style.removeProperty('--deck-col');
 					try {
 						localStorage.removeItem(key);
 						localStorage.removeItem(colKey);
+						localStorage.removeItem(sideKey);
 					} catch {}
 				};
 				const main = deck.parentElement!;
@@ -600,6 +658,8 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 					if (kept >= 20 && kept <= 80) place(kept, false);
 					const col = Number(localStorage.getItem(colKey));
 					if (col > 0) placeCol(col, false);
+					const side = Number(localStorage.getItem(sideKey));
+					if (side >= 25 && side <= 75) placeSide(side, false);
 				} catch {}
 
 				divider.addEventListener('pointerdown', (e) => {
@@ -608,17 +668,23 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 					const rect = deck.getBoundingClientRect();
 					const viz = deck.querySelector<HTMLElement>('.deck-viz');
 					const sideways = across();
+					const phone = !sideways && phoneSideways.matches;
 					const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
 					let last = sideways
 						? (viz ? viz.getBoundingClientRect().left - rect.left : 23 * rem)
-						: viz
-							? (viz.getBoundingClientRect().height / rect.height) * 100
-							: 50;
+						: phone
+							? (viz ? (viz.getBoundingClientRect().width / rect.width) * 100 : 50)
+							: viz
+								? (viz.getBoundingClientRect().height / rect.height) * 100
+								: 50;
 					deck.classList.add('is-dragging');
 					const move = (ev: PointerEvent) => {
 						if (sideways) {
 							last = Math.min(rect.width * 0.6, Math.max(16 * rem, ev.clientX - rect.left));
 							placeCol(last, false);
+						} else if (phone) {
+							last = Math.min(75, Math.max(25, ((ev.clientX - rect.left) / rect.width) * 100));
+							placeSide(last, false);
 						} else {
 							last = Math.min(80, Math.max(20, ((ev.clientY - rect.top) / rect.height) * 100));
 							place(last, false);
@@ -630,6 +696,7 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 						window.removeEventListener('pointercancel', up);
 						deck.classList.remove('is-dragging');
 						if (sideways) placeCol(last, true);
+						else if (phone) placeSide(last, true);
 						else place(last, true);
 					};
 					window.addEventListener('pointermove', move, { signal });
@@ -659,6 +726,7 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 					const clamp = (n: number) => Math.max(0, Math.min(cards.length - 1, n));
 
 					const fromHash = () => {
+						if (location.hash === '#last') return cards.length - 1;
 						const n = Number(location.hash.slice(1));
 						return Number.isInteger(n) && n > 0 ? clamp(n - 1) : null;
 					};
@@ -763,7 +831,10 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 							if (text) text.inert = i !== index;
 						});
 						renderViz();
-						if (counter) counter.textContent = `${index + 1} / ${cards.length}`;
+						if (counter) {
+							counter.textContent = `${index + 1} / ${cards.length}`;
+							counter.toggleAttribute('data-single', cards.length === 1);
+						}
 						document.dispatchEvent(new CustomEvent('deck:card', { detail: { index } }));
 						const atStart = index === 0;
 						const atEnd = index === cards.length - 1;
@@ -777,6 +848,12 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 							nextBtn.hidden = atEnd && !!jumpNext;
 							nextBtn.disabled = atEnd;
 						}
+					}
+
+					function step(by: number) {
+						const jump = by > 0 ? jumpNext : jumpPrev;
+						if (index + by >= 0 && index + by < cards.length) go(index + by);
+						else jump?.click();
 					}
 
 					function go(next: number) {
@@ -805,8 +882,8 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 						if (e.metaKey || e.ctrlKey || e.altKey) return;
 						const target = e.target as HTMLElement | null;
 						if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
-						if (e.key === 'ArrowRight') { go(index + 1); }
-						else if (e.key === 'ArrowLeft') { go(index - 1); }
+						if (e.key === 'ArrowRight') { step(1); }
+						else if (e.key === 'ArrowLeft') { step(-1); }
 						else if (e.key === 'Home') { go(0); }
 						else if (e.key === 'End') { go(cards.length - 1); }
 						else return;
@@ -857,8 +934,8 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 						if (swiping) {
 							const dx = lastX - startX;
 							const threshold = Math.min(120, deck!.clientWidth * 0.15);
-							if (dx <= -threshold) go(index + 1);
-							else if (dx >= threshold) go(index - 1);
+							if (dx <= -threshold) step(1);
+							else if (dx >= threshold) step(-1);
 						}
 						pointerId = null;
 						swiping = false;

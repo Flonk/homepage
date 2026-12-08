@@ -106,3 +106,20 @@ export function blackbodyCss(kelvin: number): string {
 	const [r, g, b] = blackbodyRgb(kelvin);
 	return `rgb(${r} ${g} ${b})`;
 }
+
+function visibleLuminance(kelvin: number): number {
+	let y = 0;
+	for (let nm = 380; nm <= 780; nm += 5) y += planck(nm, kelvin) * spectralXyz(nm)[1];
+	return y || 0;
+}
+
+export const GLOW_EXPOSED_AT = 1500;
+export const GLOW_CONTRAST = 0.25;
+
+export function blackbodyGlowRgb(kelvin: number): Rgb {
+	const lin = blackbodyLinearRgb(Math.max(500, kelvin)).map((v) => Math.max(0, v));
+	const peak = Math.max(...lin) || 1;
+	const exposure = (visibleLuminance(kelvin) / visibleLuminance(GLOW_EXPOSED_AT)) ** GLOW_CONTRAST;
+	const encode = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+	return lin.map((v) => Math.round(255 * encode(1 - Math.exp(-(v / peak) * exposure)))) as Rgb;
+}

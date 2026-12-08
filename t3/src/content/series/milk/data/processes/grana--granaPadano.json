@@ -1,0 +1,72 @@
+{
+	"from": [
+		"grana"
+	],
+	"to": [
+		"granaPadano"
+	],
+	"variant": true,
+	"text": "Like Parmigiano it is a cooked, slowly ripened grana from partly skimmed raw milk, but its rules allow the preservative lysozyme and a shorter 9‑month minimum. That gives a younger, milder cheese from a much larger area.",
+	"sources": {
+		"links": [
+			{
+				"name": "Grana Padano DOP disciplinare (2022)",
+				"url": "https://www.granapadano.it/public/file/DisciplinareGranaPadanoDOP2022-50232.pdf"
+			}
+		],
+		"text": "The table, the facts and the words on how it is made, from these."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "heat",
+				"does": "cool",
+				"temperature": {
+					"min": 8,
+					"max": 20
+				},
+				"note": "The milk is left to stand, so its cream rises and partly skims it."
+			},
+			{
+				"type": "heat",
+				"does": "cook",
+				"temperature": {
+					"max": 56
+				},
+				"seconds": {
+					"max": 4200
+				},
+				"note": "The curd is cooked in its whey."
+			},
+			{
+				"type": "mould",
+				"note": "The curd is put into moulds 35–45 cm across, 24–40 kg, and left for at least 36 hours."
+			},
+			{
+				"type": "brine",
+				"note": "The cheese is left in brine for 14 to 30 days."
+			},
+			{
+				"type": "ferment",
+				"does": "ripen",
+				"temperature": {
+					"min": 15,
+					"max": 22
+				},
+				"seconds": {
+					"min": 23328000
+				},
+				"note": "Cheese aged over 20 months is sold as a riserva, a reserve."
+			}
+		],
+		"sources": {
+			"links": [
+				{
+					"name": "Grana Padano DOP disciplinare (2022)",
+					"url": "https://www.granapadano.it/public/file/DisciplinareGranaPadanoDOP2022-50232.pdf"
+				}
+			],
+			"text": "The table, the facts and the words on how it is made, from these."
+		}
+	}
+}

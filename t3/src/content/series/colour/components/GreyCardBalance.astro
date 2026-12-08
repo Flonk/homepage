@@ -84,9 +84,9 @@ const filterId = `card-${Math.random().toString(36).slice(2, 9)}`;
 		min-height: 0;
 		box-sizing: border-box;
 		display: grid;
-		grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
-		grid-template-rows: minmax(0, 1fr);
-		gap: 1.25rem;
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr) auto;
+		gap: 0.9rem;
 		padding: 1rem;
 		font-family: var(--font-mono);
 		color: var(--deck-ink, #eceff4);
@@ -147,9 +147,12 @@ const filterId = `card-${Math.random().toString(36).slice(2, 9)}`;
 	}
 
 	.tools {
+		order: 1;
 		display: grid;
-		align-content: center;
-		gap: 1.25rem;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		justify-self: center;
+		width: min(100%, 40rem);
+		gap: 0.9rem 2rem;
 	}
 
 	.tool {
@@ -166,20 +169,6 @@ const filterId = `card-${Math.random().toString(36).slice(2, 9)}`;
 
 	.tool-value {
 		font-variant-numeric: tabular-nums;
-	}
-
-	@container viz (max-width: 40rem) {
-		.balance {
-			grid-template-columns: minmax(0, 1fr);
-			grid-template-rows: minmax(0, 1fr) auto;
-			gap: 0.9rem;
-		}
-
-		.tools {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-			order: 1;
-			gap: 0.9rem;
-		}
 	}
 
 	@container viz (max-width: 30rem) {

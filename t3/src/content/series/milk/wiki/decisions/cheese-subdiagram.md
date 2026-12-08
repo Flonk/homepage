@@ -1,0 +1,13 @@
+# Cheese subdiagram (decided 2026-12-03)
+
+Based on [cheese classification research](../research/cheese-classification.md), sections 4.0, 4.1 and 4.4.
+
+- **Scope:** the cheese disc holds everything under rennet curd, plus lactic-set, plant-set and processed cheese. Acid/heat-set cheeses (quark, cottage, cream cheese, paneer, chhena …) and whey cheeses (ricotta, brunost) stay in the main graph. From outside, the disc is one large node.
+- **Levels (make tree):** coagulation (rennet, lactic, plant, re-made) → six rennet make groups (eaten fresh, stretched, brined, soft & surface-ripened, pressed, pressed & cooked) → ~22 make families → cheeses. Every edge is a real make step and carries its step label.
+- **Data:** split the hardness catch-alls (semiHard, soft, hard, extraHard: 874 cheeses) into make families (tomme, ovine pressed, stracchino-type, soft goat, gouda-type, grana …); infer `setting` from family; add `cooked: raw | semi | cooked` for pressed cheeses; clean up `also` with the precedence blue > stretched > brined > bloomy/washed > cheddared/washed curd > cooked > pressed > fresh (secondary trait becomes a badge; only true hybrids get a dashed "also" arc).
+- **Centre (2026-12-03 update):** the disc centre is a big round node "CURD", like the MILK circle. There are no separate coagulation pills; the arrows out of CURD to the make groups and to the lactic, plant and processed families say how the curd was set (rennet, acid/lactic, plant enzymes, re-made). The fat incoming trunk ends in CURD.
+- **Make groups dropped (2026-12-03, later):** the six rennet make groups (eaten fresh, stretched, brined, soft, pressed, cooked) were unrelated buckets, so they are removed from data and disc. Tree is now CURD → rennet curd / plant-set curd / lactic-set curd (+ processed) → families → cheeses. CURD → curd-type arrows say how it was set; family arrows carry the family's own make step. This supersedes the "Levels" and "Centre" bullets above.
+- **Drawn:** curated pills only (~220–320); the long tail stays in tables. Arrow widths at coagulation and make-group level show catalogue size on a log scale, below that drawn size.
+- **Search:** hidden cheeses (the tail not drawn as pills) are findable in the diagram search; picking one goes to its nearest drawn implied parent (make family, else make group → coagulation → the disc), shown as e.g. "Comté → Alpine".
+- **Layout:** radial make tree. Rings for coagulation, groups, families; each family owns a wedge of upright pill rows, youngest nearest the centre. Pill tint = firmness, badge = milk species, mark = PDO/PGI/TSG.
+- **Order of work:** data re-split → cheese disc built standalone in the inventory region → plugged into the main graph as one node.

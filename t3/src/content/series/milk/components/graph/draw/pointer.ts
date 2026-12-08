@@ -96,14 +96,17 @@ export const makePointer = (G: Drawing): Pointer => {
 		(e) => {
 			if (e.pointerType !== 'mouse' || e.buttons) return;
 			const { pill, step, hint, remark, bubble } = hitTest(e);
+			const rect = canvas.getBoundingClientRect();
+			const at = viewport.screenToPicture(e.clientX - rect.left, e.clientY - rect.top);
+			const hero = pill || step || bubble ? null : G.heroPainter.heroAt(at.x, at.y);
 			if (!pointer.remarkPinned && !markPainter.sameRemark(remark, pointer.shownRemark)) showRemark(remark);
 			if (pill !== pointer.hovered.pill) highlight.lightArrowsOf(pill ?? highlight.selected);
 			if (step !== pointer.hovered.step && !highlight.selectedStep) highlight.inkStep(step);
 			const bubbleChanged = bubble !== pointer.hovered.bubble;
 			pointer.hovered = { pill, step, bubble };
 			if (bubbleChanged) rise(bubble);
-			canvas.style.cursor = bubble || step || remark || pill?.link ? 'pointer' : '';
-			canvas.title = hint;
+			canvas.style.cursor = bubble || step || remark || hero || pill?.link ? 'pointer' : '';
+			canvas.title = hero ? (hero.cheese.image?.credit ?? hero.cheese.label) : hint;
 		},
 		{ signal: G.signal },
 	);
@@ -137,7 +140,9 @@ export const makePointer = (G: Drawing): Pointer => {
 			if (wasOpen) return;
 			if (remark) return showRemark(markPainter.sameRemark(pointer.shownRemark, remark) && pointer.remarkPinned ? null : remark, true);
 			showRemark(null);
-			if (pill?.link) G.search.goTo(pill);
+			const hero = pill || step ? null : G.heroPainter.heroAt(at.x, at.y);
+			if (hero) G.search.goTo(hero.cheese);
+			else if (pill?.link) G.search.goTo(pill);
 			else if (pill) G.selector.select(pill);
 			else if (step) G.selector.selectStep(step);
 			else G.selector.close();

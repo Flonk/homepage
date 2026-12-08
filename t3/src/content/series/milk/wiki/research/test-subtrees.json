@@ -1,0 +1,2319 @@
+[
+ {
+  "id": "kulfi",
+  "why": "Smallest real fan (2 leaves, both photos), root edge has 2 cards (BOIL DOWN > FREEZE) while leaf edges are plain; sits in a nested bunch hub.",
+  "tree": {
+   "id": "kulfi",
+   "name": "Kulfi",
+   "step": [
+    "BOIL DOWN",
+    "FREEZE"
+   ],
+   "photo": true,
+   "children": [
+    {
+     "id": "matkaKulfi",
+     "name": "Matka kulfi",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "kulfiFalooda",
+     "name": "Kulfi falooda",
+     "example": true,
+     "photo": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "tonedMilk",
+  "why": "Fan of 1: one leaf child whose edge carries a long single card (\"ADD skim milk or skim milk powder, and water\").",
+  "tree": {
+   "id": "tonedMilk",
+   "name": "Toned milk",
+   "step": [
+    "ADD skim milk or skim milk powder, and water"
+   ],
+   "photo": true,
+   "children": [
+    {
+     "id": "doubleTonedMilk",
+     "name": "Double-toned milk",
+     "step": [
+      "ADD skim milk (or skim powder) and water"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "wheyCream",
+  "why": "Chain parent -> child -> leaf, single kids all the way, a card on every edge (SPIN OFF CREAM, CHURN BUTTER), leaf has no card.",
+  "tree": {
+   "id": "wheyCream",
+   "name": "Whey cream",
+   "step": [
+    "SPIN OFF CREAM 40–50°C"
+   ],
+   "children": [
+    {
+     "id": "wheyButter",
+     "name": "Whey butter",
+     "step": [
+      "CHURN BUTTER 10–13°C"
+     ],
+     "children": [
+      {
+       "id": "sheepButterFromZincica",
+       "name": "Sheep butter from žinčica",
+       "example": true,
+       "children": []
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "ayran",
+  "why": "Leaf fan of 5, all plain edges, mixed photo/no photo, short names; the baseline fan. Parent sits under a group-bunch hub.",
+  "tree": {
+   "id": "ayran",
+   "name": "Ayran",
+   "step": [
+    "ADD water and salt · ≤1.1%"
+   ],
+   "photo": true,
+   "children": [
+    {
+     "id": "doogh",
+     "name": "Doogh",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "mastaw",
+     "name": "Mastaw",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "shaneeneh",
+     "name": "Shaneeneh",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "atlama",
+     "name": "Atlama",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "chalop",
+     "name": "Chalop",
+     "example": true,
+     "photo": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "bryndza",
+  "why": "Fan of 5 leaves with a 3-step card on the root edge, one leaf with 2 cards, others plain; has a child with the same name as its parent (Bryndza > Bryndza, ids bryndza/bryndza2): duplicate labels.",
+  "tree": {
+   "id": "bryndza",
+   "name": "Bryndza",
+   "step": [
+    "TRIM",
+    "GRIND",
+    "ADD SALT"
+   ],
+   "photo": true,
+   "children": [
+    {
+     "id": "bryndzaPodhalanska",
+     "name": "Bryndza podhalańska",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "slovenskaBryndza",
+     "name": "Slovenská bryndza",
+     "step": [
+      "WASH",
+      "RIPEN ~20°C"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "bryndza2",
+     "name": "Bryndza",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "hutsulSheepBrynza",
+     "name": "Hutsul sheep brynza",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "juhturo",
+     "name": "Juhtúró",
+     "example": true,
+     "photo": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "khoa",
+  "why": "The reported ugly case: mixed fan, 3 example leaves (So with BOIL DOWN) + 1 group node (Khoa sweets) which has its own 7-leaf fan. Root edge card HEAT ~80C.",
+  "tree": {
+   "id": "khoa",
+   "name": "Khoa",
+   "step": [
+    "HEAT ~80°C"
+   ],
+   "photo": true,
+   "children": [
+    {
+     "id": "khoaSweets",
+     "name": "Khoa sweets",
+     "photo": true,
+     "children": [
+      {
+       "id": "peda",
+       "name": "Peda",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "mathuraPeda",
+       "name": "Mathura peda",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "dharwadPeda",
+       "name": "Dharwad peda",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "barfi",
+       "name": "Barfi",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "gulabJamun",
+       "name": "Gulab jamun",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "gulisua",
+       "name": "Gulisua",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "kheersha",
+       "name": "Kheersha",
+       "example": true,
+       "children": []
+      }
+     ]
+    },
+    {
+     "id": "palkova",
+     "name": "Palkova",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "so",
+     "name": "So",
+     "step": [
+      "BOIL DOWN"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "pastillasDeLeche",
+     "name": "Pastillas de leche",
+     "example": true,
+     "photo": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "milkPudding",
+  "why": "Plain leaf fan of 10: no cards anywhere, 9 of 10 photos; pure packing density test.",
+  "tree": {
+   "id": "milkPudding",
+   "name": "Milk pudding",
+   "photo": true,
+   "children": [
+    {
+     "id": "doubleSkinMilk",
+     "name": "Double-skin milk",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "blancmange",
+     "name": "Blancmange",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "sahlab",
+     "name": "Sahlab",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "tresLechesCake",
+     "name": "Tres leches cake",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "farBreton",
+     "name": "Far breton",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "gullac",
+     "name": "Güllaç",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "gypsyTart",
+     "name": "Gypsy tart",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "lecheFrita",
+     "name": "Leche frita",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "milkKanten",
+     "name": "Milk kanten",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "vlaVlaCremeDessert",
+     "name": "Vla",
+     "example": true,
+     "photo": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "dahi",
+  "why": "Fan of 10 leaves with a 39-char name (\"Bhola / Noakhali artisanal buffalo curd\") next to 4-8 char names; 2-card root edge, two children with cards.",
+  "tree": {
+   "id": "dahi",
+   "name": "Dahi",
+   "step": [
+    "HEAT 80–85°C",
+    "FERMENT 12–14 h · 22°C"
+   ],
+   "photo": true,
+   "children": [
+    {
+     "id": "meekiri",
+     "name": "Meekiri",
+     "step": [
+      "FERMENT"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "sho",
+     "name": "Sho",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "bholaNoakhaliArtisanalBuffaloCurd",
+     "name": "Bhola / Noakhali artisanal buffalo curd",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "borhani",
+     "name": "Borhani",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "dahiBhalla",
+     "name": "Dahi bhalla",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "dahiSharbat",
+     "name": "Dahi sharbat",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "kithulTreacleBuffaloCurd",
+     "name": "Kithul treacle buffalo curd",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "raita",
+     "name": "Raita",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "saltedLassi",
+     "name": "Salted lassi",
+     "step": [
+      "CUT",
+      "ADD salt and spices such as cumin"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "sweetLassi",
+     "name": "Sweet lassi",
+     "step": [
+      "ADD water and sugar"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "milkCoffee",
+  "why": "Leaf fan of 13, no cards, 8 photos: the largest non-panel pure leaf fan in the data (nothing non-panel exceeds 13 leaves).",
+  "tree": {
+   "id": "milkCoffee",
+   "name": "Milk coffee",
+   "photo": true,
+   "children": [
+    {
+     "id": "cafeAuLait",
+     "name": "Café au lait",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "galao",
+     "name": "Galão",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "bacXiu",
+     "name": "Bạc xỉu",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "koffieVerkeerd",
+     "name": "Koffie verkeerd",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "meiaDeLeite",
+     "name": "Meia de leite",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "nussNuss",
+     "name": "Nuss-nuss",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "tetero",
+     "name": "Tetero",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "eiskaffee",
+     "name": "Eiskaffee",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "cafeConLeche",
+     "name": "Café con leche",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "cafeComLeite",
+     "name": "Café com leite",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "cappuccino",
+     "name": "Cappuccino",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "latte",
+     "name": "Latte",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "latteMacchiato",
+     "name": "Latte macchiato",
+     "example": true,
+     "photo": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "alpine",
+  "why": "Max fan in the data for a leaf fan (20 leaves), PANEL node (cheese table: rows semi-soft/semi-hard/hard), 9 of 20 leaves carry cards. Panel children are drawn in a table, not as a normal fan.",
+  "tree": {
+   "id": "alpine",
+   "name": "Alpine cheese",
+   "step": [
+    "PRESS",
+    "BRINE 0.4–1.2% salt",
+    "RIPEN ≥3 months"
+   ],
+   "photo": true,
+   "panel": true,
+   "children": [
+    {
+     "id": "emmentaler",
+     "name": "Emmentaler",
+     "step": [
+      "RIPEN 30–70 days · 19–24°C"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "comte",
+     "name": "Comté",
+     "step": [
+      "RIPEN ≥4 months"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "appenzeller",
+     "name": "Appenzeller",
+     "step": [
+      "RUB"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "raclette",
+     "name": "Raclette",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "fontina",
+     "name": "Fontina",
+     "step": [
+      "RIPEN ≥3 months · 4–12°C · ≥90% humidity"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "appenzellerRasskase",
+     "name": "Appenzeller Rässkäse",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "abondance",
+     "name": "Abondance",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "asiago",
+     "name": "Asiago",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "beaufort",
+     "name": "Beaufort",
+     "step": [
+      "PRESS ~20 h"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "graviera",
+     "name": "Graviera",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "gruyere",
+     "name": "Gruyère",
+     "step": [
+      "SMEAR 8–12 days"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "jarlsberg",
+     "name": "Jarlsberg",
+     "step": [
+      "RIPEN ≥3 months"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "maasdam",
+     "name": "Maasdam",
+     "step": [
+      "WASH CURD",
+      "RIPEN"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "montasio",
+     "name": "Montasio",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "piave",
+     "name": "Piave",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "teteDeMoine",
+     "name": "Tête de Moine",
+     "step": [
+      "RIPEN ≥75 days"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "vacherinFribourgeois",
+     "name": "Vacherin Fribourgeois",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "bagoss",
+     "name": "Bagòss",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "formaggioDAlpeTicinese",
+     "name": "Formaggio d'alpe ticinese",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "langtangYakCheese",
+     "name": "Langtang yak cheese",
+     "example": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "extraHard",
+  "why": "PANEL with 6 leaves where EVERY child edge has 3-6 long cards (Parmigiano: 6 steps) and the root edge has 5: worst case for card volume per leaf.",
+  "tree": {
+   "id": "extraHard",
+   "name": "Extra-hard cheese",
+   "step": [
+    "PRESS",
+    "BRINE 0.4–1.2% salt",
+    "RIPEN ≥3 months"
+   ],
+   "panel": true,
+   "children": [
+    {
+     "id": "parmigianoReggiano",
+     "name": "Parmigiano Reggiano",
+     "step": [
+      "SKIM OFF CREAM",
+      "COOK",
+      "MOULD",
+      "BRINE",
+      "RIPEN ≥12 months"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "granaPadano",
+     "name": "Grana Padano",
+     "step": [
+      "COOL 8–20°C",
+      "COOK ≤70 min · ≤56°C",
+      "MOULD",
+      "BRINE",
+      "RIPEN ≥9 months · 15–22°C"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "pecorinoRomano",
+     "name": "Pecorino Romano",
+     "step": [
+      "COOK 45–48°C",
+      "MOULD",
+      "BRINE",
+      "RIPEN ≥5 months"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "sbrinz",
+     "name": "Sbrinz",
+     "step": [
+      "COOK 54–57°C",
+      "PRESS ≥10 h",
+      "BRINE",
+      "RIPEN ≥19 months · 9–20°C · 60–75% humidity"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "reggianito",
+     "name": "Reggianito",
+     "step": [
+      "COOK ≤51°C",
+      "BRINE",
+      "RIPEN ~6 months · 10–15°C · 82–85% humidity"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "kefalotyri",
+     "name": "Kefalotyri",
+     "step": [
+      "RIPEN ≥3 months"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "iceCream",
+  "why": "Mixed fan of 13: 12 examples + 1 non-example child (Milkshake) that has 3 leaves; 6 leaf edges with cards.",
+  "tree": {
+   "id": "iceCream",
+   "name": "Ice cream",
+   "step": [
+    "FREEZE"
+   ],
+   "photo": true,
+   "children": [
+    {
+     "id": "milkshake",
+     "name": "Milkshake",
+     "photo": true,
+     "children": [
+      {
+       "id": "maltedMilkshake",
+       "name": "Malted milkshake",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "jusPapaye",
+       "name": "Jus papaye",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "phaludaHpaluda",
+       "name": "Phaluda",
+       "example": true,
+       "photo": true,
+       "children": []
+      }
+     ]
+    },
+    {
+     "id": "gelato",
+     "name": "Gelato",
+     "step": [
+      "HEAT 85°C",
+      "FREEZE"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "softServe",
+     "name": "Soft serve",
+     "step": [
+      "AERATE",
+      "FREEZE"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "frozenCustard",
+     "name": "Frozen custard",
+     "step": [
+      "FREEZE"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "dondurma",
+     "name": "Dondurma",
+     "step": [
+      "HEAT",
+      "BEAT"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "booza",
+     "name": "Booza",
+     "step": [
+      "POUND"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "bastani",
+     "name": "Bastani",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "semifreddo",
+     "name": "Semifreddo",
+     "step": [
+      "WHIP",
+      "FREEZE"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "dippinDots",
+     "name": "Dippin' Dots",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "iceCreamSundae",
+     "name": "Ice cream sundae",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "iceMilk",
+     "name": "Ice milk",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "plombir",
+     "name": "Plombir",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "sorbetes",
+     "name": "Sorbetes",
+     "example": true,
+     "photo": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "chhena",
+  "why": "Boundary: a \"small\" parent whose two non-leaf children are themselves groups (Paneer = PANEL with 7 leaves, Chhena sweets = 6 leaves) plus 5 leaf siblings; size 22, depth 2.",
+  "tree": {
+   "id": "chhena",
+   "name": "Chhena",
+   "photo": true,
+   "children": [
+    {
+     "id": "paneer",
+     "name": "Paneer",
+     "step": [
+      "PRESS 2–3 h"
+     ],
+     "photo": true,
+     "panel": true,
+     "children": [
+      {
+       "id": "paneer2",
+       "name": "Paneer",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "kalari",
+       "name": "Kalari",
+       "step": [
+        "CURDLE with sour whey",
+        "DRY 24 h–2 days"
+       ],
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "dhakaPaneer",
+       "name": "Dhaka paneer",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "lassiPaneer",
+       "name": "Lassi paneer",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "rubing",
+       "name": "Rubing",
+       "step": [
+        "CURDLE with a milk vine"
+       ],
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "mechouna",
+       "name": "Mechouna",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "surtiPaneer",
+       "name": "Surti paneer",
+       "example": true,
+       "photo": true,
+       "children": []
+      }
+     ]
+    },
+    {
+     "id": "chhenaSweets",
+     "name": "Chhena sweets",
+     "photo": true,
+     "children": [
+      {
+       "id": "rasgulla",
+       "name": "Rasgulla",
+       "step": [
+        "HEAT ~100°C"
+       ],
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "sandesh",
+       "name": "Sandesh",
+       "step": [
+        "KNEAD",
+        "HEAT"
+       ],
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "rasmalai",
+       "name": "Rasmalai",
+       "step": [
+        "POACH",
+        "SOAK"
+       ],
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "kalakand",
+       "name": "Kalakand",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "chhenaPoda",
+       "name": "Chhena poda",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "chumChum",
+       "name": "Chum chum",
+       "example": true,
+       "photo": true,
+       "children": []
+      }
+     ]
+    },
+    {
+     "id": "rushan",
+     "name": "Rushan",
+     "step": [
+      "STRETCH into thin sheets",
+      "DRY"
+     ],
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "bandelCheese",
+     "name": "Bandel cheese",
+     "step": [
+      "MOULD",
+      "ADD SALT"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "adygheCheese",
+     "name": "Adyghe cheese",
+     "step": [
+      "PRESS",
+      "ADD SALT"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "brousseDuRove",
+     "name": "Brousse du Rove",
+     "step": [
+      "MOULD"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "chhena2",
+     "name": "Chhena",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "dahiChhana",
+     "name": "Dahi Chhana",
+     "example": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "custard",
+  "why": "Three group children (Custard tart 5, Flan 7, Floating island 5) plus 5 direct leaves: many sibling groups with comparable sizes, size 29.",
+  "tree": {
+   "id": "custard",
+   "name": "Custard",
+   "step": [
+    "COOK ~70–80°C"
+   ],
+   "photo": true,
+   "children": [
+    {
+     "id": "custardTart",
+     "name": "Custard tart",
+     "photo": true,
+     "children": [
+      {
+       "id": "eggCustardTart",
+       "name": "Egg custard tart",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "flanPatissier",
+       "name": "Flan pâtissier",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "pastelDeNata",
+       "name": "Pastel de nata",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "melktert",
+       "name": "Melktert",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "tartaletasDeLeche",
+       "name": "Tartaletas de leche",
+       "example": true,
+       "children": []
+      }
+     ]
+    },
+    {
+     "id": "flan",
+     "name": "Flan",
+     "photo": true,
+     "children": [
+      {
+       "id": "cremeCaramel",
+       "name": "Crème caramel",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "lecheFlan",
+       "name": "Leche flan",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "lecheAsada",
+       "name": "Leche asada",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "pudimDeLeiteCondensado",
+       "name": "Pudim de leite condensado",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "quesilloCanarian",
+       "name": "Quesillo canario",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "cacciatello",
+       "name": "Cacciatello",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "latteBrule",
+       "name": "Latte brûlé",
+       "example": true,
+       "photo": true,
+       "children": []
+      }
+     ]
+    },
+    {
+     "id": "floatingIsland",
+     "name": "Floating island",
+     "photo": true,
+     "children": [
+      {
+       "id": "ilesFlottantes",
+       "name": "Îles flottantes",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "madartej",
+       "name": "Madártej",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "lapteDePasare",
+       "name": "Lapte de pasăre",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "vtacieMlieko",
+       "name": "Vtáčie mlieko",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "lecheNevada",
+       "name": "Leche nevada",
+       "example": true,
+       "children": []
+      }
+     ]
+    },
+    {
+     "id": "pastryCream",
+     "name": "Pastry cream",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "cremeBrulee",
+     "name": "Crème brûlée",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "cremaCatalana",
+     "name": "Crema catalana",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "natillas",
+     "name": "Natillas",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "bonet",
+     "name": "Bonèt",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "breadAndButterPudding",
+     "name": "Bread and butter pudding",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "custardSliceCustardSquare",
+     "name": "Custard slice",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "galaktoboureko",
+     "name": "Galaktoboureko",
+     "example": true,
+     "photo": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "condensed",
+  "why": "Largest in the suite: 18 children, 4 of them subtrees, size 38, 33-char name; marks the upper edge of \"small\".",
+  "tree": {
+   "id": "condensed",
+   "name": "Sweetened\ncondensed milk",
+   "step": [
+    "ADD sugar · ~45%"
+   ],
+   "photo": true,
+   "children": [
+    {
+     "id": "tehTarikKind",
+     "name": "Teh tarik",
+     "photo": true,
+     "children": [
+      {
+       "id": "tehTarik",
+       "name": "Teh tarik",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "tehC",
+       "name": "Teh C",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "tehHaliaTarik",
+       "name": "Teh halia tarik",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "tehMadras",
+       "name": "Teh madras",
+       "example": true,
+       "children": []
+      }
+     ]
+    },
+    {
+     "id": "dulce",
+     "name": "Dulce de leche",
+     "step": [
+      "PRESSURE-COOK 20–45 min",
+      "COOL ~2 h"
+     ],
+     "photo": true,
+     "children": [
+      {
+       "id": "cajeta",
+       "name": "Cajeta",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "doceDeLeite",
+       "name": "Doce de leite",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "arequipe",
+       "name": "Arequipe",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "manjar",
+       "name": "Manjar",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "confitureDeLait",
+       "name": "Confiture de lait",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "plantanillas",
+       "name": "Plantanillas",
+       "example": true,
+       "children": []
+      }
+     ]
+    },
+    {
+     "id": "brigadeiro",
+     "name": "Brigadeiro",
+     "step": [
+      "COOK",
+      "ROLL",
+      "COAT"
+     ],
+     "photo": true,
+     "children": [
+      {
+       "id": "brigadeiroDeColher",
+       "name": "Brigadeiro de colher",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "doisAmores",
+       "name": "Dois amores",
+       "example": true,
+       "children": []
+      }
+     ]
+    },
+    {
+     "id": "milkCaramel",
+     "name": "Milk caramel\n(and fudge)",
+     "step": [
+      "COOK ~120–130°C"
+     ],
+     "photo": true,
+     "children": [
+      {
+       "id": "fudge",
+       "name": "Fudge",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "caramelAuBeurreSale",
+       "name": "Caramel au beurre salé",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "dulcesAbrillantados",
+       "name": "Dulces abrillantados",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "melcochasDeNatilla",
+       "name": "Melcochas de natilla",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "sucreALaCreme",
+       "name": "Sucre à la crème",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "tuwonMadara",
+       "name": "Tuwon madara",
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "whiteRabbitMilkCandy",
+       "name": "White Rabbit milk candy",
+       "example": true,
+       "children": []
+      }
+     ]
+    },
+    {
+     "id": "sgushchyonka",
+     "name": "Sgushchyonka",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "eagleBrand",
+     "name": "Eagle Brand",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "milchmadchen",
+     "name": "Milchmädchen",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "laLechera",
+     "name": "La Lechera",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "donairSauce",
+     "name": "Donair sauce",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "mangoFloat",
+     "name": "Mango float",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "papitasDeLeche",
+     "name": "Papitas de leche",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "scottishTablet",
+     "name": "Scottish tablet",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "tinginys",
+     "name": "Tinginys",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "varenayaSgushchyonka",
+     "name": "Varenaya sgushchyonka",
+     "step": [
+      "COOK 2.5–3 h · ~100°C"
+     ],
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "koILechi",
+     "name": "Ko'i lechi",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "suspiroALaLimena",
+     "name": "Suspiro a la limeña",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "caPheSuaAAndCaPheSuaNong",
+     "name": "Cà phê sữa đá and cà phê sữa nóng",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "beijinho",
+     "name": "Beijinho",
+     "example": true,
+     "photo": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "caseinate",
+  "why": "Subtrees whose children are NON-example products with their own cards (5 of 7 children have cards, 2 have leaf subtrees); long names with line breaks.",
+  "tree": {
+   "id": "caseinate",
+   "name": "Caseinate",
+   "step": [
+    "NEUTRALISE",
+    "DRY"
+   ],
+   "children": [
+    {
+     "id": "beerLabelGlue",
+     "name": "Beer-label glue",
+     "step": [
+      "ADD additives"
+     ],
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "caseinCoating",
+     "name": "Casein coating\n(paper, leather)",
+     "step": [
+      "ADD coating clay and precipitated calcium carbonate pigment",
+      "COAT"
+     ],
+     "children": [
+      {
+       "id": "caseinPaperCoating",
+       "name": "Casein paper coating",
+       "example": true,
+       "children": []
+      },
+      {
+       "id": "caseinLeatherFinish",
+       "name": "Casein leather finish",
+       "example": true,
+       "children": []
+      }
+     ]
+    },
+    {
+     "id": "wineFiningCasein",
+     "name": "Casein for\nfining wine",
+     "step": [
+      "ADD casein",
+      "SETTLE"
+     ],
+     "children": []
+    },
+    {
+     "id": "cppAcp",
+     "name": "CPP-ACP\n(Recaldent)",
+     "step": [
+      "DIGEST 2 h · 50°C",
+      "CLARIFY",
+      "ADD calcium",
+      "MICROFILTER"
+     ],
+     "photo": true,
+     "children": [
+      {
+       "id": "toothMousse",
+       "name": "Tooth Mousse",
+       "step": [
+        "ADD CPP-ACP"
+       ],
+       "example": true,
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "miPaste",
+       "name": "MI Paste",
+       "example": true,
+       "children": []
+      }
+     ]
+    },
+    {
+     "id": "sodiumCaseinate",
+     "name": "Sodium caseinate",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "calciumCaseinate",
+     "name": "Calcium caseinate",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "potassiumCaseinate",
+     "name": "Potassium caseinate",
+     "example": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "maltedMilk",
+  "why": "Longest name in the data (48 chars, \"Black and white yuenyeung and malted-milk drinks\") as a leaf of a 4-fan; no cards.",
+  "tree": {
+   "id": "maltedMilk",
+   "name": "Malted milk",
+   "photo": true,
+   "children": [
+    {
+     "id": "horlicks",
+     "name": "Horlicks",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "ovaltine",
+     "name": "Ovaltine",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "milo",
+     "name": "Milo",
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "blackAndWhiteYuenyeungAndMaltedMilkDrinks",
+     "name": "Black and white yuenyeung and malted-milk drinks",
+     "example": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "mpc",
+  "why": "RULER node: children are positioned on a scale (fat/protein %, @70/@80/@90) instead of being free; leaves have cards.",
+  "tree": {
+   "id": "mpc",
+   "name": "Milk protein concentrate",
+   "step": [
+    "DIAFILTER",
+    "BOIL DOWN",
+    "DRY"
+   ],
+   "ruler": {
+    "unit": "%",
+    "to": 100,
+    "every": 10
+   },
+   "children": [
+    {
+     "id": "milkProteinIsolateMpi",
+     "name": "Milk protein isolate (MPI)",
+     "step": [
+      "DIAFILTER"
+     ],
+     "at": 90,
+     "children": []
+    },
+    {
+     "id": "mpc70",
+     "name": "MPC70",
+     "at": 70,
+     "children": []
+    },
+    {
+     "id": "mpc80",
+     "name": "MPC80",
+     "at": 80,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "skimmedPowder",
+  "why": "RULER + branch-point child + mix: 8 children (3 on the ruler @1/@3.5/@7, a lab-media bunch hub, 2 non-ruler examples, 1 subtree with a 5-card edge). Size 12.",
+  "tree": {
+   "id": "skimmedPowder",
+   "name": "Skimmed milk powder",
+   "step": [
+    "HEAT",
+    "BOIL DOWN",
+    "DRY"
+   ],
+   "photo": true,
+   "ruler": {
+    "unit": "",
+    "to": 8,
+    "every": 1
+   },
+   "children": [
+    {
+     "id": "calfReplacer",
+     "name": "Calf milk replacer",
+     "step": [
+      "ADD whey powders, fat with lecithin, vitamins, minerals and amino acids"
+     ],
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "highHeatSkimMilkPowder",
+     "name": "High-heat skim milk powder",
+     "step": [
+      "HEAT 30 min · 88°C"
+     ],
+     "at": 1,
+     "children": []
+    },
+    {
+     "id": "lowHeatSkimMilkPowder",
+     "name": "Low-heat skim milk powder",
+     "step": [
+      "HEAT 2 min · ≤70°C"
+     ],
+     "at": 7,
+     "children": []
+    },
+    {
+     "id": "mediumHeatSkimMilkPowder",
+     "name": "Medium-heat skim milk powder",
+     "step": [
+      "HEAT 20 min · 70–78°C"
+     ],
+     "at": 3.5,
+     "children": []
+    },
+    {
+     "id": "recombined",
+     "name": "Recombined milk",
+     "step": [
+      "HYDRATE ~20 min · 40–50°C",
+      "MELT 2–3 h · 80°C",
+      "ADD melted milk fat · 55–60°C",
+      "HOMOGENISE",
+      "HEAT 15 s · ≥72°C"
+     ],
+     "children": [
+      {
+       "id": "processedMilk",
+       "name": "Processed milk",
+       "example": true,
+       "children": []
+      }
+     ]
+    },
+    {
+     "id": "bunch:skimmedPowder:0:group:lab media",
+     "name": "",
+     "hub": "bunch",
+     "groupName": "lab media",
+     "children": [
+      {
+       "id": "blotto",
+       "name": "Blotto\n(blocking buffer)",
+       "step": [
+        "ADD nonfat dry milk · 5%"
+       ],
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "litmusMilk",
+       "name": "Litmus milk\n(test medium)",
+       "step": [
+        "ADD skim milk powder and litmus",
+        "HEAT 5 min · 120°C"
+       ],
+       "children": []
+      }
+     ]
+    },
+    {
+     "id": "instantSkimMilkPowder",
+     "name": "Instant skim milk powder",
+     "step": [
+      "CLUMP"
+     ],
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "filmSetCocaine",
+     "name": "Film-set cocaine",
+     "example": true,
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "split:cream:staka,stakovoutiro",
+  "why": "SPLIT hub (one process, two outputs): the shared card (ADD flour and salt > COOK) belongs to the split edge, both leaves are plain non-example products.",
+  "tree": {
+   "id": "split:cream:staka,stakovoutiro",
+   "name": "",
+   "step": [
+    "ADD flour and salt",
+    "COOK"
+   ],
+   "hub": "split",
+   "children": [
+    {
+     "id": "staka",
+     "name": "Staka",
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "stakovoutiro",
+     "name": "Stakovoutiro",
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "split:skimmed:rennetCasein,caseinWhey",
+  "why": "SPLIT hub with a 3-card edge, one child is a GHOST link node (Sweet whey -> sweetWhey) that shares a node elsewhere, other child has a 3-leaf subtree.",
+  "tree": {
+   "id": "split:skimmed:rennetCasein,caseinWhey",
+   "name": "",
+   "step": [
+    "CURDLE with rennet",
+    "COOK 45°C",
+    "SPIN OFF WHEY"
+   ],
+   "hub": "split",
+   "children": [
+    {
+     "id": "rennetCasein",
+     "name": "Rennet casein",
+     "children": [
+      {
+       "id": "galalith",
+       "name": "Galalith",
+       "step": [
+        "HEAT",
+        "PRESS",
+        "HARDEN ≤12 months"
+       ],
+       "photo": true,
+       "children": [
+        {
+         "id": "erinoid",
+         "name": "Erinoid",
+         "example": true,
+         "children": []
+        },
+        {
+         "id": "lactoid",
+         "name": "Lactoid",
+         "example": true,
+         "children": []
+        },
+        {
+         "id": "aladdinite",
+         "name": "Aladdinite",
+         "example": true,
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "caseinWhey",
+     "name": "Sweet whey",
+     "photo": true,
+     "ghostOf": "sweetWhey",
+     "children": []
+    }
+   ]
+  }
+ },
+ {
+  "id": "bunch:homogenised:0:group:long-life milks",
+  "why": "Group (bunch) hub with 3 products: label-less branch point whose children each have their own card (HEAT x3), one has a leaf.",
+  "tree": {
+   "id": "bunch:homogenised:0:group:long-life milks",
+   "name": "",
+   "hub": "bunch",
+   "groupName": "long-life milks",
+   "children": [
+    {
+     "id": "uht",
+     "name": "UHT milk",
+     "step": [
+      "HEAT 4–6 s · 140–140°C"
+     ],
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "esl",
+     "name": "ESL milk",
+     "step": [
+      "HEAT 1–4 s · 120–140°C"
+     ],
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "sterilised",
+     "name": "Sterilised milk",
+     "step": [
+      "HEAT 3–40 min · 110–130°C"
+     ],
+     "photo": true,
+     "children": [
+      {
+       "id": "bearBrand",
+       "name": "Bear Brand",
+       "example": true,
+       "children": []
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "lactose",
+  "why": "Boundary: two bunch hubs (derivatives, pharma grades) each with 2-5 children that each have a card; depth 3, size 22; hub-of-hubs test.",
+  "tree": {
+   "id": "lactose",
+   "name": "Lactose",
+   "step": [
+    "DRY"
+   ],
+   "photo": true,
+   "children": [
+    {
+     "id": "bunch:lactose:0:group:derivatives",
+     "name": "",
+     "hub": "bunch",
+     "groupName": "derivatives",
+     "children": [
+      {
+       "id": "lactoseDerivatives",
+       "name": "GOS",
+       "step": [
+        "JOIN WITH ENZYME"
+       ],
+       "children": [
+        {
+         "id": "vivinalGos",
+         "name": "Vivinal GOS",
+         "example": true,
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "lactitol",
+       "name": "Lactitol",
+       "step": [
+        "HYDROGENATE"
+       ],
+       "children": [
+        {
+         "id": "importal",
+         "name": "Importal",
+         "example": true,
+         "children": []
+        },
+        {
+         "id": "pizensy",
+         "name": "Pizensy",
+         "example": true,
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "lactobionicAcid",
+       "name": "Lactobionic acid",
+       "step": [
+        "OXIDISE"
+       ],
+       "children": [
+        {
+         "id": "calciumLactobionate",
+         "name": "Calcium lactobionate",
+         "example": true,
+         "children": []
+        },
+        {
+         "id": "potassiumLactobionateOrganPreservation",
+         "name": "Potassium lactobionate (organ preservation)",
+         "example": true,
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "tagatose",
+       "name": "Tagatose",
+       "step": [
+        "BREAK DOWN",
+        "REARRANGE",
+        "SEPARATE"
+       ],
+       "children": [
+        {
+         "id": "nutrilatose",
+         "name": "Nutrilatose",
+         "example": true,
+         "children": []
+        },
+        {
+         "id": "tagatesse",
+         "name": "Tagatesse",
+         "example": true,
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "lactulose",
+       "name": "Lactulose",
+       "step": [
+        "REARRANGE 50–130°C",
+        "PURIFY"
+       ],
+       "photo": true,
+       "children": [
+        {
+         "id": "duphalac",
+         "name": "Duphalac",
+         "step": [
+          "ADJUST"
+         ],
+         "example": true,
+         "photo": true,
+         "children": []
+        },
+        {
+         "id": "kristalose",
+         "name": "Kristalose",
+         "step": [
+          "CRYSTALLISE"
+         ],
+         "example": true,
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bunch:lactose:0:group:pharma grades",
+     "name": "",
+     "hub": "bunch",
+     "groupName": "pharma grades",
+     "children": [
+      {
+       "id": "inhalers",
+       "name": "Inhalation lactose\n(inhaler carrier)",
+       "step": [
+        "SIEVE OR MILL"
+       ],
+       "photo": true,
+       "children": []
+      },
+      {
+       "id": "tabletLactose",
+       "name": "Tablet lactose\n(excipient)",
+       "step": [
+        "MILL",
+        "ADD water",
+        "DRY"
+       ],
+       "children": [
+        {
+         "id": "flowlac100SprayDried",
+         "name": "FlowLac 100 (spray-dried)",
+         "example": true,
+         "children": []
+        },
+        {
+         "id": "tablettose80Agglomerated",
+         "name": "Tablettose 80 (agglomerated)",
+         "example": true,
+         "children": []
+        },
+        {
+         "id": "duralacHAnhydrous",
+         "name": "DuraLac H (anhydrous)",
+         "example": true,
+         "children": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "choormog",
+  "why": "Fan of 8 where 6 children have cards, one leaf has no photo, label with line break (\"Fermented\\ncamel milk\"); mix of example and non-example children.",
+  "tree": {
+   "id": "choormog",
+   "name": "Fermented\ncamel milk",
+   "step": [
+    "HEAT 63–90°C",
+    "FERMENT 24 h–2 days"
+   ],
+   "photo": true,
+   "children": [
+    {
+     "id": "agaran",
+     "name": "Agaran",
+     "step": [
+      "SKIM OFF FAT by gravity"
+     ],
+     "children": []
+    },
+    {
+     "id": "choormog2",
+     "name": "Choormog",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "shubat",
+     "name": "Shubat",
+     "step": [
+      "FERMENT 24 h–2 days",
+      "RIPEN 10–12 h"
+     ],
+     "example": true,
+     "photo": true,
+     "children": []
+    },
+    {
+     "id": "chal",
+     "name": "Chal",
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "gariss",
+     "name": "Gariss",
+     "step": [
+      "FERMENT ≤4 days"
+     ],
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "suusac",
+     "name": "Suusac",
+     "step": [
+      "FERMENT 2–4 days"
+     ],
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "dhanaan",
+     "name": "Dhanaan",
+     "step": [
+      "FERMENT 12–24 h · 25–35°C"
+     ],
+     "example": true,
+     "children": []
+    },
+    {
+     "id": "ititu",
+     "name": "Ititu",
+     "step": [
+      "FERMENT 15–30 days · 27–30°C"
+     ],
+     "example": true,
+     "children": []
+    }
+   ]
+  }
+ }
+]

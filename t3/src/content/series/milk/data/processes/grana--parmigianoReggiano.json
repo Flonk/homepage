@@ -1,0 +1,65 @@
+{
+	"from": [
+		"grana"
+	],
+	"to": [
+		"parmigianoReggiano"
+	],
+	"variant": true,
+	"text": "Raw milk from silage-free cows, a spontaneous whey starter and no additives make this the strictest of the grana cheeses. At least 12 months of ripening gives the finely granular paste that splits into flakes.",
+	"sources": {
+		"links": [
+			{
+				"name": "Parmigiano Reggiano DOP disciplinare",
+				"url": "https://backend.parmigianoreggiano.com/uploads/Disciplinare_Parmigiano_Reggiano_1a92c5e19a.pdf"
+			},
+			{
+				"name": "Parmigiano Reggiano single document (OJ C 132, 2018)",
+				"url": "https://backend.parmigianoreggiano.com/uploads/documento_unico_parmigiano_reggiano_dop_cab22d56a6.pdf"
+			}
+		],
+		"text": "The table, the facts and the words on how it is made, from these."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "separate",
+				"off": "cream"
+			},
+			{
+				"type": "heat",
+				"does": "cook",
+				"note": "The curd is cooked in copper."
+			},
+			{
+				"type": "mould",
+				"note": "The curd is put into moulds that mark its origin, 35–45 cm across, for a cheese of at least 30 kg."
+			},
+			{
+				"type": "brine",
+				"note": "The cheese is put into saturated brine, with as much salt dissolved as it will hold."
+			},
+			{
+				"type": "ferment",
+				"does": "ripen",
+				"seconds": {
+					"min": 31536000
+				},
+				"note": "The cheese is kept at 16 °C or warmer in summer."
+			}
+		],
+		"sources": {
+			"links": [
+				{
+					"name": "Parmigiano Reggiano DOP disciplinare",
+					"url": "https://backend.parmigianoreggiano.com/uploads/Disciplinare_Parmigiano_Reggiano_1a92c5e19a.pdf"
+				},
+				{
+					"name": "Parmigiano Reggiano single document (OJ C 132, 2018)",
+					"url": "https://backend.parmigianoreggiano.com/uploads/documento_unico_parmigiano_reggiano_dop_cab22d56a6.pdf"
+				}
+			],
+			"text": "The table, the facts and the words on how it is made, from these."
+		}
+	}
+}

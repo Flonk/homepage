@@ -1,0 +1,832 @@
+---
+import SpectrumAxis from './SpectrumAxis.astro';
+
+interface Props {
+	spectrum?: boolean;
+}
+
+const { spectrum = false } = Astro.props;
+---
+
+<div
+	class="reflection"
+	data-reflection
+	data-spectrum={String(spectrum)}
+>
+	<div class="scene">
+		<canvas
+			role="img"
+			aria-label="A lamp sends photons at the Earth. The Earth scatters them in every direction; only a few land in a small eye on the right. Behind the Earth lies a shadow no photon reaches."
+			data-scene></canvas>
+	</div>
+
+	<figure class="photo" data-photo-frame>
+		<img alt="" data-photo />
+		<figcaption class="credit" data-photo-credit></figcaption>
+	</figure>
+
+	<div class="chart">
+		<div class="chart-inner">
+			<div class="graph">
+				<div class="plot">
+					<canvas
+						role="img"
+						aria-label="Reflectance of the surface against wavelength: the coloured area is reflected, the dark area above it absorbed."
+						data-plot></canvas>
+				</div>
+				<SpectrumAxis class="strip" from={380} to={780} every={50} floor={30} />
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.reflection {
+		width: 100%;
+		height: 100%;
+		min-width: 0;
+		min-height: 0;
+		box-sizing: border-box;
+		--viz-max: none;
+		display: grid;
+		grid-template-rows: 1fr 0fr;
+		font-family: var(--font-mono);
+		color: var(--deck-ink, #eceff4);
+		transition: grid-template-rows 0.6s cubic-bezier(0.35, 0.1, 0.2, 1);
+	}
+
+	.reflection[data-spectrum='true'] {
+		grid-template-rows: 2fr 1fr;
+	}
+
+	.scene {
+		position: relative;
+		min-height: 0;
+		grid-area: 1 / 1 / -1 / -1;
+	}
+
+	.scene canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.scene,
+	.photo {
+		transition: opacity 0.5s ease;
+	}
+
+	.photo {
+		grid-area: 1 / 1;
+		position: relative;
+		justify-self: center;
+		align-self: center;
+		height: calc(100% - 2rem);
+		max-width: calc(100% - 2.5rem);
+		aspect-ratio: 4 / 3;
+		margin: 0;
+		overflow: hidden;
+		border-radius: var(--radius-small);
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.photo img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		box-sizing: border-box;
+		padding: 0;
+		object-fit: cover;
+		object-position: 50% 52%;
+	}
+
+	.credit {
+		position: absolute;
+		top: 0.4rem;
+		right: 0.5rem;
+		font-size: 0.5rem;
+		letter-spacing: 0.04em;
+		color: rgb(255 255 255 / 0.75);
+		text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+	}
+
+	.reflection[data-photo='true'] .photo {
+		opacity: 1;
+	}
+
+	.reflection[data-photo='true'] .scene {
+		opacity: 0;
+	}
+
+	.chart {
+		grid-area: 2 / 1;
+		position: relative;
+		min-height: 0;
+		overflow: hidden;
+		display: flex;
+		justify-content: center;
+		opacity: 0;
+		transition:
+			opacity 0.4s ease,
+			margin-block-start 0.6s cubic-bezier(0.35, 0.1, 0.2, 1);
+	}
+
+	.reflection[data-surface='ocean'] .chart {
+		margin-block-start: -4rem;
+	}
+
+	.reflection[data-spectrum='true'] .chart {
+		opacity: 1;
+	}
+
+	.chart-inner {
+		width: min(100%, 46rem);
+		height: 100%;
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		padding: 1rem 1.25rem 1.25rem;
+		box-sizing: border-box;
+	}
+
+	.graph {
+		flex: 1;
+		min-width: 0;
+		height: 100%;
+		display: grid;
+		grid-template-rows: 1fr auto;
+		gap: 2px;
+	}
+
+	.graph :global(.strip) {
+		--track-size: 10px;
+	}
+
+	.plot {
+		position: relative;
+		min-height: 3rem;
+	}
+
+	.plot canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+</style>
+
+<script>
+	import { eachPage } from '../../../../lib/page';
+	import { pixelRatio } from '../../../../lib/canvas';
+	import { wavelengthRgb, reflectanceRgb } from '../../../../lib/spectrum';
+	import { rgbCss, rgbaCss, type Rgb } from '../../../../lib/rgb';
+	import { lightenRgb } from '../../../../lib/oklch';
+	import { MATERIALS, OCEAN_BANDS } from './reflectance';
+	import { brushedSteel } from '../../../../lib/textures';
+
+	const W = 160;
+	const H = 100;
+	const FRAME = { x: 50, y: 4, w: 106, h: 74 };
+	const LAMP = { x: 108, y: 16 };
+	const EYE = { x: 144, y: 50, r: 3.2 };
+	const EARTH = { x: 72, y: 56, r: 16 };
+	const EARTH_EMOJI = '\u{1F30D}';
+	const EYE_EMOJI = '\u{1F441}\u{FE0F}';
+	const SPEED = 46;
+	const SHADOW = 0.55;
+	const RATE = 700;
+	const MAX = 12000;
+	const FIRST_NM = 380;
+	const LAST_NM = 780;
+	const BINS = 40;
+	const LAMP_RGB: Rgb = [244, 240, 232];
+
+	type Surface = keyof typeof MATERIALS;
+	const curve = (name: Surface) => MATERIALS[name];
+	const peakOf = (f: (nm: number) => number) => {
+		let top = 0;
+		for (let nm = 380; nm <= 780; nm += 2) top = Math.max(top, f(nm));
+		return top || 1;
+	};
+	const exposed = (f: (nm: number) => number) => {
+		const top = peakOf(f);
+		return reflectanceRgb((nm) => f(nm) / top);
+	};
+	const paint = {
+		earth: reflectanceRgb(MATERIALS.earth),
+		blue: reflectanceRgb(MATERIALS.blue),
+		ocean: exposed(MATERIALS.ocean),
+		cadmium: reflectanceRgb(MATERIALS.cadmium),
+		mirror: reflectanceRgb(MATERIALS.mirror),
+	};
+	const surfaceOf = (spectrum: boolean, asked?: unknown): Surface =>
+		typeof asked === 'string' && asked in MATERIALS ? (asked as Surface) : spectrum ? 'blue' : 'earth';
+	const binRgb = Array.from({ length: BINS }, (_, i) =>
+		wavelengthRgb(FIRST_NM + ((i + 0.5) * (LAST_NM - FIRST_NM)) / BINS),
+	);
+	const mix = (a: Rgb, b: Rgb, t: number): Rgb =>
+		[0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t)) as Rgb;
+	const SHADE = (() => {
+		const back = -3;
+		const front = 3;
+		const frontHalf = 3.25;
+		const aim = Math.atan2(EARTH.y - LAMP.y, EARTH.x - LAMP.x);
+		const fits = (backHalf: number) => {
+			const flare = Math.atan((frontHalf - backHalf) / (front - back));
+			const behind = front - frontHalf / Math.tan(flare);
+			const ax = LAMP.x + Math.cos(aim) * behind;
+			const ay = LAMP.y + Math.sin(aim) * behind;
+			return flare <= 0.97 * Math.asin(Math.min(1, EARTH.r / Math.hypot(EARTH.x - ax, EARTH.y - ay)));
+		};
+		let wide = 0;
+		let narrow = frontHalf - 0.01;
+		for (let i = 0; i < 40; i++) {
+			const mid = (wide + narrow) / 2;
+			if (fits(mid)) narrow = mid;
+			else wide = mid;
+		}
+		return { back, front, backHalf: narrow, frontHalf, px: 40 };
+	})();
+	const BEAM = (() => {
+		const aim = Math.atan2(EARTH.y - LAMP.y, EARTH.x - LAMP.x);
+		const flare = Math.atan((SHADE.frontHalf - SHADE.backHalf) / (SHADE.front - SHADE.back));
+		const behind = SHADE.front - SHADE.frontHalf / Math.tan(flare);
+		return {
+			aim,
+			flare,
+			reach: SHADE.front - behind,
+			apex: { x: LAMP.x + Math.cos(aim) * behind, y: LAMP.y + Math.sin(aim) * behind },
+		};
+	})();
+
+	const FIELD = { left: -240, top: -200, right: 405, bottom: 301, cell: 3 };
+	let field: HTMLCanvasElement | null = null;
+	function shadowField() {
+		if (field) return field;
+		const cols = (FIELD.right - FIELD.left) / FIELD.cell;
+		const rows = (FIELD.bottom - FIELD.top) / FIELD.cell;
+		const SRC = BEAM.apex;
+		const toLamp = Math.atan2(SRC.y - EARTH.y, SRC.x - EARTH.x);
+		const lit = Math.acos(Math.min(1, EARTH.r / Math.hypot(SRC.x - EARTH.x, SRC.y - EARTH.y)));
+		const inBeam = (x: number, y: number) => {
+			let d = Math.atan2(y - SRC.y, x - SRC.x) - BEAM.aim;
+			d = Math.atan2(Math.sin(d), Math.cos(d));
+			return Math.abs(d) <= BEAM.flare;
+		};
+		const SAMPLES = 64;
+		const arc = Array.from({ length: SAMPLES }, (_, j) => {
+			const phi = toLamp - lit + ((j + 0.5) / SAMPLES) * 2 * lit;
+			const nx = Math.cos(phi);
+			const ny = Math.sin(phi);
+			const x = EARTH.x + nx * EARTH.r;
+			const y = EARTH.y + ny * EARTH.r;
+			const lx = SRC.x - x;
+			const ly = SRC.y - y;
+			const ld = Math.hypot(lx, ly);
+			const w = inBeam(x, y) ? Math.max(0, (lx * nx + ly * ny) / ld) / ld : 0;
+			return { x, y, nx, ny, w };
+		});
+		const direct = (x: number, y: number) => {
+			if (!inBeam(x, y)) return false;
+			const vx = x - SRC.x;
+			const vy = y - SRC.y;
+			const len = Math.hypot(vx, vy);
+			if (len < BEAM.reach) return false;
+			const ux = vx / len;
+			const uy = vy / len;
+			const along = (EARTH.x - SRC.x) * ux + (EARTH.y - SRC.y) * uy;
+			const off = Math.hypot(EARTH.x - SRC.x - ux * along, EARTH.y - SRC.y - uy * along);
+			if (off >= EARTH.r) return true;
+			return len < along - Math.sqrt(EARTH.r * EARTH.r - off * off);
+		};
+		const density = new Float32Array(cols * rows);
+		const beamed = new Uint8Array(cols * rows);
+		for (let r = 0; r < rows; r++) {
+			const qy = FIELD.top + (r + 0.5) * FIELD.cell;
+			for (let c = 0; c < cols; c++) {
+				const qx = FIELD.left + (c + 0.5) * FIELD.cell;
+				let sum = 0;
+				for (const p of arc) {
+					const dx = qx - p.x;
+					const dy = qy - p.y;
+					const dist = Math.hypot(dx, dy);
+					const cos = (dx * p.nx + dy * p.ny) / dist;
+					if (cos > 0) sum += (p.w * cos) / dist;
+				}
+				density[r * cols + c] = sum;
+				beamed[r * cols + c] = direct(qx, qy) ? 1 : 0;
+			}
+		}
+		const ref = (() => {
+			const x = EARTH.x + Math.cos(toLamp) * EARTH.r * 3;
+			const y = EARTH.y + Math.sin(toLamp) * EARTH.r * 3;
+			const c = Math.floor((x - FIELD.left) / FIELD.cell);
+			const r = Math.floor((y - FIELD.top) / FIELD.cell);
+			return density[r * cols + c] || 1;
+		})();
+		const canvas = document.createElement('canvas');
+		canvas.width = cols;
+		canvas.height = rows;
+		const ctx = canvas.getContext('2d')!;
+		const image = ctx.createImageData(cols, rows);
+		for (let i = 0; i < density.length; i++) {
+			const t = beamed[i] ? 1 : Math.min(1, Math.sqrt(density[i] / (ref * 0.25)));
+			image.data[i * 4 + 3] = Math.round(255 * SHADOW * (1 - t) * (1 - t));
+		}
+		ctx.putImageData(image, 0, 0);
+		field = canvas;
+		return field;
+	}
+
+	let steel: HTMLCanvasElement | null = null;
+	const steelSprite = () =>
+		(steel ??= brushedSteel({
+			width: (SHADE.front - SHADE.back) * SHADE.px,
+			height: SHADE.frontHalf * 2 * SHADE.px,
+			taper: SHADE.backHalf / SHADE.frontHalf,
+		}));
+
+	const sprites = new Map<string, HTMLCanvasElement>();
+	function emojiSprite(emoji: string) {
+		const cached = sprites.get(emoji);
+		if (cached) return cached;
+		const SIDE = 200;
+		const c = document.createElement('canvas');
+		c.width = c.height = SIDE;
+		const x = c.getContext('2d', { willReadFrequently: true })!;
+		x.font = '150px "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+		x.textAlign = 'center';
+		x.textBaseline = 'middle';
+		x.fillText(emoji, SIDE / 2, SIDE / 2);
+		const data = x.getImageData(0, 0, SIDE, SIDE).data;
+		let x0 = SIDE;
+		let y0 = SIDE;
+		let x1 = -1;
+		let y1 = -1;
+		for (let y = 0; y < SIDE; y++) {
+			for (let i = 0; i < SIDE; i++) {
+				if (data[(y * SIDE + i) * 4 + 3] < 128) continue;
+				x0 = Math.min(x0, i);
+				x1 = Math.max(x1, i);
+				y0 = Math.min(y0, y);
+				y1 = Math.max(y1, y);
+			}
+		}
+		if (x1 < 0) return null;
+		const crop = document.createElement('canvas');
+		crop.width = x1 - x0 + 1;
+		crop.height = y1 - y0 + 1;
+		crop.getContext('2d')!.drawImage(c, x0, y0, crop.width, crop.height, 0, 0, crop.width, crop.height);
+		sprites.set(emoji, crop);
+		return crop;
+	}
+	const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+	function initReflection(root: HTMLElement, signal: AbortSignal) {
+		if (root.dataset.ready === 'true') return;
+		root.dataset.ready = 'true';
+
+		const host =
+			root.closest<HTMLElement>('[data-viz-phase]') ?? root.closest<HTMLElement>('[data-viz-stage]');
+		const scene = root.querySelector<HTMLCanvasElement>('[data-scene]')!;
+		const plot = root.querySelector<HTMLCanvasElement>('[data-plot]')!;
+		const strip = root.querySelector<HTMLElement & { track?: { marks(list: { at: number }[]): void } }>(
+			'.strip [data-viz-track]',
+		);
+		const g = scene.getContext('2d')!;
+		const p = plot.getContext('2d')!;
+		const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+		const photo = root.querySelector<HTMLImageElement>('[data-photo]');
+		const photoCredit = root.querySelector<HTMLElement>('[data-photo-credit]');
+		const AUTHORED = {
+			spectrum: root.dataset.spectrum === 'true',
+		};
+
+		let spectrum = AUTHORED.spectrum;
+		let material = surfaceOf(spectrum);
+		let from = material;
+		let blend = 1;
+
+		const px = new Float32Array(MAX);
+		const py = new Float32Array(MAX);
+		const vx = new Float32Array(MAX);
+		const vy = new Float32Array(MAX);
+		const nm = new Float32Array(MAX);
+		const bounced = new Uint8Array(MAX);
+		let count = 0;
+		let owed = 0;
+		const view = { left: 0, top: 0, right: W, bottom: H };
+		let margin = 0.3;
+		let glint = 0;
+		let glintRgb: Rgb = LAMP_RGB;
+
+		type Dot = { nm: number; up: boolean; y: number; age: number };
+		let dots: Dot[] = [];
+
+		const reflectAt = (w: number) => {
+			const a = curve(from)(w);
+			const b = curve(material)(w);
+			return a + (b - a) * ease(blend);
+		};
+		const paintRgb = () => mix(paint[from], paint[material], ease(blend));
+		const plainOf = (name: Surface) => (name === 'earth' ? 0 : 1);
+		const plain = () => plainOf(from) + (plainOf(material) - plainOf(from)) * ease(blend);
+		const binOf = (w: number) =>
+			Math.max(0, Math.min(BINS - 1, Math.floor(((w - FIRST_NM) / (LAST_NM - FIRST_NM)) * BINS)));
+
+		function emit() {
+			if (count >= MAX) return;
+			const i = count++;
+			const flare = Math.atan(Math.max(0, SHADE.frontHalf - margin) / BEAM.reach);
+			const off = (Math.random() * 2 - 1) * flare;
+			const a = BEAM.aim + off;
+			const out = BEAM.reach / Math.cos(off);
+			px[i] = BEAM.apex.x + Math.cos(a) * out;
+			py[i] = BEAM.apex.y + Math.sin(a) * out;
+			vx[i] = Math.cos(a) * SPEED;
+			vy[i] = Math.sin(a) * SPEED;
+			nm[i] = FIRST_NM + Math.random() * (LAST_NM - FIRST_NM);
+			bounced[i] = 0;
+		}
+
+		function kill(i: number) {
+			const j = --count;
+			px[i] = px[j];
+			py[i] = py[j];
+			vx[i] = vx[j];
+			vy[i] = vy[j];
+			nm[i] = nm[j];
+			bounced[i] = bounced[j];
+		}
+
+		function note(w: number, up: boolean) {
+			if (!spectrum || material !== 'blue' || Math.random() > 0.3) return;
+			dots.push({ nm: w, up, y: Math.random(), age: 0 });
+		}
+
+		function step(dt: number) {
+			owed += RATE * dt;
+			while (owed >= 1) {
+				emit();
+				owed -= 1;
+			}
+			for (let i = count - 1; i >= 0; i--) {
+				const ox = px[i];
+				const oy = py[i];
+				px[i] += vx[i] * dt;
+				py[i] += vy[i] * dt;
+				const x = px[i];
+				const y = py[i];
+				if (x < view.left - 4 || x > view.right + 4 || y < view.top - 4 || y > view.bottom) {
+					kill(i);
+					continue;
+				}
+				if (bounced[i] && Math.hypot(x - EYE.x, y - EYE.y) < EYE.r) {
+					glint = 1;
+					glintRgb = spectrum ? binRgb[binOf(nm[i])] : paintRgb();
+					kill(i);
+					continue;
+				}
+				if (Math.hypot(x - EARTH.x, y - EARTH.y) >= EARTH.r) continue;
+				const out = Math.hypot(ox - EARTH.x, oy - EARTH.y) || 1;
+				const nx = (ox - EARTH.x) / out;
+				const ny = (oy - EARTH.y) / out;
+				if (Math.random() > reflectAt(nm[i])) {
+					note(nm[i], true);
+					kill(i);
+					continue;
+				}
+				note(nm[i], false);
+				const t = Math.asin(Math.random() * 2 - 1);
+				const dx = nx * Math.cos(t) - ny * Math.sin(t);
+				const dy = nx * Math.sin(t) + ny * Math.cos(t);
+				px[i] = ox;
+				py[i] = oy;
+				vx[i] = dx * SPEED;
+				vy[i] = dy * SPEED;
+				bounced[i] = 1;
+			}
+			glint = Math.max(0, glint - dt * 3);
+			if (blend < 1) blend = Math.min(1, blend + dt / 0.6);
+			for (const d of dots) d.age += dt;
+			dots = dots.filter((d) => d.age < 1.2);
+		}
+
+		function size(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
+			const dpr = pixelRatio();
+			const w = canvas.clientWidth;
+			const h = canvas.clientHeight;
+			if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+				canvas.width = Math.round(w * dpr);
+				canvas.height = Math.round(h * dpr);
+			}
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+			ctx.clearRect(0, 0, w, h);
+			return { w, h };
+		}
+
+		function drawScene() {
+			const { w, h } = size(scene, g);
+			if (!w || !h) return;
+			const rows = getComputedStyle(root).gridTemplateRows.split(' ').map(parseFloat);
+			const free = Math.max(1, h - (rows[1] || 0));
+			const s = Math.min(w / FRAME.w, free / FRAME.h);
+			const ox = (w - FRAME.w * s) / 2 - FRAME.x * s;
+			const oy = (free - FRAME.h * s) / 2 - FRAME.y * s;
+			margin = 1 / s;
+			view.left = -ox / s;
+			view.top = -oy / s;
+			view.right = (w - ox) / s;
+			view.bottom = (free - oy) / s;
+			g.save();
+			g.translate(ox, oy);
+			g.scale(s, s);
+
+			g.imageSmoothingEnabled = true;
+			g.drawImage(
+				shadowField(),
+				FIELD.left,
+				FIELD.top,
+				FIELD.right - FIELD.left,
+				FIELD.bottom - FIELD.top,
+			);
+
+
+			const surface = paintRgb();
+			const globe = emojiSprite(EARTH_EMOJI);
+			const disc = plain();
+			if (globe && disc < 1) {
+				g.globalAlpha = 1 - disc;
+				g.drawImage(globe, EARTH.x - EARTH.r, EARTH.y - EARTH.r, EARTH.r * 2, EARTH.r * 2);
+				g.globalAlpha = 1;
+			}
+			g.save();
+			g.beginPath();
+			g.arc(EARTH.x, EARTH.y, EARTH.r, 0, Math.PI * 2);
+			g.clip();
+			if (disc > 0) {
+				g.fillStyle = rgbaCss(paintRgb(), disc);
+				g.fillRect(EARTH.x - EARTH.r - 1, EARTH.y - EARTH.r - 1, EARTH.r * 2 + 2, EARTH.r * 2 + 2);
+			}
+			const toLamp = BEAM.aim + Math.PI;
+			const hx = EARTH.x + Math.cos(toLamp) * EARTH.r * 0.45;
+			const hy = EARTH.y + Math.sin(toLamp) * EARTH.r * 0.45;
+			const night = g.createRadialGradient(hx, hy, 0, hx, hy, EARTH.r * 1.6);
+			night.addColorStop(0, 'rgb(0 0 0 / 0)');
+			night.addColorStop(0.35, 'rgb(0 0 0 / 0.06)');
+			night.addColorStop(0.62, 'rgb(0 0 0 / 0.78)');
+			night.addColorStop(0.85, 'rgb(0 0 0 / 0.93)');
+			g.fillStyle = night;
+			g.fillRect(EARTH.x - EARTH.r - 1, EARTH.y - EARTH.r - 1, EARTH.r * 2 + 2, EARTH.r * 2 + 2);
+			g.restore();
+
+			g.globalCompositeOperation = 'lighter';
+			g.lineWidth = 1.4 / s;
+			g.lineCap = 'round';
+			const trail = 0.06;
+			const paths = spectrum ? BINS : 2;
+			for (let k = 0; k < paths; k++) {
+				g.beginPath();
+				for (let i = 0; i < count; i++) {
+					const k2 = spectrum ? binOf(nm[i]) : bounced[i];
+					if (k2 !== k) continue;
+					g.moveTo(px[i] - vx[i] * trail, py[i] - vy[i] * trail);
+					g.lineTo(px[i], py[i]);
+				}
+				const rgb = spectrum ? binRgb[k] : k ? surface : LAMP_RGB;
+				g.strokeStyle = rgbaCss(rgb, 0.85);
+				g.stroke();
+			}
+			g.globalCompositeOperation = 'source-over';
+
+			g.save();
+			g.translate(LAMP.x, LAMP.y);
+			g.rotate(Math.atan2(EARTH.y - LAMP.y, EARTH.x - LAMP.x));
+			g.fillStyle = rgbCss(LAMP_RGB);
+			g.beginPath();
+			g.arc(2.75, 0, 1.3, 0, Math.PI * 2);
+			g.fill();
+			g.beginPath();
+			g.moveTo(SHADE.back, -SHADE.backHalf);
+			g.lineTo(SHADE.front, -SHADE.frontHalf);
+			g.lineTo(SHADE.front, SHADE.frontHalf);
+			g.lineTo(SHADE.back, SHADE.backHalf);
+			g.closePath();
+			g.save();
+			g.clip();
+			g.drawImage(steelSprite(), SHADE.back, -SHADE.frontHalf, SHADE.front - SHADE.back, SHADE.frontHalf * 2);
+			g.strokeStyle = 'rgb(255 255 255 / 0.05)';
+			g.lineWidth = 2 / s;
+			g.stroke();
+			g.restore();
+			g.restore();
+
+			const eye = emojiSprite(EYE_EMOJI);
+			if (eye) {
+				const ew = 14;
+				const eh = (ew * eye.height) / eye.width;
+				g.drawImage(eye, EYE.x - ew / 2, EYE.y - eh / 2, ew, eh);
+			}
+			if (glint > 0) {
+				const flash = g.createRadialGradient(EYE.x, EYE.y, 0, EYE.x, EYE.y, 6);
+				flash.addColorStop(0, rgbaCss(glintRgb, 0.8 * glint));
+				flash.addColorStop(1, rgbaCss(glintRgb, 0));
+				g.globalCompositeOperation = 'lighter';
+				g.fillStyle = flash;
+				g.fillRect(EYE.x - 6, EYE.y - 6, 12, 12);
+				g.globalCompositeOperation = 'source-over';
+			}
+			g.restore();
+		}
+
+		const LETTERS = '11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+		const DIGITS = '8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+		function formula(text: string, centre: number, base: number) {
+			const parts = text.match(/[A-Za-z]+|\d+/g) ?? [];
+			const width = parts.reduce((sum, part) => {
+				p.font = /\d/.test(part) ? DIGITS : LETTERS;
+				return sum + p.measureText(part).width;
+			}, 0);
+			let x = centre - width / 2;
+			for (const part of parts) {
+				const digit = /\d/.test(part);
+				p.font = digit ? DIGITS : LETTERS;
+				p.fillText(part, x, digit ? base + 3 : base);
+				x += p.measureText(part).width;
+			}
+		}
+
+		function drawPlot() {
+			if (!spectrum && blend >= 1 && !dots.length && plot.dataset.drawn === 'true') return;
+			const { w, h } = size(plot, p);
+			if (!w || !h) return;
+			plot.dataset.drawn = 'true';
+			const xOf = (v: number) => ((v - FIRST_NM) / (LAST_NM - FIRST_NM)) * w;
+			const top = peakOf(reflectAt);
+			const yOf = (r: number) => 2 + (h - 3) * (1 - r / top);
+			const stepPx = 2;
+			for (let x = 0; x < w; x += stepPx) {
+				const v = FIRST_NM + ((x + stepPx / 2) / w) * (LAST_NM - FIRST_NM);
+				const rgb = wavelengthRgb(v);
+				const top = yOf(reflectAt(v));
+				p.fillStyle = rgbCss(rgb);
+				p.fillRect(x, top, stepPx, h - top);
+			}
+			const edgeY = (x: number) => yOf(reflectAt(FIRST_NM + (x / w) * (LAST_NM - FIRST_NM))) + 0.5;
+			p.lineWidth = 1;
+			p.lineCap = 'butt';
+			for (let x = 0; x < w; x += stepPx) {
+				const v = FIRST_NM + ((x + stepPx / 2) / w) * (LAST_NM - FIRST_NM);
+				p.strokeStyle = rgbCss(lightenRgb(wavelengthRgb(v), 0.2));
+				p.beginPath();
+				p.moveTo(x, edgeY(x));
+				p.lineTo(x + stepPx, edgeY(x + stepPx));
+				p.stroke();
+				p.beginPath();
+				p.moveTo(x, h - 0.5);
+				p.lineTo(x + stepPx, h - 0.5);
+				p.stroke();
+			}
+			for (const [x, v] of [
+				[0.5, FIRST_NM],
+				[w - 0.5, LAST_NM],
+			] as const) {
+				p.strokeStyle = rgbCss(lightenRgb(wavelengthRgb(v), 0.2));
+				p.beginPath();
+				p.moveTo(x, edgeY(x));
+				p.lineTo(x, h);
+				p.stroke();
+			}
+
+			for (const d of dots) {
+				const r = reflectAt(d.nm);
+				const y = d.up ? yOf(r + (top - r) * d.y) : yOf(r * d.y);
+				p.fillStyle = d.up
+					? rgbaCss(wavelengthRgb(d.nm), 1 - d.age / 1.2)
+					: `rgb(255 255 255 / ${0.8 * (1 - d.age / 1.2)})`;
+				p.beginPath();
+				p.arc(xOf(d.nm), y - d.age * 6 * (d.up ? 1 : -1), 1.6, 0, Math.PI * 2);
+				p.fill();
+			}
+
+			const bands = material === 'ocean' ? ease(blend) : from === 'ocean' ? 1 - ease(blend) : 0;
+			if (bands > 0) {
+				p.textAlign = 'left';
+				p.textBaseline = 'alphabetic';
+				p.fillStyle = `rgb(236 239 244 / ${0.85 * bands})`;
+				for (const b of OCEAN_BANDS) {
+					const reach = Math.min(30, 2 * b.width + 6);
+					let rim = 0;
+					for (let v = b.nm - reach; v <= b.nm + reach; v += 1) rim = Math.max(rim, reflectAt(v));
+					formula(b.label, xOf(b.nm), yOf(rim) - 8);
+				}
+			}
+		}
+
+		let frame = 0;
+		let last = 0;
+		function tick(now: number) {
+			const dt = Math.min(0.05, (now - last) / 1000 || 0);
+			last = now;
+			step(dt);
+			drawScene();
+			drawPlot();
+			frame = requestAnimationFrame(tick);
+		}
+
+		function warm() {
+			for (let t = 0; t < 4; t += 1 / 60) step(1 / 60);
+		}
+
+		function start() {
+			cancelAnimationFrame(frame);
+			if (still.matches) {
+				if (!count) warm();
+				drawScene();
+				drawPlot();
+				return;
+			}
+			last = performance.now();
+			frame = requestAnimationFrame(tick);
+		}
+
+		function stop() {
+			cancelAnimationFrame(frame);
+			frame = 0;
+		}
+
+		function setMaterial(name: Surface, animate = true) {
+			if (name === material) return;
+			from = animate ? material : name;
+			material = name;
+			blend = animate && !still.matches ? 0 : 1;
+			if (!frame) {
+				drawScene();
+				drawPlot();
+			}
+		}
+
+		host?.addEventListener('viz:props', (e) => {
+			const d = ((e as CustomEvent).detail ?? {}) as Record<string, unknown>;
+			spectrum = 'spectrum' in d ? Boolean(d.spectrum) : AUTHORED.spectrum;
+			root.dataset.spectrum = String(spectrum);
+			plot.dataset.drawn = 'false';
+			const shot = (d.photo ?? null) as { src?: string; alt?: string; credit?: string } | null;
+			if (shot?.src && photo) {
+				if (photo.getAttribute('src') !== shot.src) photo.src = shot.src;
+				photo.alt = shot.alt ?? '';
+				if (photoCredit) photoCredit.textContent = shot.credit ?? '';
+			}
+			root.dataset.photo = String(Boolean(shot?.src));
+			const surface = surfaceOf(spectrum, d.surface);
+			root.dataset.surface = surface;
+			setMaterial(surface, !!frame);
+			strip?.track?.marks(
+				surface === 'ocean'
+					? OCEAN_BANDS.map((b) => ({ at: (b.nm - FIRST_NM) / (LAST_NM - FIRST_NM) }))
+					: [],
+			);
+			if (!frame) start();
+		});
+		host?.addEventListener('viz:enter', start);
+		host?.addEventListener('viz:exit', stop);
+		still.addEventListener(
+			'change',
+			() => {
+				if (host?.dataset.vizActive === 'false') return;
+				start();
+			},
+			{ signal },
+		);
+
+		const sizes = new ResizeObserver(() => {
+			plot.dataset.drawn = 'false';
+			if (!frame) {
+				drawScene();
+				drawPlot();
+			}
+		});
+		sizes.observe(scene);
+		sizes.observe(plot);
+		signal.addEventListener(
+			'abort',
+			() => {
+				stop();
+				sizes.disconnect();
+			},
+			{ once: true },
+		);
+
+		if (!host || host.dataset.vizActive !== 'false') start();
+	}
+
+	eachPage((signal) => {
+		document
+			.querySelectorAll<HTMLElement>('[data-reflection]')
+			.forEach((root) => initReflection(root, signal));
+	});
+</script>

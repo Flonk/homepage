@@ -1,0 +1,66 @@
+{
+	"from": [
+		"caciottaType"
+	],
+	"to": [
+		"montebore"
+	],
+	"variant": true,
+	"sources": {
+		"links": [
+			{
+				"name": "dairyscience.info: Montebore",
+				"url": "https://dairyscience.info/cheese-dairy/italian-cheeses/79-montebore.html"
+			},
+			{
+				"name": "Italian Wikipedia: Montébore",
+				"url": "https://it.wikipedia.org/wiki/Montébore"
+			}
+		],
+		"text": "The table, the facts and the words on how it is made, from these. Sources: dairyscience.info (opened) for rennet, curd, salting and ripening; Slow Food and shop pages (search summaries) for the milk split."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "mould",
+				"note": "The cheese is kept in the mould for at least 10 h."
+			},
+			{
+				"type": "add",
+				"what": "salt"
+			},
+			{
+				"type": "wash",
+				"what": "cheese",
+				"in": "hot salted water",
+				"note": "The cheese is washed after 10–12 h."
+			},
+			{
+				"type": "custom",
+				"name": "stack",
+				"note": "The cheese is put into the tower."
+			},
+			{
+				"type": "ferment",
+				"does": "ripen",
+				"seconds": {
+					"min": 518400,
+					"max": 5184000
+				}
+			}
+		],
+		"sources": {
+			"links": [
+				{
+					"name": "dairyscience.info: Montebore",
+					"url": "https://dairyscience.info/cheese-dairy/italian-cheeses/79-montebore.html"
+				},
+				{
+					"name": "Italian Wikipedia: Montébore",
+					"url": "https://it.wikipedia.org/wiki/Montébore"
+				}
+			],
+			"text": "The table, the facts and the words on how it is made, from these."
+		}
+	}
+}

@@ -563,8 +563,10 @@ const {
 			}
 
 			const nm = C_NM_PER_S / (freqThz * 1e12);
-			const [r, g, b] = wavelengthRgb(nm);
-			const colour = spectral ? rgbCss(r, g, b) : '#ffffff';
+			const [r, g, b] = wavelengthRgb(Math.min(780, Math.max(380, nm)));
+			const peak = Math.max(r, g, b, 1);
+			const colour = spectral ? rgbCss((r * 255) / peak, (g * 255) / peak, (b * 255) / peak) : '#ffffff';
+			const shown = spectral ? Math.max(...wavelengthRgb(nm)) / 255 : 1;
 
 			if (!reduceMotion) {
 				const speed = (C_NM_PER_S * PX_PER_NM) / SLOWDOWN;
@@ -604,19 +606,20 @@ const {
 				ctx.stroke();
 			};
 
-			ctx.globalAlpha = 0.45;
+			ctx.globalAlpha = 0.45 * shown;
 			stroke(-1, headX);
 
 			for (let s = 0; s < TAIL_PX; s += TAIL_STEP) {
 				const from = headX - s - TAIL_STEP;
 				if (from < -1) break;
 				const t = 1 - s / TAIL_PX;
-				ctx.globalAlpha = 0.45 + 0.55 * t * t;
+				ctx.globalAlpha = (0.45 + 0.55 * t * t) * shown;
 				stroke(from, headX - s);
 			}
 			ctx.globalAlpha = 1;
 
 			ctx.save();
+			ctx.globalAlpha = shown;
 			ctx.shadowColor = colour;
 			ctx.shadowBlur = 16 * dpr;
 			ctx.fillStyle = colour;

@@ -1,7 +1,7 @@
 ---
 import { blackbodyRgb } from '../../../../lib/blackbody';
-import { lightenRgb } from '../../../../lib/oklch';
 import { rgbCss } from '../../../../lib/rgb';
+import BlackbodyDisc from './BlackbodyDisc.astro';
 
 const BODIES = [
 	{ name: 'Lava', kind: 'basalt, 1100 °C', kelvin: 1400 },
@@ -14,15 +14,15 @@ const BODIES = [
 	{ name: 'Rigel', kind: 'blue supergiant', kelvin: 12100 },
 ].map((body) => {
 	const rgb = blackbodyRgb(body.kelvin);
-	return { ...body, glow: rgbCss(rgb), edge: rgbCss(lightenRgb(rgb, 0.2)) };
+	return { ...body, glow: rgbCss(rgb) };
 });
 ---
 
 <ul class="gallery" aria-label="Near-blackbodies and their colours, from coolest to hottest">
 	{
 		BODIES.map((body) => (
-			<li class="body" style={`--glow: ${body.glow}; --edge: ${body.edge}`}>
-				<span class="disc" aria-hidden="true" />
+			<li class="body" style={`--glow: ${body.glow}`}>
+				<BlackbodyDisc class="disc" />
 				<span class="name">{body.name}</span>
 				<span class="kelvin">{body.kelvin.toLocaleString('en-US')} K</span>
 				<span class="kind">{body.kind}</span>
@@ -65,13 +65,7 @@ const BODIES = [
 	.disc {
 		flex: none;
 		width: clamp(2.5rem, min(14cqw, 22cqh), 6rem);
-		aspect-ratio: 1;
 		margin-bottom: 0.5rem;
-		box-sizing: border-box;
-		border-radius: 50%;
-		border: 1px solid var(--edge);
-		background: var(--glow);
-		box-shadow: 0 0 1.5rem color-mix(in srgb, var(--glow), transparent 50%);
 	}
 
 	.name {
@@ -98,10 +92,14 @@ const BODIES = [
 			padding: 0.75rem;
 		}
 
+		.kind {
+			display: none;
+		}
+
 		.body {
 			display: grid;
 			grid-template-columns: auto 1fr;
-			grid-template-rows: auto auto auto;
+			grid-template-rows: auto auto;
 			column-gap: 0.6rem;
 			row-gap: 0.1rem;
 			align-content: center;
@@ -109,7 +107,7 @@ const BODIES = [
 		}
 
 		.disc {
-			grid-row: 1 / 4;
+			grid-row: 1 / 3;
 			align-self: center;
 			width: clamp(2rem, 14cqh, 3.5rem);
 			margin: 0;

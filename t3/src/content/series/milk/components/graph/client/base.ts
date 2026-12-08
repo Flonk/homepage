@@ -9,6 +9,8 @@ export type Node = S.PageNode & {
 	dist: number;
 	hub?: true;
 	story?: true;
+	specimen?: string;
+	round?: true;
 };
 export type Arrow = { source: Node; target: Node; made: boolean };
 
