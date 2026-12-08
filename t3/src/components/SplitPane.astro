@@ -70,10 +70,19 @@ const ANGLES =
 		display: block;
 	}
 	@media (max-width: 1099px) {
+		.is-home :global(nav.tree) {
+			display: flex;
+			flex-direction: column;
+		}
 		.is-home :global(.home-sections) {
 			display: block;
+			order: -1;
+			padding: 0;
 		}
-		.is-home :global(nav.tree > .nodes) {
+		.is-home :global(.home-sections > .hello) {
+			margin: 0;
+		}
+		.is-home :global(.home-sections > :not(.hello)) {
 			display: none;
 		}
 		:global(:root:has(.split)) {

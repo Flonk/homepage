@@ -937,8 +937,11 @@ const railCards = entries.flatMap((entry) =>
 		.tree {
 			--row-x: 1rem;
 		}
-		.icon {
-			display: none;
+		.tree > .nodes .row {
+			padding-block: 0.6rem;
+		}
+		.tree .folder-body .book > details > summary {
+			padding-block: 0.6rem;
 		}
 	}
 </style>
@@ -1066,4 +1069,18 @@ const railCards = entries.flatMap((entry) =>
 		select(first.parentElement);
 		navigate(first.href);
 	}, true);
+</script>
+
+<script is:inline>
+	if (!window.seriesTap) {
+		window.seriesTap = true;
+		document.addEventListener('click', (e) => {
+			const summary = e.target.closest?.('.split.is-home li.series > details > summary');
+			if (!summary || !matchMedia('(max-width: 1099px)').matches) return;
+			const first = summary.closest('li.series').querySelector('a[href]');
+			if (!first) return;
+			e.preventDefault();
+			first.click();
+		});
+	}
 </script>
