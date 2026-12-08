@@ -11,6 +11,9 @@
 		min-width: 0;
 		min-height: 0;
 		--viz-max: 42rem;
+		--viz-content: 62.5rem;
+		--viz-gutter: 1.25rem;
+		--viz-inset: max(var(--viz-gutter), calc((100% - var(--viz-content)) / 2 + var(--viz-gutter)));
 		container: viz / size;
 		display: grid;
 		grid-template: 'pane' minmax(0, 1fr) / minmax(0, 1fr);
@@ -54,4 +57,77 @@
 		max-width: var(--viz-max);
 		margin-inline: auto;
 	}
+
+	@container viz ((aspect-ratio >= 3/2) and (height < 15rem)) or style(--fit: ultrawide) {
+		.deck-viz > :global(*) {
+			--viz-content: 43.75rem;
+			--viz-inset: max(var(--viz-gutter), calc((100% - var(--viz-content)) / 2 + var(--viz-gutter)));
+		}
+	}
 </style>
+
+<script>
+	import { eachPage } from '../lib/page';
+
+	const SLACK = 1;
+	const REM = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+
+	const spills = (stage: HTMLElement) => {
+		const box = stage.getBoundingClientRect();
+		const top = box.top - SLACK;
+		const bottom = box.bottom + SLACK;
+		const left = box.left - SLACK;
+		const right = box.right + SLACK;
+		const active = stage.querySelector<HTMLElement>('[data-viz-phase][data-viz-active="true"]');
+		const roots = active
+			? [active]
+			: [...stage.children].filter((c): c is HTMLElement => c instanceof HTMLElement && !c.hasAttribute('data-viz-phase') && !c.hasAttribute('data-viz-overlay'));
+		let down = false;
+		let across = false;
+		const walk = (el: Element) => {
+			for (const child of el.children) {
+				if (!child.checkVisibility({ visibilityProperty: true })) continue;
+				const r = child.getBoundingClientRect();
+				const backdrop = (r.left <= left && r.right >= right) || (r.top <= top && r.bottom >= bottom);
+				if ((r.width || r.height) && !backdrop) {
+					if (r.bottom > bottom || r.top < top) down = true;
+					if (r.right > right || r.left < left) across = true;
+				}
+				const style = getComputedStyle(child);
+				if (style.overflowX === 'visible' && style.overflowY === 'visible' && !(child instanceof SVGElement)) walk(child);
+			}
+		};
+		roots.forEach(walk);
+		return { down, across };
+	};
+
+	const fit = (stage: HTMLElement) => {
+		stage.style.removeProperty('--fit');
+		const w = stage.clientWidth;
+		const h = stage.clientHeight;
+		if (!w || !h || w / h <= 1 / 3 || (w / h >= 1.5 && h < 15 * REM())) return;
+		const { down, across } = spills(stage);
+		if (!down && !across) return;
+		const wide = down && across ? stage.clientWidth >= stage.clientHeight : down;
+		stage.style.setProperty('--fit', wide ? 'ultrawide' : 'ultratall');
+	};
+
+	eachPage((signal) => {
+		for (const stage of document.querySelectorAll<HTMLElement>('[data-viz-stage]')) {
+			const check = () => fit(stage);
+			const sizes = new ResizeObserver(check);
+			sizes.observe(stage);
+			const phases = new MutationObserver(() => {
+				check();
+				setTimeout(check, 400);
+			});
+			phases.observe(stage, { subtree: true, attributes: true, attributeFilter: ['data-viz-active'] });
+			document.fonts.ready.then(check);
+			setTimeout(check, 1000);
+			signal.addEventListener('abort', () => {
+				sizes.disconnect();
+				phases.disconnect();
+			}, { once: true });
+		}
+	});
+</script>

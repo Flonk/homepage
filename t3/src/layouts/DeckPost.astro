@@ -40,6 +40,8 @@ const {
 	foldTree = false,
 	hidden,
 } = Astro.props;
+const seriesDate = Math.max(pubDate.valueOf(), ...seriesParts.map((p) => p.pubDate));
+const settings = seriesDate >= new Date('December 8 2026').valueOf();
 const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-shift: ${chromeShift}`]
 	.filter(Boolean)
 	.join('; ');
@@ -49,6 +51,50 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 	<head>
 		<BaseHead title={fullTitle ?? title} description={description} />
 		{hidden && <meta name="robots" content="noindex, nofollow" />}
+		<script is:inline>
+			if (new URLSearchParams(location.search).has('frame')) document.documentElement.dataset.frame = '';
+		</script>
+		<style is:global>
+			html[data-frame],
+			html[data-frame] body {
+				overflow: hidden;
+			}
+			html[data-frame] .deck-viz {
+				position: fixed;
+				inset: 0;
+				z-index: 2147483000;
+			}
+			html[data-frame] .deck-viz::after {
+				box-shadow: inset 0 0 0 1px var(--flb-subtle);
+			}
+			[data-deck-flip] {
+				display: none;
+			}
+			@media (min-width: 1100px) {
+				[data-deck-flip] {
+					display: inline;
+					white-space: nowrap;
+				}
+				[data-deck-flip] button {
+					font: inherit;
+					font-size: 0.85em;
+					line-height: 1.4;
+					color: var(--ink-100);
+					background: var(--ground-300);
+					border: 1px solid var(--flb);
+					border-radius: var(--radius-small);
+					padding: 0.05em 0.55em;
+					vertical-align: 0.05em;
+					cursor: pointer;
+				}
+				[data-deck-flip] button:hover {
+					background: var(--ground-400);
+				}
+				[data-deck-flip] button[aria-pressed='true'] {
+					border-color: var(--ink-accent);
+				}
+			}
+		</style>
 		<link
 			href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css"
 			rel="stylesheet"
@@ -128,6 +174,21 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 					{hn && (
 						<div class="deck-comment">
 							<CommentButton href={hn} />
+						</div>
+					)}
+					{settings && (
+						<div class="deck-settings">
+							<button type="button" class="deck-gear" aria-label="Deck settings" aria-expanded="false" data-deck-gear>
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+									<circle cx="12" cy="12" r="3" />
+								</svg>
+							</button>
+							<div class="deck-settings-pop" role="group" aria-label="Layout" data-deck-settings hidden>
+								<span class="deck-settings-label">Layout</span>
+								<label><input type="radio" name="deck-layout" value="stacked" /> Horizontal</label>
+								<label><input type="radio" name="deck-layout" value="sidebar" /> Vertical</label>
+							</div>
 						</div>
 					)}
 				</nav>
@@ -484,6 +545,77 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 			.deck-comment {
 				right: 1rem;
 			}
+			.deck-settings {
+				display: none;
+			}
+			@media (min-width: 1100px) {
+				.deck-settings {
+					display: block;
+					position: absolute;
+					left: 1rem;
+					top: 50%;
+					translate: 0 -50%;
+				}
+			}
+			.deck-gear {
+				display: flex;
+				font-size: 1.1rem;
+				line-height: 1;
+				padding: 0.3em 0.55em;
+				color: var(--ink-300);
+				background: none;
+				border: 1px solid var(--edge-100);
+				border-radius: var(--radius-medium);
+				cursor: pointer;
+				transition:
+					color 0.15s ease,
+					border-color 0.15s ease;
+			}
+			.deck-gear:hover,
+			.deck-gear:focus-visible,
+			.deck-gear[aria-expanded='true'] {
+				color: var(--ink-accent);
+				border-color: var(--ink-accent);
+			}
+			.deck-gear svg {
+				width: 1em;
+				height: 1em;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2.1;
+				stroke-linejoin: round;
+			}
+			.deck-settings-pop {
+				position: absolute;
+				left: 0;
+				bottom: calc(100% + 0.5rem);
+				display: grid;
+				gap: 0.35rem;
+				padding: 0.6rem 0.75rem;
+				font-family: var(--font-mono);
+				font-size: 0.75rem;
+				white-space: nowrap;
+				color: var(--ink-100);
+				background: var(--ground-300);
+				border: 1px solid var(--flb);
+				border-radius: var(--radius-small);
+				z-index: 5;
+			}
+			.deck-settings-pop[hidden] {
+				display: none;
+			}
+			.deck-settings-label {
+				color: var(--ink-500);
+				text-transform: uppercase;
+				letter-spacing: 0.08em;
+				font-size: 0.65rem;
+			}
+			.deck-settings-pop label {
+				display: flex;
+				align-items: center;
+				gap: 0.4rem;
+				cursor: pointer;
+			}
 			@media (min-width: 1100px) {
 				.deck-series-menu {
 					display: none;
@@ -626,6 +758,46 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 						localStorage.setItem(colKey, String(Math.round(px)));
 					} catch {}
 				};
+
+				const flips = [...deck.querySelectorAll<HTMLElement>('[data-deck-flip] button')];
+				const gear = document.querySelector<HTMLButtonElement>('[data-deck-gear]');
+				const pop = document.querySelector<HTMLElement>('[data-deck-settings]');
+				const radios = [...(pop?.querySelectorAll<HTMLInputElement>('input[name="deck-layout"]') ?? [])];
+				const setLayout = (side: boolean, keep: boolean) => {
+					deck.classList.toggle('is-sidebar', side);
+					for (const f of flips) f.setAttribute('aria-pressed', String(side));
+					for (const r of radios) r.checked = r.value === (side ? 'sidebar' : 'stacked');
+					if (!keep) return;
+					try {
+						localStorage.setItem('deck-layout', side ? 'sidebar' : 'stacked');
+					} catch {}
+				};
+				if (gear) {
+					let stored: string | null = null;
+					try {
+						stored = localStorage.getItem('deck-layout');
+					} catch {}
+					setLayout(stored ? stored === 'sidebar' : deck.classList.contains('is-sidebar'), false);
+				}
+				for (const flip of flips)
+					flip.addEventListener('click', () => setLayout(!deck.classList.contains('is-sidebar'), !!gear), { signal });
+				for (const r of radios)
+					r.addEventListener('change', () => r.checked && setLayout(r.value === 'sidebar', true), { signal });
+				if (gear && pop) {
+					const open = (on: boolean) => {
+						pop.hidden = !on;
+						gear.setAttribute('aria-expanded', String(on));
+					};
+					gear.addEventListener('click', () => open(pop.hidden), { signal });
+					document.addEventListener(
+						'click',
+						(e) => {
+							if (!pop.hidden && !(e.target as Element).closest?.('.deck-settings')) open(false);
+						},
+						{ signal },
+					);
+					document.addEventListener('keydown', (e) => e.key === 'Escape' && open(false), { signal });
+				}
 
 				const tools = deck.querySelector<HTMLElement>('[data-deck-tools]');
 				if (tools) {
@@ -784,6 +956,7 @@ const own = [accent && `--accent: ${accent}`, chromeShift != null && `--chrome-s
 							el.dataset.vizActive = String(on);
 							el.inert = !on;
 							if (!on) sleep(el, 0);
+							else el.dispatchEvent(new CustomEvent('viz:enter'));
 						}
 					}
 

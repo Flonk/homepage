@@ -136,17 +136,57 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 		opacity: 1;
 	}
 
-	@container viz (max-width: 30rem) {
+	@container viz (width <= 30rem) {
 		.discs :global(.tag) {
 			font-size: 0.65rem;
 		}
-	}
 
-	@container viz (max-width: 20rem) {
 		.controls {
 			gap: 0.35rem;
 			padding: 0.6em;
 			--track-size: 1.2rem;
+		}
+	}
+
+	@container viz (width <= 30rem) and (aspect-ratio < 1) {
+		.shade-match {
+			flex-direction: column;
+			gap: 0;
+			padding: 0.6rem;
+		}
+
+		.controls {
+			flex-direction: column;
+			gap: 0.35rem;
+			margin: 0;
+			padding: 0.5rem 0.6rem;
+			--track-lie: flat;
+		}
+
+		.controls :global(.bar) {
+			flex-direction: row;
+			gap: 0.6rem;
+			--track-size: 0.6rem;
+		}
+
+		.controls :global(.bar > :first-child) {
+			flex: 1;
+		}
+
+		.controls :global(.bar-name) {
+			order: -1;
+			inline-size: 1ch;
+		}
+	}
+
+	@container viz ((aspect-ratio >= 3/2) and (height < 15rem)) or style(--fit: ultrawide) {
+		.controls {
+			gap: 0.5rem;
+			margin: 0.5rem 0;
+			padding: 0;
+			background: none;
+			box-shadow: none;
+			--track-size: 1.6rem;
 		}
 	}
 
@@ -196,10 +236,19 @@ const { home = [180, 230, 240] as Rgb, target = [20, 90, 100] as Rgb, idleReturn
 		function slots(): [Box, Box] {
 			const room = pair.getBoundingClientRect();
 			const here = root.getBoundingClientRect();
-			const gap = Math.max(12, room.width * 0.06);
-			const d = Math.max(24, Math.min(room.height, (room.width - gap) / 2, 260));
 			const cx = room.left - here.left + room.width / 2;
 			const cy = room.top - here.top + room.height / 2;
+			const across = Math.min(room.height, (room.width - Math.max(12, room.width * 0.06)) / 2, 260);
+			const down = Math.min(room.width, (room.height - 32) / 2, 260);
+			if (down > across * 1.15) {
+				const d = Math.max(24, down);
+				return [
+					{ x: cx - d / 2, y: cy - 16 - d, w: d, h: d },
+					{ x: cx - d / 2, y: cy + 16, w: d, h: d },
+				];
+			}
+			const gap = Math.max(12, room.width * 0.06);
+			const d = Math.max(24, across);
 			return [
 				{ x: cx - gap / 2 - d, y: cy - d / 2, w: d, h: d },
 				{ x: cx + gap / 2, y: cy - d / 2, w: d, h: d },

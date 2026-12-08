@@ -3,7 +3,7 @@ title: "Closing Thoughts"
 accent: "oklch(0.5 0.172 305)"
 chromeShift: -24
 format: "deck"
-deckSplit: 35
+deckSplit: 38
 ground: "dark"
 description: ""
 pubDate: "December 8 2026"
@@ -13,10 +13,14 @@ import DeckCard from "../../../../components/DeckCard.astro";
 import DeckViz from "../../../../components/DeckViz.astro";
 import VizPhase from "../../../../components/VizPhase.astro";
 import GamutSolid from "../components/GamutSolid.astro";
+import ThermalJiggle from "../components/ThermalJiggle.astro";
 
 <DeckViz>
   <VizPhase name="solid">
     <GamutSolid />
+  </VizPhase>
+  <VizPhase name="jiggle">
+    <ThermalJiggle />
   </VizPhase>
 </DeckViz>
 
@@ -32,5 +36,21 @@ import GamutSolid from "../components/GamutSolid.astro";
   If you want to get into more nitty-gritty details about the tristimulus and colour blindness, I'd like to again shout out [Ooqui](https://www.youtube.com/@ooqui/videos) who insipired me to make this series in the first place. Other topics I couldn't quite fit are [Colour Relativity](https://www.youtube.com/watch?v=21mPduQsm1g), how a purple color can appear skin tone if surrounded by the right context; and how to build palettes for your websites that are harmonious to look at and friendly for folks with colour blindness.
 
   Anyway, that's enough waffling for now. See you in another post!
+
+</DeckCard>
+
+
+<DeckCard vizProps={{ phase: "jiggle" }}>
+  ## Note for developers
+
+  It's really cool that we can do baller visualizations with AI in a few minutes now.
+
+  Does this mean I can put out high-quality content faster than ever? Kind of, but at the same time I'm just upping my standards haha, and getting all of these visualizations to look good at every possible breakpoint <span data-deck-flip>(<button type="button" aria-pressed="false">Toggle vertical split</button>)</span> was not easy, and I fiddled around for it for weeks.
+  
+  That is, until I found the way to unleash full AI parallelism on the problem. If you wanna see what I did head over to ["the design system"](/blog/colour/_ds), but the solution was actually quite simple: Just render every breakpoint on a single page, so AI can look at them all at once.
+  
+  Once I did that all the visualizations came together in a few hours.
+
+  Could be helpful to you too, so I'm sharing this here!
 
 </DeckCard>

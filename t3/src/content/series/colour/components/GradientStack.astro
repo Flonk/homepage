@@ -48,6 +48,14 @@ const {
 	.row {
 		flex: 1;
 		min-block-size: 0;
+		min-inline-size: 0;
 		display: flex;
+	}
+
+	@container viz (aspect-ratio <= 1/3) or style(--fit: ultratall) {
+		.stack {
+			flex-direction: row;
+			gap: 0.5rem;
+		}
 	}
 </style>

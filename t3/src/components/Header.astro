@@ -10,6 +10,7 @@ import T3Mark from './T3Mark.astro';
 		<span class="page-meta" data-page-meta-slot></span>
 		<span class="page-title" data-page-title-slot></span>
 		<div class="social-links">
+			<span class="page-action" data-page-action-slot></span>
 			<a href="/rss.xml">
 				<span class="sr-only">Follow the blog by RSS</span>
 				<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"
@@ -156,6 +157,29 @@ import T3Mark from './T3Mark.astro';
 		margin-left: auto;
 		align-items: center;
 	}
+	.page-action:empty {
+		display: none;
+	}
+	.page-action {
+		margin-right: 0.75rem;
+	}
+	.social-links .page-action :global(a) {
+		opacity: 1;
+		padding: 0.3rem 0.75rem;
+		border-radius: var(--radius-medium, 6px);
+		background: #000;
+		color: var(--accent);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 700;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.social-links .page-action :global(a:hover),
+	.social-links .page-action :global(a:focus-visible) {
+		transform: none;
+		background: #1b1b1b;
+	}
 	h1 a,
 	.social-links a {
 		transition:
@@ -240,6 +264,9 @@ import T3Mark from './T3Mark.astro';
 		const meta = document.querySelector('[data-page-meta-slot]');
 		const parts = document.querySelector('[data-page-meta]')?.children ?? [];
 		if (meta) meta.textContent = [...parts].map((part) => part.textContent?.trim()).filter(Boolean).join(' · ');
+		const action = document.querySelector('[data-page-action-slot]');
+		const source = document.querySelector<HTMLTemplateElement>('template[data-page-action]');
+		action?.replaceChildren(...(source ? [source.content.cloneNode(true)] : []));
 	};
 	document.addEventListener('astro:after-swap', fillSlots);
 	document.addEventListener('astro:page-load', fillSlots);

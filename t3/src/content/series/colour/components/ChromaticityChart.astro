@@ -93,10 +93,32 @@ const {
 		color: var(--ink-dim);
 	}
 
-	@container viz (max-width: 30rem) {
+	@container viz (width <= 30rem) {
 		.key {
 			font-size: 0.65rem;
 		}
+
+		.chart {
+			--chart-axes: none;
+		}
+	}
+
+	@container viz ((aspect-ratio >= 3/2) and (height < 15rem)) or style(--fit: ultrawide) {
+		.chart {
+			--chart-axes: none;
+			--chart-split: row;
+		}
+	}
+
+	@container viz (aspect-ratio <= 1/3) or style(--fit: ultratall) {
+		.chart {
+			--chart-axes: none;
+			--chart-split: column;
+		}
+	}
+
+	.chart[data-split] .key {
+		display: none;
 	}
 </style>
 
@@ -191,12 +213,16 @@ const {
 		};
 		let points: Point[] = [];
 
+		let axesOn = true;
+		let split = '';
 		let inkC = '#e6e9ef';
 		let dimC = '#8891a0';
 		const readInk = () => {
 			const cs = getComputedStyle(root);
 			inkC = cs.getPropertyValue('--ink').trim() || inkC;
 			dimC = cs.getPropertyValue('--ink-dim').trim() || dimC;
+			axesOn = cs.getPropertyValue('--chart-axes').trim() !== 'none';
+			split = cs.getPropertyValue('--chart-split').trim();
 		};
 
 		let w = 0;
@@ -295,10 +321,47 @@ const {
 		};
 
 		const TICKS = [460, 480, 490, 500, 520, 540, 560, 580, 600, 620, 650];
+		const FEW_TICKS = [460, 490, 520, 560, 600];
+		const SMALL_PLOT = 200;
 
 		const draw = () => {
 			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 			ctx.clearRect(0, 0, w, h);
+			const parts = split && gamuts.length > 1 ? gamuts : null;
+			root.toggleAttribute('data-split', !!parts);
+			if (!parts) return drawPlot();
+			const whole = { plot, gamuts, fill, wavelengths, white, cmyk, planckian, daylight, points };
+			const row = split === 'row';
+			const n = parts.length;
+			const gap = 10;
+			const below = 16;
+			const cellW = row ? (w - gap * (n - 1)) / n : w;
+			const cellH = row ? h : (h - gap * (n - 1)) / n;
+			const side = Math.max(1, Math.min(cellW - 8, cellH - below - 8));
+			parts.forEach((g, i) => {
+				const cx = row ? i * (cellW + gap) : 0;
+				const cy = row ? 0 : i * (cellH + gap);
+				const top = cy + (cellH - side - below) / 2;
+				plot = { x: cx + (cellW - side) / 2, y: top, w: side, h: side };
+				gamuts = [g];
+				fill = g;
+				wavelengths = false;
+				white = false;
+				cmyk = false;
+				planckian = false;
+				daylight = false;
+				points = [];
+				drawPlot();
+				ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+				ctx.fillStyle = GAMUT_INK[g];
+				ctx.textAlign = 'center';
+				ctx.textBaseline = 'top';
+				ctx.fillText(GAMUTS[g].label, cx + cellW / 2, top + side + 4);
+			});
+			({ plot, gamuts, fill, wavelengths, white, cmyk, planckian, daylight, points } = whole);
+		};
+
+		const drawPlot = () => {
 			ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 			ctx.save();
@@ -314,27 +377,29 @@ const {
 			ctx.drawImage(paintFill(fill), fx(0), fy(Y_MAX), fx(X_MAX) - fx(0), fy(0) - fy(Y_MAX));
 			ctx.restore();
 
-			ctx.strokeStyle = `color-mix(in srgb, ${inkC} 25%, transparent)`;
-			ctx.lineWidth = 1;
-			ctx.beginPath();
-			ctx.moveTo(plot.x, plot.y);
-			ctx.lineTo(plot.x, plot.y + plot.h);
-			ctx.lineTo(plot.x + plot.w, plot.y + plot.h);
-			ctx.stroke();
-			ctx.fillStyle = dimC;
-			ctx.textAlign = 'center';
-			ctx.textBaseline = 'top';
-			const step = view.xs > 0.5 ? 0.2 : view.xs > 0.25 ? 0.1 : 0.05;
-			const digits = step < 0.1 ? 2 : 1;
-			for (let v = Math.ceil(view.x0 / step) * step; v <= view.x0 + view.xs + 1e-9; v += step) {
-				if (v > X_MAX + 1e-9) continue;
-				ctx.fillText(v.toFixed(digits), xOf(v), plot.y + plot.h + 6);
-			}
-			ctx.textAlign = 'right';
-			ctx.textBaseline = 'middle';
-			for (let v = Math.ceil(view.y0 / step) * step; v <= view.y0 + view.ys + 1e-9; v += step) {
-				if (v < 1e-9 || v > Y_MAX + 1e-9) continue;
-				ctx.fillText(v.toFixed(digits), plot.x - 6, yOf(v));
+			if (axesOn) {
+				ctx.strokeStyle = `color-mix(in srgb, ${inkC} 25%, transparent)`;
+				ctx.lineWidth = 1;
+				ctx.beginPath();
+				ctx.moveTo(plot.x, plot.y);
+				ctx.lineTo(plot.x, plot.y + plot.h);
+				ctx.lineTo(plot.x + plot.w, plot.y + plot.h);
+				ctx.stroke();
+				ctx.fillStyle = dimC;
+				ctx.textAlign = 'center';
+				ctx.textBaseline = 'top';
+				const step = view.xs > 0.5 ? 0.2 : view.xs > 0.25 ? 0.1 : 0.05;
+				const digits = step < 0.1 ? 2 : 1;
+				for (let v = Math.ceil(view.x0 / step) * step; v <= view.x0 + view.xs + 1e-9; v += step) {
+					if (v > X_MAX + 1e-9) continue;
+					ctx.fillText(v.toFixed(digits), xOf(v), plot.y + plot.h + 6);
+				}
+				ctx.textAlign = 'right';
+				ctx.textBaseline = 'middle';
+				for (let v = Math.ceil(view.y0 / step) * step; v <= view.y0 + view.ys + 1e-9; v += step) {
+					if (v < 1e-9 || v > Y_MAX + 1e-9) continue;
+					ctx.fillText(v.toFixed(digits), plot.x - 6, yOf(v));
+				}
 			}
 
 			ctx.save();
@@ -358,10 +423,13 @@ const {
 			ctx.restore();
 
 			if (wavelengths) {
+				const small = plot.w < SMALL_PLOT;
+				ctx.save();
+				if (small) ctx.font = '9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 				ctx.fillStyle = dimC;
 				ctx.textAlign = 'left';
 				ctx.textBaseline = 'middle';
-				for (const nm of TICKS) {
+				for (const nm of small ? FEW_TICKS : TICKS) {
 					const [x, y] = spectralXy(nm);
 					const [bx, by] = spectralXy(nm + 4);
 					const [ax, ay] = spectralXy(nm - 4);
@@ -382,6 +450,7 @@ const {
 					ctx.textBaseline = ny > 0.2 ? 'top' : ny < -0.2 ? 'bottom' : 'middle';
 					ctx.fillText(String(nm), px + nx * 2, py + ny * 2);
 				}
+				ctx.restore();
 			}
 
 			if (cmyk) {
@@ -552,6 +621,15 @@ const {
 			draw();
 		});
 		sizing.observe(canvas);
+		const stage = root.closest<HTMLElement>('[data-viz-stage]');
+		if (stage) {
+			const refit = new MutationObserver(() => {
+				readInk();
+				draw();
+			});
+			refit.observe(stage, { attributes: true, attributeFilter: ['style'] });
+			signal.addEventListener('abort', () => refit.disconnect(), { once: true });
+		}
 		signal.addEventListener('abort', () => sizing.disconnect(), { once: true });
 
 		host?.addEventListener('viz:props', (e) => {

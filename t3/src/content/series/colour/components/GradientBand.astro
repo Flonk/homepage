@@ -61,7 +61,7 @@ const {
 		background: #000;
 	}
 
-	@container viz (max-width: 26rem) {
+	@container viz (width <= 30rem) {
 		.tag {
 			font-size: 0.7rem;
 		}
@@ -73,5 +73,21 @@ const {
 		border-radius: var(--radius-medium);
 		background: linear-gradient(var(--direction), var(--from), var(--to));
 		background: linear-gradient(var(--direction) var(--space), var(--from), var(--to));
+	}
+
+	@container viz (aspect-ratio <= 1/3) or style(--fit: ultratall) {
+		.band {
+			margin: 0;
+			border-width: 0.5em;
+		}
+
+		.fill {
+			background: linear-gradient(to bottom, var(--from), var(--to));
+			background: linear-gradient(to bottom var(--space), var(--from), var(--to));
+		}
+
+		.tag {
+			font-size: 0.6rem;
+		}
 	}
 </style>

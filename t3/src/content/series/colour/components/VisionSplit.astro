@@ -131,9 +131,78 @@ const id = `vision-${vision}-${Math.random().toString(36).slice(2, 8)}`;
 		overflow: hidden;
 	}
 
-	@container viz (max-width: 30rem) {
+	@container viz (width <= 30rem) {
 		.split-tag {
 			font-size: 0.5rem;
+			letter-spacing: 0.04em;
+		}
+
+		.split-tag-a {
+			top: 0.4rem;
+			bottom: auto;
+			left: 0.4rem;
+		}
+
+		.split-tag-b {
+			bottom: 0.4rem;
+			right: 0.4rem;
+		}
+	}
+
+	@container viz ((aspect-ratio >= 3/2) and (height < 15rem)) or style(--fit: ultrawide) {
+		.split {
+			gap: 0.3rem;
+		}
+
+		.split-frame img {
+			max-height: calc(100cqh - 1.9rem);
+		}
+
+		.split-tag {
+			font-size: clamp(0.42rem, 4.5cqh, 0.62rem);
+			letter-spacing: 0.04em;
+		}
+
+		.split-tag-a {
+			top: 0.35rem;
+			bottom: auto;
+			left: 0.35rem;
+		}
+
+		.split-tag-b {
+			bottom: 0.35rem;
+			right: 0.35rem;
+		}
+
+		.split figcaption {
+			font-size: clamp(0.45rem, 4.5cqh, 0.62rem);
+		}
+	}
+
+	@container viz (aspect-ratio <= 1/3) or style(--fit: ultratall) {
+		.split-frame img {
+			max-width: calc(100cqw - 1rem);
+		}
+
+		.split-tag {
+			font-size: 0.45rem;
+			letter-spacing: 0.02em;
+		}
+
+		.split-tag-a {
+			top: 0.3rem;
+			bottom: auto;
+			left: 0.3rem;
+		}
+
+		.split-tag-b {
+			bottom: 0.3rem;
+			right: 0.3rem;
+		}
+
+		.split figcaption {
+			font-size: 0.5rem;
+			padding-inline: 0.5rem;
 		}
 	}
 </style>

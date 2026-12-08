@@ -97,6 +97,41 @@ const two = sides.length === 2;
 		outline-offset: 3px;
 	}
 
+	@container style(--pill-axis: vertical) {
+		.pill {
+			grid-template-columns: 1fr;
+			grid-auto-rows: 1fr;
+			border-radius: var(--radius-large);
+		}
+
+		.knob {
+			inset: 0.2rem 0.2rem auto 0.2rem;
+			width: auto;
+			border-radius: calc(var(--radius-large) - 0.2rem);
+			height: calc((100% - 0.4rem) / var(--pill-sides, 2));
+		}
+
+		.pill[data-at='1'] .knob {
+			transform: translateY(100%);
+		}
+
+		.pill[data-at='2'] .knob {
+			transform: translateY(200%);
+		}
+
+		.pill[data-at='3'] .knob {
+			transform: translateY(300%);
+		}
+
+		.pill[data-at='4'] .knob {
+			transform: translateY(400%);
+		}
+
+		.pill[data-at='5'] .knob {
+			transform: translateY(500%);
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.knob,
 		.side {

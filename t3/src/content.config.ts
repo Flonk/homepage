@@ -68,6 +68,7 @@ const series = defineCollection({
 		wip: z.boolean().default(false),
 		hidden: z.boolean().default(false),
 		foldTree: z.boolean().default(false),
+		designSystem: z.boolean().default(false),
 	}),
 });
 

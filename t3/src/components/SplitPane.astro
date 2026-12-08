@@ -5,9 +5,11 @@ interface Props {
 	mode: 'post' | 'home' | 'deck';
 	current?: string;
 	foldTree?: boolean;
+	only?: string;
+	label?: string;
 }
 
-const { mode, current, foldTree = false } = Astro.props;
+const { mode, current, foldTree = false, only, label = 'Posts' } = Astro.props;
 
 // Font Awesome Free 6, "angles-left" (solid): https://fontawesome.com, CC BY 4.0.
 const ANGLES =
@@ -25,16 +27,16 @@ const ANGLES =
 </script>
 
 <div class:list={['split', `is-${mode}`]} data-fold-tree={foldTree || undefined}>
-	<aside class="split-list" transition:persist="tree">
+	<aside class="split-list" transition:persist={only ? `tree-${only}` : 'tree'}>
 		<div class="pane-dots" aria-hidden="true"></div>
 		<div class="tree-bar">
-			<span class="tree-bar-label" aria-hidden="true">Posts</span>
+			<span class="tree-bar-label" aria-hidden="true">{label}</span>
 			<button class="tree-fold" type="button" aria-label="Fold the posts away" title="Fold the posts away">
 				<svg viewBox="0 0 448 512" aria-hidden="true"><path d={ANGLES} /></svg>
 			</button>
 		</div>
 		<div class="pane-scroll">
-			<PostIndex current={current} />
+			<PostIndex current={current} only={only} />
 		</div>
 	</aside>
 	<div class="split-divider" title="drag to resize" aria-hidden="true"></div>

@@ -110,6 +110,10 @@ const { spectrum = false } = Astro.props;
 		letter-spacing: 0.04em;
 		color: rgb(255 255 255 / 0.75);
 		text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+		max-width: calc(100% - 1rem);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.reflection[data-photo='true'] .photo {
@@ -164,6 +168,16 @@ const { spectrum = false } = Astro.props;
 		--track-size: 10px;
 	}
 
+	.graph :global(.ticks) {
+		container: refl-ticks / inline-size;
+	}
+
+	@container refl-ticks (width < 16rem) {
+		.graph :global(.ticks span:nth-child(even)) {
+			visibility: hidden;
+		}
+	}
+
 	.plot {
 		position: relative;
 		min-height: 3rem;
@@ -176,6 +190,82 @@ const { spectrum = false } = Astro.props;
 		height: 100%;
 	}
 
+	@container viz ((aspect-ratio >= 3/2) and (height < 15rem)) or style(--fit: ultrawide) {
+		.reflection,
+		.reflection[data-spectrum='true'] {
+			grid-template-rows: minmax(0, 1fr);
+			transition: grid-template-columns 0.6s cubic-bezier(0.35, 0.1, 0.2, 1);
+		}
+
+		.reflection {
+			grid-template-columns: minmax(0, 1fr) 0fr;
+		}
+
+		.reflection[data-spectrum='true'] {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		}
+
+		.chart {
+			grid-area: 1 / 2;
+		}
+
+		.reflection[data-surface='ocean'] .chart {
+			margin-block-start: 0;
+		}
+
+		.chart-inner {
+			padding: 0.6rem var(--viz-inset, 1.25rem) 0.6rem 0.5rem;
+		}
+
+		.plot {
+			min-height: 1.5rem;
+		}
+
+		.photo {
+			height: calc(100% - 1rem);
+			max-width: calc(100% - 1rem);
+		}
+
+		.credit {
+			font-size: 0.45rem;
+		}
+	}
+
+	@container viz (aspect-ratio <= 1/3) or style(--fit: ultratall) {
+		.reflection[data-spectrum='true'] {
+			grid-template-rows: 1fr 1.3fr;
+		}
+
+		.reflection[data-surface='ocean'] .chart {
+			margin-block-start: 0;
+		}
+
+		.chart-inner {
+			position: relative;
+			display: block;
+			width: 100%;
+			padding: 0;
+			container: refl-chart / size;
+		}
+
+		.graph {
+			position: absolute;
+			top: 0.5rem;
+			left: 1.75rem;
+			width: calc(100cqh - 1.25rem);
+			height: calc(100cqw - 2.5rem);
+			transform-origin: 0 0;
+			transform: rotate(90deg) translateY(-100%);
+		}
+
+		.graph :global(.ticks span) {
+			rotate: -90deg;
+		}
+
+		.plot {
+			min-height: 0;
+		}
+	}
 </style>
 
 <script>
@@ -393,6 +483,7 @@ const { spectrum = false } = Astro.props;
 			root.closest<HTMLElement>('[data-viz-phase]') ?? root.closest<HTMLElement>('[data-viz-stage]');
 		const scene = root.querySelector<HTMLCanvasElement>('[data-scene]')!;
 		const plot = root.querySelector<HTMLCanvasElement>('[data-plot]')!;
+		const graph = root.querySelector<HTMLElement>('.graph')!;
 		const strip = root.querySelector<HTMLElement & { track?: { marks(list: { at: number }[]): void } }>(
 			'.strip [data-viz-track]',
 		);
@@ -464,7 +555,7 @@ const { spectrum = false } = Astro.props;
 		}
 
 		function note(w: number, up: boolean) {
-			if (!spectrum || material !== 'blue' || Math.random() > 0.3) return;
+			if (!spectrum || material !== 'cadmium' || Math.random() > 0.3) return;
 			dots.push({ nm: w, up, y: Math.random(), age: 0 });
 		}
 
@@ -533,9 +624,11 @@ const { spectrum = false } = Astro.props;
 			const { w, h } = size(scene, g);
 			if (!w || !h) return;
 			const rows = getComputedStyle(root).gridTemplateRows.split(' ').map(parseFloat);
+			const cols = getComputedStyle(root).gridTemplateColumns.split(' ').map(parseFloat);
 			const free = Math.max(1, h - (rows[1] || 0));
-			const s = Math.min(w / FRAME.w, free / FRAME.h);
-			const ox = (w - FRAME.w * s) / 2 - FRAME.x * s;
+			const freeW = Math.max(1, w - (cols[1] || 0));
+			const s = Math.min(freeW / FRAME.w, free / FRAME.h);
+			const ox = (freeW - FRAME.w * s) / 2 - FRAME.x * s;
 			const oy = (free - FRAME.h * s) / 2 - FRAME.y * s;
 			margin = 1 / s;
 			view.left = -ox / s;
@@ -645,13 +738,15 @@ const { spectrum = false } = Astro.props;
 
 		const LETTERS = '11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 		const DIGITS = '8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-		function formula(text: string, centre: number, base: number) {
-			const parts = text.match(/[A-Za-z]+|\d+/g) ?? [];
-			const width = parts.reduce((sum, part) => {
+		const partsOf = (text: string) => text.match(/[A-Za-z]+|\d+/g) ?? [];
+		const formulaWidth = (text: string) =>
+			partsOf(text).reduce((sum, part) => {
 				p.font = /\d/.test(part) ? DIGITS : LETTERS;
 				return sum + p.measureText(part).width;
 			}, 0);
-			let x = centre - width / 2;
+		function formula(text: string, centre: number, base: number) {
+			const parts = partsOf(text);
+			let x = centre - formulaWidth(text) / 2;
 			for (const part of parts) {
 				const digit = /\d/.test(part);
 				p.font = digit ? DIGITS : LETTERS;
@@ -718,11 +813,18 @@ const { spectrum = false } = Astro.props;
 				p.textAlign = 'left';
 				p.textBaseline = 'alphabetic';
 				p.fillStyle = `rgb(236 239 244 / ${0.85 * bands})`;
+				const upright = getComputedStyle(graph).transform !== 'none';
 				for (const b of OCEAN_BANDS) {
 					const reach = Math.min(30, 2 * b.width + 6);
 					let rim = 0;
 					for (let v = b.nm - reach; v <= b.nm + reach; v += 1) rim = Math.max(rim, reflectAt(v));
-					formula(b.label, xOf(b.nm), yOf(rim) - 8);
+					if (upright) {
+						p.save();
+						p.translate(xOf(b.nm), yOf(rim) - 5);
+						p.rotate(-Math.PI / 2);
+						formula(b.label, formulaWidth(b.label) / 2, 4);
+						p.restore();
+					} else formula(b.label, xOf(b.nm), yOf(rim) - 8);
 				}
 			}
 		}

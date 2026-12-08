@@ -11,6 +11,7 @@
 		"astro": "astro",
 		"textures": "node scripts/chrome-textures.mjs",
 		"test": "vitest run",
+		"check:viz": "node scripts/check-viz-queries.mjs",
 		"milk:graph": "tsx scripts/milk-graph.ts",
 		"milk:canon": "tsx scripts/milk-canon.ts",
 		"milk:units": "tsx scripts/milk-units.ts",

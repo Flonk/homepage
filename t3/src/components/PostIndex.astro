@@ -8,9 +8,10 @@ import { loadSite, newestFirst, type Page, type Series } from '../site';
 
 interface Props {
 	current?: string;
+	only?: string;
 }
 
-const { current } = Astro.props;
+const { current, only } = Astro.props;
 
 const site = await loadSite();
 const shown = (page: Page) => !page.data.hidden;
@@ -40,7 +41,9 @@ const entries: Entry[] = [
 			];
 		return [];
 	}),
-].sort((x, y) => dated(y) - dated(x));
+]
+	.filter((entry) => !only || (entry.kind === 'series' && entry.series.slug === only))
+	.sort((x, y) => dated(y) - dated(x));
 
 const slideTitles = (post: Post): string[] | null => {
 	const body = post.entry.body;
@@ -84,7 +87,7 @@ const standalone = entries.flatMap((entry) => (entry.kind === 'post' ? [entry.po
 const allSeries = entries.flatMap((entry) => (entry.kind === 'series' ? [entry] : []));
 const PORTRAIT: string | null = null;
 
-const holds = (list: Post[]) => list.some((post) => post.href === current);
+const holds = (list: Post[]) => Boolean(only) || list.some((post) => post.href === current);
 
 type Cover = { html: string; size?: string } | Exclude<SeriesCover, { tex: string }>;
 const setCover = (cover: SeriesCover): Cover =>
@@ -125,7 +128,7 @@ const railCards = entries.flatMap((entry) =>
 );
 ---
 
-<nav class="tree" aria-label="Posts">
+<nav class="tree" aria-label={only ? 'Slides' : 'Posts'} data-only={only}>
 	<ul class="nodes">
 		{
 			entries.map((entry, i) => (
@@ -1013,6 +1016,7 @@ const railCards = entries.flatMap((entry) =>
 	});
 
 	const follow = () => {
+		if (tree()?.hasAttribute('data-only')) return;
 		const li = here();
 		select(li);
 		setTimeout(() => li?.scrollIntoView({ block: 'nearest', inline: 'nearest' }), 300);

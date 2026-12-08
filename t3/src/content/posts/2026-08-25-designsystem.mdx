@@ -79,3 +79,26 @@ without being outlined.
 ## Animation
 
 <AnimDemo />
+
+## Viz sizes
+
+Every viz is a size container named `viz`. Only these queries, in this order; compact overrides shape, a missing tier falls back to the one before.
+
+| Variant | Query | Box |
+|---|---|---|
+| regular | none (base) | 1400×400 |
+| regular tall | `@container viz (aspect-ratio < 1)` | 560×860 |
+| compact | `@container viz (width <= 30rem)` | 382×367 |
+| compact tall | `@container viz (width <= 30rem) and (aspect-ratio < 1)` | 300×460 |
+| ultrawide | `@container viz ((aspect-ratio >= 3/2) and (height < 15rem)) or style(--fit: ultrawide)` | 1000×200 |
+| ultratall | `@container viz (aspect-ratio <= 1/3) or style(--fit: ultratall)` | 180×560 |
+
+`npm run check:viz` fails on anything else. Every viz of a series at every size: [colour](/blog/colour/_ds).
+
+A viz is either **full monty**, with its own layout for every size (colour temperature, 3.2.3, is the reference), or **trivial**, the same at every size, like a plain image.
+
+Compact sizes rework the regular layout into a compact one rather than just stacking it: elements may overlap where it makes a good composition, and compact versions of controls (merged label lines, vertical sliders) are encouraged.
+
+There is one regular layout for every box that is neither compact nor tall, and one compact layout for every compact box that is not tall: no wide or square variants of either.
+
+Regular is drawn at 1400×400: content stays within the middle 1000px (`--viz-content`), only background runs past it into the background zone. Controls pinned to an edge use `--viz-inset` (set on the viz container in DeckViz) for their left or right offset: a 1.25rem gutter inside the content zone, or inside the viz edge when the viz is narrower. Wide boxes at least 15rem tall stay regular; only shorter ones become ultrawide. A viz whose content spills out of its box also switches to ultrawide (spills vertically) or ultratall (spills sideways): DeckViz measures it and sets `--fit` on the container, which the ultra queries pick up with `or style(--fit: …)`. Decorations that overflow both sides of an axis are ignored. Ultrawide and ultratall may drop their controls and run on their own.

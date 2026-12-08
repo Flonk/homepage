@@ -287,6 +287,28 @@ const ends = Array.from({ length: thumbs }, (_, i) => i);
 	.grip[hidden] {
 		display: none;
 	}
+
+	@container style(--track-lie: flat) {
+		.upright {
+			--track-flow: horizontal-tb;
+			--track-dir: ltr;
+			container-type: inline-size;
+		}
+
+		.upright .bed {
+			inset: auto;
+			inset-block-start: 50%;
+			inset-inline-start: 50%;
+			inline-size: var(--depth);
+			block-size: 100cqi;
+			transform: translate(-50%, -50%) rotate(90deg);
+		}
+
+		.upright .grip {
+			--range-thumb-w: 1px;
+			--range-thumb-h: 100%;
+		}
+	}
 </style>
 
 <script>

@@ -1,0 +1,209 @@
+---
+import BaseHead from '../../../components/BaseHead.astro';
+import Header from '../../../components/Header.astro';
+import SplitPane from '../../../components/SplitPane.astro';
+import { loadSite, type Series } from '../../../site';
+import { VIZ_SIZES, contentOf } from '../../../lib/vizSizes';
+
+export async function getStaticPaths() {
+	const site = await loadSite();
+	const global = site.posts.find((p) => p.href === '/blog/designsystem/');
+	return site.series
+		.filter((s) => s.data.designSystem)
+		.map((series) => ({ params: { series: series.slug, ds: '_ds' }, props: { series, global: global?.href } }));
+}
+
+const { series, global } = Astro.props as { series: Series; global?: string };
+
+const byName = (name: string) => VIZ_SIZES.find((s) => s.name === name)!;
+const rows = [
+	['regular'],
+	['compact', 'ultrawide'],
+	['regular tall', 'compact tall', 'ultratall'],
+].map((names) => names.map(byName));
+---
+
+<html lang="en">
+	<head>
+		<BaseHead title={`${series.data.title}: design system`} description={`Every viz of ${series.data.title} at every size.`} />
+		<meta name="robots" content="noindex, nofollow" />
+	</head>
+	<body>
+		<Header />
+		<SplitPane mode="post" only={series.slug} label="Design system">
+			<main class="ds">
+				{global && (
+					<template data-page-action>
+						<a href={global}>Go To Global Design System</a>
+					</template>
+				)}
+				<header class="ds-head">
+					<h1>{series.data.title}: design system</h1>
+					<div class="ds-toggles">
+						<label class="ds-toggle"><input type="checkbox" data-fold /> fold same layouts</label>
+						<label class="ds-toggle"><input type="checkbox" data-play /> resize</label>
+					</div>
+				</header>
+
+				<section class="ds-slide">
+					<div class="ds-bar">
+						<h2 data-heading>Pick a slide</h2>
+					</div>
+					<div class="ds-play" data-play-area hidden>
+						<div class="ds-play-box" data-play-box></div>
+						<p class="ds-play-read" data-play-read></p>
+					</div>
+					{rows.map((row) => (
+						<div class="ds-group" data-group data-sizes>
+							{row.map((s) => (
+								<figure class="ds-cell" data-name={s.name}>
+									<a
+										class:list={['ds-frame', { 'has-bleed': s.width > contentOf(s) }]}
+										target="_blank"
+										data-frame
+										data-w={s.width}
+										data-h={s.height}
+										style={s.width > contentOf(s) ? `--bleed: ${(((s.width - contentOf(s)) / 2 / s.width) * 100).toFixed(4)}%` : undefined}
+									></a>
+									<figcaption>
+										{s.name} · {s.width}×{s.height}
+										<span data-zoom></span>
+										<span class="ds-also" data-also></span>
+									</figcaption>
+								</figure>
+							))}
+						</div>
+					))}
+				</section>
+			</main>
+		</SplitPane>
+
+		<style>
+			.ds {
+				max-width: none;
+				margin: 0;
+				padding: 2rem 2.5rem 3rem;
+				font-family: var(--font-mono);
+				font-size: 0.75rem;
+			}
+			.ds-head {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 1rem 1.5rem;
+			}
+			.ds-head h1 {
+				margin: 0;
+				font-size: 1.4rem;
+			}
+			.ds-head h1::before {
+				content: none;
+			}
+			.ds-toggles {
+				margin-left: auto;
+				display: grid;
+				gap: 0.4rem;
+			}
+			.ds-bar {
+				display: flex;
+				align-items: center;
+				gap: 0.8rem;
+				margin: 1.75rem 0 1rem;
+			}
+			.ds-bar h2 {
+				margin: 0;
+				font-size: 0.95rem;
+			}
+			.ds-bar h2::before {
+				content: none;
+			}
+			.ds-toggle {
+				display: flex;
+				gap: 0.4rem;
+				align-items: center;
+				color: var(--ink-500, #8d8676);
+				cursor: pointer;
+			}
+			.ds-play[hidden],
+			.ds-slide.is-playing [data-sizes],
+			.ds-cell[hidden],
+			.ds-group:not(:has(.ds-cell:not([hidden]))) {
+				display: none;
+			}
+			.ds-play-box {
+				resize: both;
+				overflow: hidden;
+				width: 760px;
+				height: 480px;
+				min-width: 120px;
+				min-height: 100px;
+				max-width: 100%;
+				border-radius: var(--radius-small, 4px);
+				outline: 1px solid var(--flb-subtle, rgb(255 255 255 / 0.1));
+				background: var(--ground-200, #1e1b18);
+			}
+			.ds-play-box :global(iframe) {
+				display: block;
+				width: 100%;
+				height: 100%;
+				border: 0;
+			}
+			.ds-play-read {
+				margin: 0.6rem 0 0;
+				font-size: 0.85rem;
+				color: var(--ink-300, #c9c2b4);
+			}
+			.ds-play-read :global(b) {
+				color: var(--accent);
+			}
+			.ds-group {
+				display: flex;
+				align-items: flex-start;
+				gap: 1.25rem;
+				margin-bottom: 1.5rem;
+			}
+			.ds-cell {
+				margin: 0;
+				display: grid;
+				gap: 0.3rem;
+			}
+			.ds-frame {
+				position: relative;
+				display: block;
+				overflow: hidden;
+				border-radius: var(--radius-small, 4px);
+				background: var(--ground-200, #1e1b18);
+				outline: 1px solid var(--flb-subtle, rgb(255 255 255 / 0.1));
+			}
+			.ds-frame.has-bleed::after {
+				content: '';
+				position: absolute;
+				inset-block: 0;
+				inset-inline: var(--bleed);
+				border-inline: 1px dashed rgb(255 255 255 / 0.35);
+				pointer-events: none;
+				z-index: 1;
+			}
+			.ds-frame :global(iframe) {
+				position: absolute;
+				top: 0;
+				left: 0;
+				border: 0;
+				padding: 0;
+				transform-origin: 0 0;
+				pointer-events: none;
+			}
+			.ds figcaption {
+				color: var(--ink-500, #8d8676);
+			}
+			.ds-also {
+				display: block;
+				color: var(--ink-300, #c9c2b4);
+			}
+		</style>
+
+		<script>
+			import "../../../lib/designSystem";
+		</script>
+	</body>
+</html>

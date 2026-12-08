@@ -201,7 +201,7 @@ const {
 
 	.readout {
 		position: absolute;
-		right: 0.75rem;
+		right: var(--viz-inset);
 		bottom: 0.4rem;
 		display: flex;
 		flex-direction: column;
@@ -217,7 +217,7 @@ const {
 		color: var(--ink-dim);
 	}
 
-	@container viz (max-width: 30rem) {
+	@container viz (width <= 30rem) {
 		.readout {
 			font-size: 0.85rem;
 		}
@@ -229,6 +229,29 @@ const {
 			right: 0.6rem;
 			font-size: 0.5rem;
 			letter-spacing: 0.05em;
+		}
+	}
+
+	@container viz ((aspect-ratio >= 3/2) and (height < 15rem)) or style(--fit: ultrawide) {
+		.photon {
+			--wave-side: 1;
+		}
+
+		.spectrum {
+			left: var(--viz-inset, 1rem);
+			right: var(--viz-inset, 1rem);
+			top: 0.4rem;
+		}
+
+		.readout {
+			top: var(--wave-cy, 50%);
+			bottom: auto;
+			transform: translateY(-50%);
+			font-size: clamp(0.75rem, 8cqh, 1.125rem);
+		}
+
+		.readout .dim {
+			font-size: clamp(0.55rem, 5.5cqh, 0.8rem);
 		}
 	}
 </style>
@@ -315,6 +338,7 @@ const {
 
 		const canvas = root.querySelector<HTMLCanvasElement>('[data-canvas]')!;
 		const spectrumEl = root.querySelector<HTMLElement>('[data-spectrum]')!;
+		const readoutEl = root.querySelector<HTMLElement>('.readout')!;
 		type TrackEl = HTMLElement & {
 			track: {
 				set(i: number, v: number): void;
@@ -503,8 +527,11 @@ const {
 		let headX = 0;
 		let dist = 0;
 		let phase = 0;
+		let cy = 0;
+		let amp = 0;
+		let barShown = '';
 
-		const amplitude = () => h * 0.24;
+		const amplitude = () => amp;
 		const lambdaPx = () => (C_NM_PER_S / (freqThz * 1e12)) * PX_PER_NM;
 
 		const heightAt = (d: number) =>
@@ -524,7 +551,16 @@ const {
 			h = r.height;
 			canvas.width = Math.max(1, Math.round(w * dpr));
 			canvas.height = Math.max(1, Math.round(h * dpr));
-			headX = Math.round(w * HEAD_FRAC);
+			barShown = spectrumEl.dataset.on ?? '';
+			const side = getComputedStyle(root).getPropertyValue('--wave-side').trim() === '1';
+			const ro = readoutEl.getBoundingClientRect();
+			let top = 10;
+			if (barShown === 'true') top = spectrumEl.getBoundingClientRect().bottom - r.top + 12;
+			const bottom = side ? h - 10 : Math.min(h - 10, ro.top - r.top - 8);
+			cy = (top + bottom) / 2;
+			root.style.setProperty('--wave-cy', `${cy}px`);
+			amp = Math.max(4, Math.min(h * 0.24, (bottom - top) / 2 - 3));
+			headX = Math.round(side ? Math.min(w * HEAD_FRAC, ro.left - r.left - 28) : w * HEAD_FRAC);
 			trace = new Float32Array(Math.max(8, headX + 4));
 			writeSpan(dist - trace.length, dist);
 		};
@@ -576,8 +612,8 @@ const {
 				writeSpan(was, dist);
 			}
 
+			if ((spectrumEl.dataset.on ?? '') !== barShown) resize();
 			const L = trace.length;
-			const cy = h / 2;
 
 			const D = Math.floor(dist);
 			const sub = dist - D;
