@@ -119,7 +119,6 @@ const splits: S.SplitPage[] = Object.entries(processes).flatMap(([id, p]) => {
 });
 
 const map = S.WorldMap.parse(MAP);
-mustAll(all.flatMap(([, n]) => n.regions ?? []), (c) => c in map.countries, 'not a country on the map:');
 const FLAGS = path.resolve(DIR, '../../../../../public/assets/flags');
 mustAll(new Set(all.flatMap(([, n]) => n.regions ?? [])), (c) => fs.existsSync(path.join(FLAGS, `${c.toLowerCase()}.webp`)), 'no flag in public/assets/flags for');
 

@@ -1,0 +1,39 @@
+{
+	"from": [
+		"yoghurt"
+	],
+	"to": [
+		"drinkingYoghurt"
+	],
+	"text": "Drinking yoghurt is yoghurt thin enough to drink. Where it is thinned with water, the Codex standard calls it a drink based on fermented milk, which may also take whey or flavourings and must still be at least 40 % fermented milk.",
+	"sources": {
+		"links": [
+			{
+				"name": "Codex Standard for Fermented Milks (CXS 243-2003), section 2.4",
+				"url": "https://www.fao.org/input/download/standards/400/CXS_243e.pdf"
+			}
+		],
+		"text": "The definition and the 40 % floor, from this standard."
+	},
+	"processing": {
+		"steps": [
+			{
+				"type": "add",
+				"what": "water, and whey or flavourings",
+				"share": {
+					"max": 60
+				},
+				"note": "Only when thinned with water; at least 40 % of the drink stays fermented milk."
+			}
+		],
+		"sources": {
+			"links": [
+				{
+					"name": "Codex Standard for Fermented Milks (CXS 243-2003), section 2.4",
+					"url": "https://www.fao.org/input/download/standards/400/CXS_243e.pdf"
+				}
+			],
+			"text": "The definition and the 40 % floor, from this standard."
+		}
+	}
+}
