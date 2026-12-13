@@ -1,0 +1,84 @@
+---
+import LambdaReduce from './LambdaReduce.astro';
+import { parse, reduce, type Order } from './lambda';
+
+interface Props {
+	items: { tag?: string; term: string; order?: Order; limit?: number }[];
+	defs?: Record<string, string>;
+}
+
+const { items, defs } = Astro.props;
+const lengths = items.map(({ term, order, limit }) => {
+	const steps = reduce(parse(term), defs, limit, order);
+	return steps.length + (steps.at(-1)?.redex ? 1 : 0);
+});
+const longest = Math.max(...lengths);
+---
+
+<div class="pair" style={`--cols: ${items.length}`}>
+	{
+		items.map(({ tag, term, order, limit }, i) => (
+			<div class="side">
+				{tag && <span class="tag">{tag}</span>}
+				<div class="reduce">
+					<LambdaReduce term={term} defs={defs} order={order} limit={limit} pad={longest - lengths[i]} />
+				</div>
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.pair {
+		--viz-max: 100%;
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		align-content: center;
+		align-items: start;
+		gap: 2rem;
+		width: 100%;
+		height: 100%;
+		min-width: 0;
+		min-height: 0;
+		padding: 1rem;
+		box-sizing: border-box;
+	}
+
+	.side {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.6rem;
+		min-width: 0;
+	}
+
+	.tag {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--deck-ink-dim, #8891a0);
+	}
+
+	.reduce {
+		display: flex;
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	.reduce > :global(*) {
+		padding: 0;
+	}
+
+	.reduce :global(ol) {
+		font-size: clamp(0.7rem, min(calc(4.8cqi / var(--cols)), 5cqb), 1.6rem);
+	}
+
+	@container viz (aspect-ratio < 1) {
+		.pair {
+			grid-auto-flow: row;
+		}
+	}
+</style>

@@ -3,7 +3,7 @@ import BaseHead from '../../../components/BaseHead.astro';
 import Header from '../../../components/Header.astro';
 import SplitPane from '../../../components/SplitPane.astro';
 import { loadSite, type Series } from '../../../site';
-import { VIZ_SIZES, contentOf } from '../../../lib/vizSizes';
+import { VIZ_SIZES, VIZ_ROWS, contentOf } from '../../../lib/vizSizes';
 
 export async function getStaticPaths() {
 	const site = await loadSite();
@@ -16,11 +16,7 @@ export async function getStaticPaths() {
 const { series, global } = Astro.props as { series: Series; global?: string };
 
 const byName = (name: string) => VIZ_SIZES.find((s) => s.name === name)!;
-const rows = [
-	['regular'],
-	['compact', 'ultrawide'],
-	['regular tall', 'compact tall', 'ultratall'],
-].map((names) => names.map(byName));
+const rows = VIZ_ROWS.map((names) => names.map(byName));
 ---
 
 <html lang="en">
@@ -56,7 +52,7 @@ const rows = [
 					{rows.map((row) => (
 						<div class="ds-group" data-group data-sizes>
 							{row.map((s) => (
-								<figure class="ds-cell" data-name={s.name}>
+								<figure class="ds-cell" data-name={s.name} data-tier={s.tier} data-edge={s.edge}>
 									<a
 										class:list={['ds-frame', { 'has-bleed': s.width > contentOf(s) }]}
 										target="_blank"
@@ -68,7 +64,9 @@ const rows = [
 									<figcaption>
 										{s.name} · {s.width}×{s.height}
 										<span data-zoom></span>
+										<span class="ds-seen">{s.seen}</span>
 										<span class="ds-also" data-also></span>
+										<span class="ds-spill" data-spill></span>
 									</figcaption>
 								</figure>
 							))}
@@ -199,6 +197,22 @@ const rows = [
 			.ds-also {
 				display: block;
 				color: var(--ink-300, #c9c2b4);
+			}
+			.ds-seen {
+				display: block;
+			}
+			.ds-spill {
+				display: block;
+				color: #ff6b5b;
+			}
+			.ds-spill:empty {
+				display: none;
+			}
+			.ds-cell[data-edge] .ds-frame {
+				outline-style: dashed;
+			}
+			.ds-cell:has(.ds-spill:not(:empty)) .ds-frame {
+				outline: 2px solid #ff6b5b;
 			}
 		</style>
 

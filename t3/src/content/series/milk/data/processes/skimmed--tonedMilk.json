@@ -5,61 +5,37 @@
 	"to": [
 		"tonedMilk"
 	],
+	"text": "Liquid skim milk is one of the things toned milk is stretched with. Mixed into buffalo milk of 7–8 % fat, it brings the fat down to about 3 % while the solids other than fat stay where they were, nearly tripling the milk.",
+	"sources": {
+		"links": [
+			{
+				"name": "Wikipedia: Toned milk",
+				"url": "https://en.wikipedia.org/wiki/Toned_milk"
+			}
+		],
+		"text": "The skim milk route, the fat figures and the tripling, from this article."
+	},
 	"processing": {
 		"steps": [
 			{
-				"type": "heat",
-				"does": "heat",
-				"temperature": {
-					"min": 38,
-					"max": 43
-				},
-				"note": "Water is warmed first in the pasteurising vat."
-			},
-			{
 				"type": "add",
-				"what": "skim milk powder and whole buffalo milk",
-				"note": "The powder is mixed into warm water, and whole buffalo milk is added, which brings the fat to about 3 % and the solids other than fat back to at least 8.5 %."
-			},
-			{
-				"type": "filter",
-				"minor": true
+				"what": "whole buffalo milk",
+				"note": "The skim milk goes into buffalo milk of 7–8 % fat until the fat is down to about 3 %; skim milk powder and water can be added as well."
 			},
 			{
 				"type": "pasteurise",
-				"temperature": {
-					"min": 63,
-					"max": 63
-				},
-				"seconds": {
-					"min": 1800,
-					"max": 1800
-				},
-				"note": "The milk undergoes heat treatment to kill harmful bacteria like Listeria, Salmonella and E. coli."
-			},
-			{
-				"type": "heat",
-				"does": "cool",
-				"temperature": {
-					"min": 5,
-					"max": 5
-				},
+				"note": "The milk undergoes heat treatment to kill harmful bacteria like Listeria, Salmonella and E. coli.",
 				"minor": true
 			}
 		],
-		"text": "Single toned milk is not always pasteurised; double-toned milk always is.",
 		"sources": {
 			"links": [
 				{
 					"name": "Wikipedia: Toned milk",
 					"url": "https://en.wikipedia.org/wiki/Toned_milk"
-				},
-				{
-					"name": "Special types of milk (slides), flowsheet of toned milk manufacture",
-					"url": "https://www.slideshare.net/slideshow/special-types-of-milk/12334502"
 				}
 			],
-			"text": "Wikipedia for what is mixed and the fat and solids targets; the slides, a student presentation and so a weaker source, for the order, the vat pasteurising and the cooling."
+			"text": "The skim milk route and the fat figures, from this article."
 		}
 	}
 }

@@ -1,6 +1,7 @@
 {
-	"hash": "255489575ff42df5",
-	"verdict": "ok",
-	"model": "claude-sonnet-5-5",
-	"date": "2026-10-27"
+	"verdict": "fixed",
+	"notes": "Rechecked 2026-12-09 against the USDEC heat-class table (cumulative heat of the milk and WPNI limits match). The heat step was read as heating the finished powder; text and step note now say the heat goes to the skim milk before evaporating and drying, counted in all, which agrees with skimmed--skimmedPowder (class chosen before evaporation). Chain raw, separate, skimmed, powder holds.",
+	"model": "claude-opus-5-5",
+	"date": "2026-12-09",
+	"hash": "1ec17d856c1572d2"
 }

@@ -1,0 +1,54 @@
+---
+title: "Currying"
+accent: "oklch(0.92 0.19 105)"
+chromeShift: -24
+format: "deck"
+deckSplit: 38
+ground: "dark"
+description: ""
+pubDate: "December 12 2026"
+---
+
+import DeckCard from "../../../../components/DeckCard.astro";
+import DeckViz from "../../../../components/DeckViz.astro";
+import VizPhase from "../../../../components/VizPhase.astro";
+import LambdaTerm from "../components/LambdaTerm.astro";
+import CodeCalls from "../components/CodeCalls.astro";
+
+<DeckViz>
+  <VizPhase name="hook">
+    <LambdaTerm term="λx. λy. add x y" />
+  </VizPhase>
+  <VizPhase name="options">
+    <CodeCalls
+      result="5"
+      rows={[
+        { code: "const add = (x, y) => x + y;", call: "add(2, 3);" },
+        { code: "const addPair = ([x, y]) => x + y;", call: "addPair([2, 3]);" },
+        { code: "const addCurried = (x) => (y) => x + y;", call: "addCurried(2)(3);" },
+      ]}
+    />
+  </VizPhase>
+</DeckViz>
+
+<DeckCard vizProps={{ phase: "hook" }}>
+  ## Currying
+
+  While the untyped lambda calculus is rather simple, I have done a bit of a speedrun through its concepts to get to the juicy parts quicker. It never hurts to have a strong foundation though, so let me take a minute to show you probably the most important tool in the functional programmer's toolbox, **currying**.
+
+  I'm wedging this in here since everyone should know about it before diving into the typed lambda calculi.
+
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "options" }}>
+  ## One Argument
+
+  Functions in the lambda calculus only ever take a single argument. The function `plusOne = λx. add x 1` for example expects a single `x` and returns a value. To define functions with two parameters, regular programming languages like typescript give us a few options:
+
+  - Just create a function that takes two parameters, it's literally built in
+  - Create a function that takes a single tuple
+  - Create a function that returns a function
+
+  _Calling_ these functions is slightly different in each case. But really, these notations are all equivalent and you could easily come up with a function that converts between these representations.
+
+</DeckCard>

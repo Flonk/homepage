@@ -430,6 +430,7 @@ const HSL = [
 		flex: 1;
 		min-width: 0;
 		min-height: 0;
+		container-type: inline-size;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 		grid-template-rows: minmax(0, 1fr);
@@ -475,7 +476,8 @@ const HSL = [
 
 	.stage {
 		grid-area: 1 / 2;
-		block-size: 100%;
+		block-size: min(100%, 100cqi);
+		align-self: center;
 		flex: 1;
 		aspect-ratio: 1;
 		min-width: 0;
@@ -589,6 +591,7 @@ const HSL = [
 			inline-size: 0;
 			min-inline-size: 100%;
 			aspect-ratio: auto;
+			block-size: auto;
 		}
 
 		.plate {
@@ -820,6 +823,7 @@ const HSL = [
 			inline-size: 0;
 			min-inline-size: 100%;
 			aspect-ratio: auto;
+			block-size: auto;
 		}
 
 		.plate {

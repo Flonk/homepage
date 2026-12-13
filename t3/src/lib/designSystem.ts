@@ -1,4 +1,5 @@
 import { eachPage } from './page';
+import { verdictOf, tierOf } from './vizFit';
 
 type Slide = {
 	link: HTMLAnchorElement;
@@ -35,6 +36,7 @@ eachPage((signal) => {
 	const playFrame = document.querySelector<HTMLElement>('[data-play-box]')!;
 	const playRead = document.querySelector<HTMLElement>('[data-play-read]')!;
 	const GAP = 20;
+	const MAX_H = 560;
 	const PREFER = ['regular', 'compact', 'regular tall', 'compact tall'];
 	const PROPS = [
 		'display',
@@ -55,10 +57,11 @@ eachPage((signal) => {
 		document.querySelectorAll<HTMLElement>('[data-group]').forEach((group) => {
 			const cells = [...group.querySelectorAll<HTMLAnchorElement>('.ds-cell:not([hidden]) [data-frame]')];
 			const total = cells.reduce((sum, c) => sum + Number(c.dataset.w), 0) + GAP * (cells.length - 1);
+			const tallest = Math.max(...cells.map((c) => Number(c.dataset.h)));
 			for (const cell of cells) {
 				const w = Number(cell.dataset.w);
 				const h = Number(cell.dataset.h);
-				const scale = Math.min(1, room / total);
+				const scale = Math.min(1, room / total, MAX_H / tallest);
 				cell.style.width = `${Math.round(w * scale)}px`;
 				cell.style.height = `${Math.round(h * scale)}px`;
 				cell.dataset.scale = String(scale);
@@ -91,6 +94,15 @@ eachPage((signal) => {
 		document.querySelectorAll<HTMLElement>('.ds-cell').forEach((c) => (c.hidden = false));
 		document.querySelectorAll<HTMLElement>('[data-also]').forEach((a) => (a.textContent = ''));
 	};
+	const clearSpills = () => document.querySelectorAll<HTMLElement>('[data-spill]').forEach((a) => (a.textContent = ''));
+	const spillOf = (f: HTMLIFrameElement | null) => {
+		const stage = f?.contentDocument?.querySelector<HTMLElement>('[data-viz-stage]');
+		return stage ? verdictOf(stage) : '';
+	};
+	const markSpills = () =>
+		frames.forEach((frame) => {
+			cellOf(frame).querySelector<HTMLElement>('[data-spill]')!.textContent = spillOf(frame.querySelector('iframe'));
+		});
 	const cellOf = (f: HTMLAnchorElement) => f.closest<HTMLElement>('.ds-cell')!;
 	const fold = () => {
 		unfold();
@@ -98,12 +110,13 @@ eachPage((signal) => {
 			const groups = new Map<string, HTMLAnchorElement[]>();
 			frames.forEach((frame, i) => {
 				const key = prints[i];
-				if (!key || cellOf(frame).dataset.name!.startsWith('ultra')) return;
+				const cell = cellOf(frame);
+				if (!key || cell.dataset.edge || cell.dataset.tier!.startsWith('ultra')) return;
 				groups.set(key, [...(groups.get(key) ?? []), frame]);
 			});
 			for (const same of groups.values()) {
 				if (same.length < 2) continue;
-				const rank = (f: HTMLAnchorElement) => PREFER.indexOf(cellOf(f).dataset.name!);
+				const rank = (f: HTMLAnchorElement) => PREFER.indexOf(cellOf(f).dataset.tier!);
 				const keep = same.reduce((a, b) => (rank(b) < rank(a) ? b : a));
 				for (const f of same) if (f !== keep) cellOf(f).hidden = true;
 				const names = same.filter((f) => f !== keep).map((f) => cellOf(f).dataset.name);
@@ -123,21 +136,9 @@ eachPage((signal) => {
 		const doc = playFrame.querySelector('iframe')?.contentDocument;
 		const stage = doc?.querySelector<HTMLElement>('[data-viz-stage]');
 		if (!doc || !stage) return '';
-		const w = stage.clientWidth;
-		const h = stage.clientHeight;
-		const rem = parseFloat(getComputedStyle(doc.documentElement).fontSize);
-		const fit = stage.style.getPropertyValue('--fit');
-		const r = w / h;
-		const base = (w <= 30 * rem ? 'compact' : 'regular') + (r < 1 ? ' tall' : '');
-		let name = base;
-		let why = '';
-		if (r <= 1 / 3) name = 'ultratall';
-		else if (r >= 1.5 && h < 15 * rem) name = 'ultrawide';
-		else if (fit) {
-			name = fit;
-			why = ` (content did not fit ${base})`;
-		}
-		return `<b>${name}</b>${why} · viz ${w}×${h} · ratio ${r.toFixed(2)}`;
+		const t = tierOf(stage);
+		const why = t.fallback ? ` (content did not fit ${t.base})` : '';
+		return `<b>${t.name}</b>${why} · viz ${t.w}×${t.h} inside · ratio ${(t.w / t.h).toFixed(2)}`;
 	};
 	const ticker = setInterval(() => {
 		if (playBox.checked) playRead.innerHTML = vizpoint();
@@ -150,6 +151,7 @@ eachPage((signal) => {
 		const mine = ++round;
 		prints = [];
 		unfold();
+		clearSpills();
 		layout();
 		const s = slides[i];
 		const url = urlOf(s);
@@ -173,6 +175,7 @@ eachPage((signal) => {
 				.then(() => {
 					if (mine !== round || playBox.checked) return;
 					prints = frames.map((frame) => fingerprint(frame.querySelector('iframe')));
+					markSpills();
 					fold();
 				});
 		heading.textContent = `${s.go} ${s.title}`;

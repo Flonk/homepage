@@ -1,0 +1,65 @@
+---
+interface Props {
+	rows: { code: string; call: string }[];
+	result?: string;
+}
+
+const { rows, result } = Astro.props;
+---
+
+<div class="calls">
+	{
+		rows.map(({ code, call }) => (
+			<>
+				<code class="code">{code}</code>
+				<code class="call">
+					{call}
+					{result && <span class="result"> // {result}</span>}
+				</code>
+			</>
+		))
+	}
+</div>
+
+<style>
+	.calls {
+		--viz-max: 100%;
+		display: grid;
+		grid-template-columns: max-content max-content;
+		align-content: center;
+		justify-content: center;
+		column-gap: 2.5em;
+		row-gap: 1.1em;
+		width: 100%;
+		height: 100%;
+		padding: 1rem;
+		box-sizing: border-box;
+		font-family: var(--font-mono);
+		font-size: clamp(0.75rem, 2.2cqi, 1.5rem);
+		color: var(--deck-ink, #e6e8ec);
+	}
+
+	.code,
+	.call {
+		font: inherit;
+		background: none;
+		padding: 0;
+		border: 0;
+		white-space: pre;
+	}
+
+	.result {
+		color: var(--deck-ink-dim, #8891a0);
+	}
+
+	@container viz (aspect-ratio < 1) {
+		.calls {
+			grid-template-columns: max-content;
+			row-gap: 0.4em;
+		}
+
+		.call {
+			margin-block-end: 0.8em;
+		}
+	}
+</style>

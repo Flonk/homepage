@@ -1,0 +1,196 @@
+---
+title: "The Lambda Calculus"
+accent: "oklch(0.92 0.19 105)"
+chromeShift: -24
+format: "deck"
+deckSplit: 38
+ground: "dark"
+description: ""
+pubDate: "December 10 2026"
+---
+
+import DeckCard from "../../../../components/DeckCard.astro";
+import DeckViz from "../../../../components/DeckViz.astro";
+import VizPhase from "../../../../components/VizPhase.astro";
+import LambdaTerm from "../components/LambdaTerm.astro";
+import LambdaReduce from "../components/LambdaReduce.astro";
+import LambdaQuiz from "../components/LambdaQuiz.astro";
+import LambdaPair from "../components/LambdaPair.astro";
+
+<DeckViz>
+  <VizPhase name="hook">
+    <LambdaTerm term="λx y. x" />
+  </VizPhase>
+  <VizPhase name="constructs">
+    <LambdaTerm term="(λx. x) y" />
+  </VizPhase>
+  <VizPhase name="cheat">
+    <LambdaReduce term="(λx. add x 1) 5" />
+  </VizPhase>
+  <VizPhase name="quiz">
+    <LambdaQuiz
+      id="warmup"
+      questions={[
+        {
+          term: "add 3 4",
+          answer: "**7.** We call the function `add` with arguments `3` and `4`.",
+        },
+        {
+          term: "(λx. add x 1) 5",
+          answer: "**6.** We call the lambda, which means we substitute `5` for `x` in the body of the function, giving us `add 5 1`.",
+        },
+        {
+          term: "(λx. (λy. add x y)) 2 3",
+          answer: "**5.** First we substitute `2` for `x`, giving us `(λy. add 2 y) 3`. Then we substitute `3` for `y`, giving us `add 2 3`.",
+        },
+        {
+          term: "(λf. f 3) (λx. add x 4)",
+          answer: "**7.** We first substitute `(λx. add x 4)` for `f`, giving us `(λx. add x 4) 3`. Then we substitute `3` for `x`, giving us `add 3 4`.",
+        },
+        {
+          term: "(λf. (λx. f (f x))) (λx. add x 1) 21",
+          answer: "**23.** Call `(λx. add x 1)` `succ`, as it gives you the successor of a number, and `(λf. (λx. f (f x)))` `twice`, as it runs a function twice. The program is then just `twice succ 21`.",
+        },
+      ]}
+    />
+  </VizPhase>
+  <VizPhase name="booleans">
+    <LambdaPair
+      items={[
+        { tag: "true a b", term: "(λx y. x) a b" },
+        { tag: "false a b", term: "(λx y. y) a b" },
+      ]}
+    />
+  </VizPhase>
+  <VizPhase name="and">
+    <LambdaPair
+      items={[
+        { term: "and true true" },
+        { term: "and true false" },
+      ]}
+      defs={{ true: "λx y. x", false: "λx y. y", and: "λp q. p q false" }}
+    />
+  </VizPhase>
+  <VizPhase name="logic">
+    <LambdaPair
+      items={[{ term: "or false true" }, { term: "not true" }, { term: "if false a b" }]}
+      defs={{
+        true: "λx y. x",
+        false: "λx y. y",
+        or: "λp q. p true q",
+        not: "λp. p false true",
+        if: "λc t e. c t e",
+      }}
+    />
+  </VizPhase>
+  <VizPhase name="recursion">
+    <LambdaReduce term="Y f" defs={{ Y: "λf. (λx. f (x x)) (λx. f (x x))" }} limit={6} window={4} />
+  </VizPhase>
+  <VizPhase name="horse">
+    <LambdaReduce
+      term="and true horse"
+      defs={{ true: "λx y. x", false: "λx y. y", and: "λp q. p q false" }}
+      window={4}
+    />
+  </VizPhase>
+</DeckViz>
+
+<DeckCard vizProps={{ phase: "hook" }}>
+  ## The Lambda Calculus
+
+  We all know and love the lambda calculus. It's the world's simplest programming language, yet strong enough to compute anything that is computable, which encompasses pretty much everything you can think of.
+
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "constructs" }}>
+  ## Three Things
+
+  The lambda calculus has only three constructs:
+
+  - **Variables**: Any old symbol. `x` and `y` are classics.
+  - **Functions**: `λx. y` is a function that takes an argument `x` and returns `y`. In javascript, this would be written as `(x) => y`.
+  - **Application**: `x y` means calling the function `x` with argument `y`. In javascript, this would be written as `x(y)`.
+
+  And sure, parentheses. They just tell you how things are grouped and aren't considered part of the language, but that's a mathsism. You'll see a lot of parentheses.
+
+  The javascript equivalent of the above lambda term would be `(x => x)(y)`.
+
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "cheat" }}>
+  ## A Little Cheat
+
+  That's all you need to compute anything ever, but to make the first examples easier, let's pretend we have symbols `0`, `1`, `2` that behave like integers, and a function `add x y` that does `x + y`.
+
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "quiz" }}>
+  ## Exercises
+
+  Plow through these examples real quick to get a feel for the language. What does each term evaluate to?
+
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "booleans" }}>
+  ## Church Encodings
+
+  We pulled the numbers above, as well as the `add` function, out of thin air. But even without "special" symbols and functions, we can define integers using just what lambda calculus provides! The canonical way to do this is using so-called _Church encodings_.
+
+  Let me show you a way of encoding booleans in pure lambda calculus, as those are slightly simpler than the integers. Let's define `true` and `false` as follows:
+
+  - `true = λx y. x`
+  - `false = λx y. y`
+
+  Defining booleans as functions may seem weird, but it works! Our two lambda terms here are functions with two parameters, where `true` always takes the left path, and `false` always takes the right path -- so we are encoding the concept of "branching", or "two-valuedness", in some abstract sense.
+
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "and" }}>
+  ## And
+
+  Well, okay... what can we do with booleans in normal programming languages? We could perhaps do a logical `and`. In lambda calculus we could do so with the following definition:
+
+  - `and = λp q. p q false`
+
+  If you have never seen church encodings before, then this lambda term should rightfully make no sense at all. Even to me it still seems like an "accounting trick" that just happens to produce correct results... but yeah, it all checks out!
+
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "logic" }}>
+  ## Logic
+
+  And you could also define `or`, `not`, `if`, by finding clever lambda terms:
+
+  - `or = λp q. p true q`
+  - `not = λp. p false true`
+  - `if = λc t e. c t e`
+
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "recursion" }}>
+  ## Turing Complete
+
+  And then there are also ways of modeling recursion, which I will not get into in this post -- ask ChatGPT about the "Y combinator" if this topic sounds interesting to you.
+
+  Point being: As we all know, if your language has branching and loops/recursion, then it's probably Turing complete, meaning you can program anything you want with it.
+
+  This makes the lambda calculus really a sort of "primordial" programming language, which acts as a basis for all the others. It's so minimalistic that you can't remove anything from it without losing Turing completeness; there is no way to strip down the concept of "computation" any further.
+
+  (I much prefer lambda calculus to Turing machines as a model of computation. Alan really just slapped together a random assortment of stuff and called it a machine -- I mean Turing machines are what, a septuple of sets and functions? Lambda calculus is so much more elegant in comparison.)
+
+</DeckCard>
+
+<DeckCard vizProps={{ phase: "horse" }}>
+  ## Lambda Calculus is untyped
+
+  But okay, enough of the grunt work.
+
+  Before we can talk about the typed lambda calculi, I wanted to give a quick recap of the untyped lambda calculus, and show that we really can express everything with it.
+
+  The untyped lambda calculus does have one big shortcoming: There are no types.
+
+  That is to say, we have defined a clever `and` function above, but nothing stops us from writing down `and true horse`. Since everything is just a lambda term, we have no way of distinguishing between booleans, integers, functions, horses, or whatever else we might want to model. That would not really fly in day-to-day programming.
+
+  We can fix that by introducing types! And we will do so in the next few posts. Stay tuned!
+
+</DeckCard>

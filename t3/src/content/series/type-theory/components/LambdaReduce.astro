@@ -1,0 +1,195 @@
+---
+import { parse, reduce, show, type Order } from './lambda';
+
+interface Props {
+	term: string;
+	reveal?: string;
+	window?: number;
+	defs?: Record<string, string>;
+	pad?: number;
+	limit?: number;
+	order?: Order;
+}
+
+const { term, reveal, window, defs, pad = 0, limit, order } = Astro.props;
+const reduced = reduce(parse(term), defs, limit, order);
+const steps = reduced.map((s) => show(s.term, s.redex));
+if (reduced.at(-1)?.redex) steps.push('…');
+---
+
+<div class="stage" data-lambda-reduce data-reveal={reveal} data-window={window} data-pad={pad}>
+	<ol class="steps" style={window ? `--window: ${window}` : undefined}>
+		{
+			steps.map((html, i) => (
+				<li class="step" data-step={i} data-shown={i === 0 ? 'true' : 'false'}>
+					<span class="eq" aria-hidden="true">
+						{i === 0 ? '' : '='}
+					</span>
+					<span class="term" set:html={html} />
+				</li>
+			))
+		}
+	</ol>
+</div>
+
+<style>
+	.stage {
+		--viz-max: 100%;
+		display: grid;
+		place-items: center;
+		width: 100%;
+		height: 100%;
+		min-width: 0;
+		min-height: 0;
+		padding: 1rem;
+		box-sizing: border-box;
+	}
+
+	.steps {
+		display: grid;
+		grid-template-columns: auto auto;
+		align-items: baseline;
+		gap: 0.35em 0.6em;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-family: var(--font-mono);
+		font-size: clamp(1rem, min(3.6cqi, 7cqb), 2.4rem);
+		color: var(--deck-ink, #e6e8ec);
+	}
+
+	.step {
+		display: contents;
+	}
+
+	.eq,
+	.term {
+		transition:
+			opacity 0.4s ease,
+			color 0.4s ease;
+	}
+
+	.eq {
+		color: var(--deck-ink-dim, #8891a0);
+		text-align: right;
+	}
+
+	.term {
+		white-space: nowrap;
+	}
+
+	.step[data-shown='false'] > * {
+		opacity: 0;
+	}
+
+	.steps[style] {
+		min-block-size: calc(var(--window) * 1.2em + (var(--window) - 1) * 0.35em);
+		align-content: start;
+	}
+
+	.step[data-gone='true'] {
+		display: none;
+	}
+
+	.step[data-past='true'] .term {
+		color: var(--deck-ink-dim, #8891a0);
+	}
+
+	.term :global(mark) {
+		color: inherit;
+		background: transparent;
+		border-radius: var(--radius-small, 0.3em);
+		transition:
+			background-color 0.4s ease,
+			box-shadow 0.4s ease;
+	}
+
+	.step[data-current='true'] .term :global(mark) {
+		background: color-mix(in oklab, var(--accent, #e8e04a) 28%, transparent);
+		box-shadow: 0 0 0 1px color-mix(in oklab, color-mix(in oklab, var(--accent, #e8e04a) 28%, transparent), white 20%);
+	}
+
+	@container viz (width <= 30rem) {
+		.steps {
+			font-size: clamp(0.8rem, 4.2cqi, 1.2rem);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.step[data-shown='false'] > * {
+			opacity: 1;
+		}
+	}
+</style>
+
+<script>
+	import { eachPage } from '../../../../lib/page';
+
+	const STEP_MS = 1600;
+	const HOLD_MS = 3200;
+
+	function initReduce(root: HTMLElement, signal: AbortSignal) {
+		if (root.dataset.ready === 'true') return;
+		root.dataset.ready = 'true';
+
+		const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+		const host = root.closest<HTMLElement>('[data-viz-phase]');
+		const still = matchMedia('(prefers-reduced-motion: reduce)');
+		const span = Number(root.dataset.window) || Infinity;
+		const pad = Number(root.dataset.pad) || 0;
+		let shown = 0;
+		let timer = 0;
+		let waiting = !!root.dataset.reveal;
+
+		const paint = () =>
+			steps.forEach((el, i) => {
+				el.dataset.shown = String((!waiting && still.matches) || i <= shown);
+				el.dataset.current = String(!waiting && i === shown);
+				el.dataset.past = String(i < shown);
+				el.dataset.gone = String(span !== Infinity && (i <= shown - span || i > Math.max(shown, span - 1)));
+			});
+
+		const tick = () => {
+			shown = shown >= steps.length - 1 ? 0 : shown + 1;
+			paint();
+			schedule();
+		};
+
+		const schedule = () => {
+			clearTimeout(timer);
+			if (waiting || still.matches || host?.dataset.vizActive === 'false') return;
+			timer = window.setTimeout(tick, shown === steps.length - 1 ? HOLD_MS + pad * STEP_MS : STEP_MS);
+		};
+
+		const restart = () => {
+			shown = 0;
+			paint();
+			schedule();
+		};
+
+		if (host) {
+			const watch = new MutationObserver(restart);
+			watch.observe(host, { attributes: true, attributeFilter: ['data-viz-active'] });
+			signal.addEventListener('abort', () => watch.disconnect());
+		}
+		document.addEventListener(
+			'lambda-reveal',
+			(e) => {
+				const { id, revealed } = (e as CustomEvent<{ id: string; revealed: boolean }>).detail;
+				if (id !== root.dataset.reveal) return;
+				waiting = !revealed;
+				restart();
+			},
+			{ signal },
+		);
+		still.addEventListener('change', restart, { signal });
+		signal.addEventListener('abort', () => clearTimeout(timer));
+		restart();
+	}
+
+	eachPage((signal) => {
+		document
+			.querySelectorAll<HTMLElement>('[data-lambda-reduce]')
+			.forEach((root) => initReduce(root, signal));
+	});
+</script>

@@ -308,6 +308,11 @@ const {
 		.bars :global(.bar) {
 			--track-size: 0.6rem;
 		}
+
+		.stage {
+			align-self: center;
+			width: min(100%, 100cqh - 8rem);
+		}
 	}
 
 	@container viz ((aspect-ratio >= 3/2) and (height < 15rem)) or style(--fit: ultrawide) {

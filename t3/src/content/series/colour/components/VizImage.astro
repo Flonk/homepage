@@ -30,13 +30,17 @@ const ratio = meta.width && meta.height ? meta.width / meta.height : 1.5;
 <style>
 	.viz-image {
 		--frame-w: 1.5rem;
-		--max-w: calc(100cqw - 3.5rem);
+		--inset: max(1.25rem, (100cqw - 62.5rem) / 2 + 1.25rem);
+		--lead: calc(var(--inset) + 9.75rem);
+		--max-w: calc(100cqw - var(--lead) - var(--inset) - 2 * var(--frame-w));
 		--max-h: calc(100cqh - 3.5rem);
+		--outer-w: calc(min(var(--max-w), var(--max-h) * var(--ratio)) + 2 * var(--frame-w));
 
 		place-self: center;
 		position: relative;
 		z-index: 2;
 		margin: 0;
+		margin-inline-start: max(0px, 2 * var(--lead) - 100cqw + var(--outer-w));
 		border: var(--frame-w) solid var(--frame-ink, #fff);
 		border-radius: var(--radius-large);
 		box-shadow:
@@ -89,7 +93,9 @@ const ratio = meta.width && meta.height ? meta.width / meta.height : 1.5;
 		}
 
 		.viz-image {
+			--max-w: calc(100cqw - 3.5rem);
 			--max-h: calc(100cqh - 12rem);
+			margin-inline-start: 0;
 		}
 	}
 

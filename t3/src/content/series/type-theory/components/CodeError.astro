@@ -1,0 +1,58 @@
+---
+interface Props {
+	before: string;
+	flagged: string;
+	after: string;
+	error: string;
+}
+
+const { before, flagged, after, error } = Astro.props;
+---
+
+<div class="code-error">
+	<code class="line">{before}<span class="flagged">{flagged}</span>{after}</code>
+	<p class="error">{error}</p>
+</div>
+
+<style>
+	.code-error {
+		--viz-max: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 1.2rem;
+		width: 100%;
+		height: 100%;
+		padding: 1rem;
+		box-sizing: border-box;
+		font-family: var(--font-mono);
+		color: var(--deck-ink, #e6e8ec);
+	}
+
+	.line {
+		font: inherit;
+		background: none;
+		padding: 0;
+		border: 0;
+		font-size: clamp(1rem, 4cqi, 2.4rem);
+		white-space: pre;
+	}
+
+	.flagged {
+		text-decoration: underline wavy oklch(0.68 0.2 25);
+		text-decoration-thickness: 0.08em;
+		text-underline-offset: 0.2em;
+	}
+
+	.error {
+		margin: 0;
+		padding: 0.5em 0.8em;
+		max-width: 90%;
+		font-size: clamp(0.75rem, 1.8cqi, 1.1rem);
+		color: oklch(0.88 0.06 25);
+		background: oklch(0.3 0.08 25);
+		border: 1px solid oklch(0.5 0.08 25);
+		border-radius: var(--radius-small, 0.3em);
+	}
+</style>
