@@ -605,12 +605,14 @@ const gradId = `gamut-swatch-${Math.random().toString(36).slice(2, 9)}`;
 	import { SPACE_INK, SPACE_LABEL, maxChroma, type Space } from '../../../../lib/gamut';
 	import { IDENTITY, qAxisAngle, qMatrix, qMul, qNorm, type Quat } from '../../../../lib/quat';
 	import type { GL } from '../../../../lib/gl';
-	import { dotAlpha, place, type Vec3 } from './gamut-solid/geometry';
+	import { bounds, dotAlpha, place, type Vec3 } from './gamut-solid/geometry';
 	import { createPanel, type Colour } from './gamut-solid/panel';
 	import { createRenderer, type Outline, type RGBA } from './gamut-solid/renderer';
 
 	const EXTENT = 0.59;
-	const TILT: Quat = qAxisAngle(1, 0, 0, 0.36);
+	const TILT_ANGLE = 0.36;
+	const TILT: Quat = qAxisAngle(1, 0, 0, TILT_ANGLE);
+	const ROOM = 0.94;
 	const LIE: Quat = qAxisAngle(0, 0, 1, -Math.PI / 2);
 	const AMBIENT_RATE = 0.3;
 	const FILL_EVERY = 3.5;
@@ -811,7 +813,11 @@ const gradId = `gamut-swatch-${Math.random().toString(36).slice(2, 9)}`;
 			const rotation = qMatrix(lie ? qMul(qMul(LIE, TILT), spin) : qMul(qMul(offset, TILT), spin));
 
 			const { width: w, height: h } = canvas;
-			const fit = (Math.min(Math.min(w, h) * zoom, lie ? w * 0.55 : Infinity) / EXTENT);
+			const extent = bounds(TILT_ANGLE);
+			const fit = Math.min(
+				Math.min(Math.min(w, h) * zoom, lie ? w * 0.55 : Infinity) / EXTENT,
+				lie ? Math.min((ROOM * w) / extent.along, (ROOM * h) / extent.axis) : (ROOM * Math.min(w, h)) / extent.sphere,
+			);
 			const at = place(colour.L, colour.C, colour.H);
 			const toEye: Vec3 = [rotation[2], rotation[5], rotation[8]];
 			renderer.draw({

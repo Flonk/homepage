@@ -80,6 +80,28 @@ const inside = (space: Space, [x, y, z]: Vec3) => {
 	return Math.hypot(x, z) <= maxChroma(space, l, h);
 };
 
+const SPACES: Space[] = ["srgb", "p3", "rec2020"];
+let reach: { sphere: number; axis: number; along: number; tilt: number } | null = null;
+
+export function bounds(tilt: number) {
+	if (reach && reach.tilt === tilt) return reach;
+	let sphere = 0;
+	let axis = 0;
+	let along = 0;
+	for (const space of SPACES) {
+		const { verts } = mesh(space, space);
+		for (let i = 0; i < verts.length; i += MESH_STRIDE) {
+			const rho = Math.hypot(verts[i], verts[i + 2]);
+			const y = Math.abs(verts[i + 1]);
+			sphere = Math.max(sphere, Math.hypot(rho, y));
+			axis = Math.max(axis, rho);
+			along = Math.max(along, y * Math.cos(tilt) + rho * Math.sin(tilt));
+		}
+	}
+	reach = { sphere, axis, along, tilt };
+	return reach;
+}
+
 export function dotAlpha(space: Space, p: Vec3, toEye: Vec3) {
 	const along = (t: number): Vec3 => [p[0] + toEye[0] * t, p[1] + toEye[1] * t, p[2] + toEye[2] * t];
 	if (!inside(space, p)) return 1;

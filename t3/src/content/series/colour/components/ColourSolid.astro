@@ -1328,6 +1328,10 @@ const HSL = [
 	const WIRE_VERTS = new Float32Array(wire);
 
 	const FOCAL = 3.4;
+	const ROOM = 0.47;
+	const CUBE_REACH = Math.sqrt(3) / 2;
+	const TUBE_REACH = Math.hypot(S3 / 2, Math.sqrt(2 / 3));
+	const onScreen = (r: number) => r / Math.sqrt(1 - (r / FOCAL) ** 2);
 
 	const PLACE = `
 		uniform mat3 uRot;
@@ -1989,7 +1993,11 @@ const HSL = [
 				paintScales(hslBars, H, S, L);
 			}
 
-			const size = (Math.min(w, h) * scale) / (1 + 0.225 * tip) * (1 - 0.3 * opened);
+			const radius = (CUBE_REACH + (TUBE_REACH - CUBE_REACH) * opened) * 1.006;
+			const size = Math.min(
+				((Math.min(w, h) * scale) / (1 + 0.225 * tip)) * (1 - 0.3 * opened),
+				(ROOM * Math.min(w, h)) / onScreen(radius),
+			);
 			const sx = (FOCAL * size) / (w / 2);
 			const sy = (FOCAL * size) / (h / 2);
 			const halfX = canvas.width / 2;

@@ -350,7 +350,7 @@ const {
 
 	@container viz (aspect-ratio <= 1/3) or style(--fit: ultratall) {
 		.rgb-cube {
-			--cube-scale: 0.7;
+			--cube-scale: 0.52;
 			gap: 0.4rem;
 			padding: 0.5rem;
 		}
@@ -443,6 +443,9 @@ const {
 	const GUIDES = 6;
 
 	const FOCAL = 3.4;
+	const CORNER = Math.sqrt(3) / 2;
+	const REACH = (CORNER * Math.sqrt(1 - (CORNER / FOCAL) ** 2)) / (1 - (CORNER / FOCAL) ** 2);
+	const MAX_CUBE_SCALE = 0.47 / REACH;
 
 	function chord(a: number[], b: number[]) {
 		const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
@@ -924,8 +927,10 @@ const {
 		let cubeScale = 0.5;
 		const resize = () => {
 			dpr = pixelRatio();
-			cubeScale =
-				parseFloat(getComputedStyle(root).getPropertyValue('--cube-scale')) || 0.5;
+			cubeScale = Math.min(
+				MAX_CUBE_SCALE,
+				parseFloat(getComputedStyle(root).getPropertyValue('--cube-scale')) || 0.5,
+			);
 			const r = canvas.getBoundingClientRect();
 			w = r.width;
 			h = r.height;
